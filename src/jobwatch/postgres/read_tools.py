@@ -145,8 +145,10 @@ class ReadTools:
         except Exception as exc:
             # Never expose driver DETAIL, SQL, DSNs, private values or traceback.
             state = getattr(exc, 'sqlstate', None)
-            code = ('timeout' if state == '57014' else 'permission_denied' if state == '42501'
-                    else 'read_only_violation' if state == '25006' else 'sql_error' if state else 'read_failed')
+            code = ('timeout' if state in ('57014', '25P03') else 'permission_denied' if state == '42501'
+                    else 'read_only_violation' if state == '25006'
+                    else 'connection_failed' if state in ('08000', '08003', '08006', '08007', '08P01', '57P01')
+                    else 'sql_error' if state else 'read_failed')
         return {'schema': 'jobwatch.read/1', 'ok': False, 'error': {'code': code, 'sqlstate': state}}
 
     def sql_query(self, sql, limit, parameters=None, offset=0):
@@ -253,9 +255,12 @@ class ReadTools:
                     dcount = conn.execute('SELECT count(*) AS n FROM (SELECT 1 FROM jobwatch.discovery_candidates LIMIT 10001) q').fetchone()['n']
                     if dcount > 10000:
                         raise ReadError('working_set_too_large')
-            return research.search(conn, query, method=method, history=history,
-                                   include_not_seen=include_not_seen, limit=limit, query_vector=vector,
-                                   lexical_method=lexical_method, scope=scope)
+            # Fetch every corpus inside the transaction, then rank in Python
+            # after it ends: ranking must not leave the transaction idle.
+            prepared = research.fetch_search(conn, query, method=method, history=history,
+                                             include_not_seen=include_not_seen, limit=limit, query_vector=vector,
+                                             lexical_method=lexical_method, scope=scope)
+        return research.build_search_result(prepared)
 
     def inspect_evidence(self, posting_key, version_id=None, events_limit=50):
         integer(events_limit, 1, MAX_ROWS)

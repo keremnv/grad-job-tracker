@@ -102,8 +102,8 @@ def _relation_readable(conn, regclass_name: str) -> bool:
     return bool(conn.execute("SELECT has_table_privilege(current_user,%s,'SELECT') AS ok", (regclass_name,)).fetchone()['ok'])
 
 
-def _search_discovery(conn, query, *, method='fts_symbol', history=False, include_linked=True, limit=20, prefilter_limit=500):
-    """Search retained discovery & agent-submitted candidate evidence with explicit provenance & completeness."""
+def _fetch_discovery(conn, query, *, method='fts_symbol', history=False, include_linked=True, limit=20, prefilter_limit=500):
+    """SQL-only discovery fetch; BM25 ranking is deferred to _build_discovery."""
     if not _relation_readable(conn, 'jobwatch.discovery_candidates'):
         return {'available': False, 'reason': 'discovery_candidates_unavailable', 'items': []}
     if method not in LEXICAL_METHODS:
@@ -161,15 +161,9 @@ def _search_discovery(conn, query, *, method='fts_symbol', history=False, includ
             ).fetchall()
         else:
             rows = conn.execute(f"SELECT {snap_cols} {snap_from} ORDER BY s.candidate_key, s.snapshot_id").fetchall()
-            counters, by_id, bodies = {}, {}, {}
-            for r in rows:
-                k = str(r['snapshot_id'])
-                body = r.pop('effective_text')
-                counters[k] = Counter(tokens(document({**r, 'location': r['location_text']}, body)))
-                bodies[k] = body
-                by_id[k] = r
-            ranking = BM25.from_counters(counters).rank(query, limit)
-            rows = [{**by_id[k], 'score': score, '_snippet_body': bodies.get(k)} for k, score in ranking]
+            return {'available': True, 'method': method, 'rows': rows, 'extra_meta': extra_meta,
+                    'deduplicated_against_postings': not include_linked,
+                    'history_included': bool(can_read_snaps), 'key_field': 'snapshot_id'}
     else:
         cols = f"""c.candidate_key, c.current_snapshot_id AS snapshot_id, true AS is_current,
           c.provider, c.board, c.native_id, c.company, c.title, c.posting_url,
@@ -210,16 +204,31 @@ def _search_discovery(conn, query, *, method='fts_symbol', history=False, includ
                 extra_meta = {'prefilter_limit': pool_cap, 'candidate_pool_size': len(rows)}
             else:
                 rows = conn.execute(f"SELECT {cols} {base} ORDER BY c.candidate_key").fetchall()
-            counters, by_id, bodies = {}, {}, {}
-            for r in rows:
-                k = r['candidate_key']
-                body = r.pop('effective_text')
-                counters[k] = Counter(tokens(document({**r, 'location': r['location_text']}, body)))
-                bodies[k] = body
-                by_id[k] = r
-            ranking = BM25.from_counters(counters).rank(query, limit)
-            rows = [{**by_id[k], 'score': score, '_snippet_body': bodies.get(k)} for k, score in ranking]
+            return {'available': True, 'method': method, 'rows': rows, 'extra_meta': extra_meta,
+                    'deduplicated_against_postings': not include_linked,
+                    'history_included': bool(can_read_snaps), 'key_field': 'candidate_key'}
+        return {'available': True, 'method': method, 'rows': rows, 'extra_meta': extra_meta,
+                'deduplicated_against_postings': not include_linked,
+                'history_included': bool(can_read_snaps), 'key_field': 'candidate_key'}
 
+
+def _build_discovery(prepared, query, *, limit=20):
+    """Python-only discovery ranking/snippets; never touches the database."""
+    if not prepared.get('available'):
+        return {'available': False, 'reason': prepared.get('reason', 'discovery_candidates_unavailable'), 'items': []}
+    method = prepared['method']
+    rows = prepared['rows']
+    extra_meta = prepared.get('extra_meta', {})
+    if method in ('bm25', 'bm25_prefiltered'):
+        counters, by_id, bodies = {}, {}, {}
+        for r in rows:
+            k = str(r[prepared['key_field']]) if prepared['key_field'] == 'snapshot_id' else r[prepared['key_field']]
+            body = r.pop('effective_text')
+            counters[k] = Counter(tokens(document({**r, 'location': r['location_text']}, body)))
+            bodies[k] = body
+            by_id[k] = r
+        ranking = BM25.from_counters(counters).rank(query, limit)
+        rows = [{**by_id[k], 'score': score, '_snippet_body': bodies.get(k)} for k, score in ranking]
     is_bm25 = method in ('bm25', 'bm25_prefiltered')
     for row in rows:
         body = row.pop('_snippet_body', None) if is_bm25 else row.pop('effective_text', None)
@@ -241,14 +250,25 @@ def _search_discovery(conn, query, *, method='fts_symbol', history=False, includ
             'bm25': 'python_bm25',
             'bm25_prefiltered': 'postgresql_gin_prefiltered_bm25',
         }[method],
-        'deduplicated_against_postings': not include_linked,
-        'history_included': bool(can_read_snaps),
+        'deduplicated_against_postings': prepared['deduplicated_against_postings'],
+        'history_included': prepared['history_included'],
         'items': rows,
         **extra_meta,
     }
 
 
-def _search_agent_evidence(conn, query, *, limit=20):
+def _search_discovery(conn, query, *, method='fts_symbol', history=False, include_linked=True, limit=20, prefilter_limit=500):
+    return _build_discovery(
+        _fetch_discovery(conn, query, method=method, history=history, include_linked=include_linked,
+                         limit=limit, prefilter_limit=prefilter_limit),
+        query, limit=limit)
+
+
+def _fetch_agent_evidence(conn, query, *, limit=20):
+    """SQL-only agent-evidence fetch; snippet shaping is deferred."""
+    if not _relation_readable(conn, 'jobwatch.research_agent_evidence'):
+        return {'available': False, 'reason': 'agent_evidence_unavailable', 'items': []}
+    norm_q = symbol_search_text(query)
     """Search public agent-submitted evidence observations with explicit corroboration state."""
     if not _relation_readable(conn, 'jobwatch.research_agent_evidence'):
         return {'available': False, 'reason': 'agent_evidence_unavailable', 'items': []}
@@ -272,6 +292,14 @@ def _search_agent_evidence(conn, query, *, limit=20):
         f"ORDER BY score DESC, recorded_at DESC, observation_id LIMIT %s",
         (norm_q, norm_q, limit),
     ).fetchall()
+    return {'available': True, 'ranking': 'postgresql_fts_symbol_ts_rank_cd', 'rows': rows}
+
+
+def _build_agent_evidence(prepared, query):
+    """Python-only agent-evidence shaping; never touches the database."""
+    if not prepared.get('available'):
+        return {'available': False, 'reason': prepared.get('reason', 'agent_evidence_unavailable'), 'items': []}
+    rows = prepared['rows']
     for row in rows:
         wording = row.pop('observed_wording', '') or ''
         row['source_url'] = url(row['source_url'])
@@ -285,7 +313,12 @@ def _search_agent_evidence(conn, query, *, limit=20):
     return {'available': True, 'ranking': 'postgresql_fts_symbol_ts_rank_cd', 'items': rows}
 
 
-def _lexical_search(conn,query,*,method='bm25',history=False,include_not_seen=False,limit=20,prefilter_limit=500):
+def _search_agent_evidence(conn, query, *, limit=20):
+    return _build_agent_evidence(_fetch_agent_evidence(conn, query, limit=limit), query)
+
+
+def _fetch_lexical(conn,query,*,method='bm25',history=False,include_not_seen=False,limit=20,prefilter_limit=500):
+    """SQL-only lexical fetch; BM25 ranking is deferred to _build_lexical."""
     if not isinstance(query,str) or not query.strip() or len(query)>2000 or method not in LEXICAL_METHODS:
         raise ValueError('Provide a short nonempty query and supported lexical method')
     if type(limit) is not int or not 1<=limit<=500:
@@ -323,6 +356,17 @@ def _lexical_search(conn,query,*,method='bm25',history=False,include_not_seen=Fa
             extra_meta={'prefilter_limit':pool_cap,'candidate_pool_size':len(rows)}
         else:
             rows=conn.execute('SELECT '+columns+' '+base+' ORDER BY v.posting_key,v.id',params).fetchall()
+        return {'method':method,'rows':rows,'extra_meta':extra_meta,'history':history,
+                'include_not_seen':include_not_seen,'limit':limit}
+    return {'method':method,'rows':rows,'extra_meta':extra_meta,'history':history,
+            'include_not_seen':include_not_seen,'limit':limit}
+
+
+def _build_lexical(prepared,query):
+    """Python-only lexical ranking/snippets; never touches the database."""
+    method=prepared['method'];rows=prepared['rows'];extra_meta=prepared['extra_meta']
+    history=prepared['history'];include_not_seen=prepared['include_not_seen'];limit=prepared['limit']
+    if method in ('bm25','bm25_prefiltered'):
         # Tokenise row by row and drop each description before indexing, so the
         # corpus text, joined documents and token counters never coexist.
         counters={}
@@ -372,6 +416,12 @@ def _lexical_search(conn,query,*,method='bm25',history=False,include_not_seen=Fa
             'tokenisation_note':token_note}
 
 
+def _lexical_search(conn,query,*,method='bm25',history=False,include_not_seen=False,limit=20,prefilter_limit=500):
+    return _build_lexical(_fetch_lexical(conn,query,method=method,history=history,
+                                         include_not_seen=include_not_seen,limit=limit,
+                                         prefilter_limit=prefilter_limit),query)
+
+
 def embedding_coverage(conn, *, history=False, include_not_seen=False, profile=None):
     from .embeddings import DEFAULT
     profile = profile or DEFAULT
@@ -392,8 +442,9 @@ def embedding_coverage(conn, *, history=False, include_not_seen=False, profile=N
             'available': True, 'profile': profile.metadata()}
 
 
-def search(conn, query, *, method='bm25', history=False, include_not_seen=False, limit=20,
-           query_vector=None, profile=None, lexical_method='bm25', scope='postings'):
+def fetch_search(conn, query, *, method='bm25', history=False, include_not_seen=False, limit=20,
+                 query_vector=None, profile=None, lexical_method='bm25', scope='postings'):
+    """SQL-only search fetch. Callers must end the DB transaction before build_search_result."""
     from .embeddings import DEFAULT, EmbeddingError, vector_text
     profile = profile or DEFAULT
     if (not isinstance(query, str) or not query.strip() or len(query) > 2000
@@ -402,41 +453,29 @@ def search(conn, query, *, method='bm25', history=False, include_not_seen=False,
             or type(history) is not bool or type(include_not_seen) is not bool
             or type(limit) is not int or not 1 <= limit <= 500):
         raise ValueError('Invalid search arguments')
+    prepared = {'query': query, 'method': method, 'history': history, 'include_not_seen': include_not_seen,
+                'limit': limit, 'lexical_method': lexical_method, 'scope': scope}
     if scope == 'discovery':
         disc_method = method if method in LEXICAL_METHODS else lexical_method
-        disc = _search_discovery(conn, query, method=disc_method, history=history, include_linked=True, limit=limit)
-        return {
-            'search_scope': 'discovery',
-            'ranking': disc.get('ranking', 'postgresql_fts_symbol_ts_rank_cd'),
-            'ranking_scope': 'full_corpus_indexed' if disc_method in ('fts', 'fts_symbol') else ('candidate_pool_rerank' if disc_method == 'bm25_prefiltered' else 'full_corpus'),
-            'scope': 'all_snapshots' if history else 'current_discovery_candidates',
-            'verdicts': 'all',
-            'items': disc['items'],
-            'available': disc['available'],
-            'context': 'Discovered and agent-submitted candidate evidence outside authoritative monitored feeds. Check evidence_completeness, source_origin, linked_posting_key, and corroboration_status.',
-        }
+        prepared['disc_method'] = disc_method
+        prepared['discovery'] = _fetch_discovery(conn, query, method=disc_method, history=history,
+                                                 include_linked=True, limit=limit)
+        return prepared
     coverage = embedding_coverage(conn, history=history, include_not_seen=include_not_seen, profile=profile)
+    prepared['embedding_coverage'] = coverage
     if method in LEXICAL_METHODS:
-        result = {**_lexical_search(conn, query, method=method, history=history,
-                                    include_not_seen=include_not_seen, limit=limit),
-                  'search_scope': scope, 'embedding_coverage': coverage}
+        prepared['lexical'] = _fetch_lexical(conn, query, method=method, history=history,
+                                             include_not_seen=include_not_seen, limit=limit)
         if scope == 'all':
-            disc = _search_discovery(conn, query, method=method, history=history, include_linked=False, limit=limit)
-            agent_ev = _search_agent_evidence(conn, query, limit=limit)
-            result['discovery_items'] = disc['items']
-            result['discovery_meta'] = {k: v for k, v in disc.items() if k != 'items'}
-            result['agent_evidence_items'] = agent_ev['items']
-            result['agent_evidence_meta'] = {k: v for k, v in agent_ev.items() if k != 'items'}
-            result['cross_corpus_note'] = (
-                'Results are partitioned by corpus (items=monitored postings, discovery_items=unlinked discovery/agent candidates, '
-                'agent_evidence_items=agent observations). Linked discovery candidates (linked_posting_key IS NOT NULL) are omitted '
-                'from discovery_items to avoid duplicating native postings. Scores are intra-corpus only and NOT comparable across corpora.'
-            )
-        return result
+            prepared['discovery'] = _fetch_discovery(conn, query, method=method, history=history,
+                                                     include_linked=False, limit=limit)
+            prepared['agent_evidence'] = _fetch_agent_evidence(conn, query, limit=limit)
+        return prepared
     if not coverage['available']:
         raise EmbeddingError('embedding_table_unavailable')
     vector = vector_text(query_vector, profile.dimensions)
     candidate_limit = 100 if method == 'hybrid' else limit
+    prepared['candidate_limit'] = candidate_limit
     rows = conn.execute('''WITH complete AS (
         SELECT version_id FROM jobwatch.embedding_chunks WHERE profile_id=%s
         GROUP BY version_id HAVING count(*)=max(chunk_count) AND min(chunk_count)=max(chunk_count)
@@ -455,6 +494,53 @@ def search(conn, query, *, method='bm25', history=False, include_not_seen=False,
         ORDER BY v.id,cosine_distance,e.ordinal)
       SELECT * FROM best ORDER BY cosine_distance,posting_key,version_id,chunk_ordinal LIMIT %s''',
       (profile.key, vector, profile.key, profile.dimensions, history, include_not_seen or history, candidate_limit)).fetchall()
+    prepared['vector_rows'] = rows
+    if method == 'hybrid':
+        prepared['lexical'] = _fetch_lexical(conn, query, method=lexical_method, history=history,
+                                             include_not_seen=include_not_seen, limit=candidate_limit)
+    if scope == 'all':
+        prepared['discovery'] = _fetch_discovery(conn, query, method=lexical_method, history=history,
+                                                 include_linked=False, limit=limit)
+        prepared['agent_evidence'] = _fetch_agent_evidence(conn, query, limit=limit)
+    return prepared
+
+
+def build_search_result(prepared):
+    """Python-only search ranking/assembly; never touches the database."""
+    query = prepared['query']; method = prepared['method']; scope = prepared['scope']
+    history = prepared['history']; include_not_seen = prepared['include_not_seen']
+    limit = prepared['limit']; lexical_method = prepared['lexical_method']
+    if scope == 'discovery':
+        disc_method = prepared['disc_method']
+        disc = _build_discovery(prepared['discovery'], query, limit=limit)
+        return {
+            'search_scope': 'discovery',
+            'ranking': disc.get('ranking', 'postgresql_fts_symbol_ts_rank_cd'),
+            'ranking_scope': 'full_corpus_indexed' if disc_method in ('fts', 'fts_symbol') else ('candidate_pool_rerank' if disc_method == 'bm25_prefiltered' else 'full_corpus'),
+            'scope': 'all_snapshots' if history else 'current_discovery_candidates',
+            'verdicts': 'all',
+            'items': disc['items'],
+            'available': disc['available'],
+            'context': 'Discovered and agent-submitted candidate evidence outside authoritative monitored feeds. Check evidence_completeness, source_origin, linked_posting_key, and corroboration_status.',
+        }
+    coverage = prepared['embedding_coverage']
+    if method in LEXICAL_METHODS:
+        result = {**_build_lexical(prepared['lexical'], query),
+                  'search_scope': scope, 'embedding_coverage': coverage}
+        if scope == 'all':
+            disc = _build_discovery(prepared['discovery'], query, limit=limit)
+            agent_ev = _build_agent_evidence(prepared['agent_evidence'], query)
+            result['discovery_items'] = disc['items']
+            result['discovery_meta'] = {k: v for k, v in disc.items() if k != 'items'}
+            result['agent_evidence_items'] = agent_ev['items']
+            result['agent_evidence_meta'] = {k: v for k, v in agent_ev.items() if k != 'items'}
+            result['cross_corpus_note'] = (
+                'Results are partitioned by corpus (items=monitored postings, discovery_items=unlinked discovery/agent candidates, '
+                'agent_evidence_items=agent observations). Linked discovery candidates (linked_posting_key IS NOT NULL) are omitted '
+                'from discovery_items to avoid duplicating native postings. Scores are intra-corpus only and NOT comparable across corpora.'
+            )
+        return result
+    rows = prepared['vector_rows']
     for row in rows:
         row['score'] = 1-row['cosine_distance']
         row['posting_url'] = url(row['posting_url'])
@@ -465,8 +551,7 @@ def search(conn, query, *, method='bm25', history=False, include_not_seen=False,
               'verdicts': 'all', 'items': rows, 'embedding_coverage': coverage,
               'context': 'Version/profile describe the match; status, judgment and health describe the posting now.'}
     if method == 'hybrid':
-        lexical = _lexical_search(conn, query, method=lexical_method, history=history,
-                                  include_not_seen=include_not_seen, limit=candidate_limit)
+        lexical = _build_lexical(prepared['lexical'], query)
         union = {}
         for branch, items in (('lexical', lexical['items']), ('vector', rows)):
             for rank, item in enumerate(items, 1):
@@ -478,11 +563,11 @@ def search(conn, query, *, method='bm25', history=False, include_not_seen=False,
         for item in union.values():
             item['score'] = sum(1/(60+rank) for rank in item['component_ranks'].values())
         result.update(ranking='reciprocal_rank_fusion', lexical_ranking=lexical['ranking'],
-                      candidate_limit_per_branch=candidate_limit, rrf_k=60,
+                      candidate_limit_per_branch=prepared['candidate_limit'], rrf_k=60,
                       items=sorted(union.values(), key=lambda r: (-r['score'], r['posting_key'], str(r['version_id'])))[:limit])
     if scope == 'all':
-        disc = _search_discovery(conn, query, method=lexical_method, history=history, include_linked=False, limit=limit)
-        agent_ev = _search_agent_evidence(conn, query, limit=limit)
+        disc = _build_discovery(prepared['discovery'], query, limit=limit)
+        agent_ev = _build_agent_evidence(prepared['agent_evidence'], query)
         result['discovery_items'] = disc['items']
         result['discovery_meta'] = {k: v for k, v in disc.items() if k != 'items'}
         result['agent_evidence_items'] = agent_ev['items']
@@ -493,6 +578,14 @@ def search(conn, query, *, method='bm25', history=False, include_not_seen=False,
             'duplication. Discovery and agent observations use lexical ranking only; scores are NOT comparable across corpora.'
         )
     return result
+
+
+def search(conn, query, *, method='bm25', history=False, include_not_seen=False, limit=20,
+           query_vector=None, profile=None, lexical_method='bm25', scope='postings'):
+    return build_search_result(fetch_search(conn, query, method=method, history=history,
+                                            include_not_seen=include_not_seen, limit=limit,
+                                            query_vector=query_vector, profile=profile,
+                                            lexical_method=lexical_method, scope=scope))
 
 
 def lead_identity(lead,aliases):

@@ -218,6 +218,41 @@ class ReadToolsTests(unittest.TestCase):
         self.assertFalse(self.core.call('sql_query',{'sql':'SELECT 1','limit':1,'extra':'x'})['ok'])
         self.assertEqual(ReadTools(self.config).call('sql_query',{'sql':'SELECT 1','limit':1})['error']['code'],'wrong_database_identity')
 
+    def test_scope_all_bm25_ranking_outside_transaction_survives_idle_timeout(self):
+        # Ranking slower than the 10s idle-in-transaction limit must not kill
+        # the search: every corpus is fetched before any ranking begins.
+        import jobwatch.postgres.research as research_module
+        original = research_module.BM25.rank
+
+        def slow_rank(index, query, limit=None):
+            time.sleep(11)
+            return original(index, query, limit)
+
+        research_module.BM25.rank = slow_rank
+        try:
+            result = self.call('search', query='wording', method='bm25', scope='all', limit=5)
+        finally:
+            research_module.BM25.rank = original
+        self.assertTrue(result['items'])
+
+    def test_repeated_concurrent_search_and_recovery_after_backend_termination(self):
+        for _ in range(2):
+            self.assertTrue(self.call('search', query='wording', method='bm25', scope='all', limit=5)['items'])
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            results = list(pool.map(
+                lambda m: self.core.call('search', {'query': 'wording', 'method': m, 'scope': 'all', 'limit': 5}),
+                ('bm25', 'fts_symbol', 'bm25_prefiltered')))
+        self.assertTrue(all(r['ok'] for r in results), results)
+        # A terminated backend must not poison later calls (fresh connection per call).
+        victim = connect(self.read_config)
+        backend = int(victim.execute('SELECT pg_backend_pid() AS pid').fetchone()['pid'])
+        subprocess.run(['docker', 'exec', self.container, 'psql', '-X', '-U', 'postgres', '-d', self.db,
+                        '-Atc', f'SELECT pg_terminate_backend({backend})'], check=True,
+                       capture_output=True, text=True)
+        victim.close()
+        self.assertTrue(self.call('search', query='wording', method='bm25', scope='all', limit=5)['items'])
+
     def test_connection_limit(self):
         connections=[]
         try:

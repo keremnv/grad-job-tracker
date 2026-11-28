@@ -57,7 +57,7 @@ def server(core=None, *, port=8765, query_inference='disabled', shared=False, ca
               'fts_symbol = fast PostgreSQL GIN symbol-preserving FTS keeping C/C++/C#/F#/.NET distinct (no English stemming; best for technical stack terms and large corpora); '
               'bm25_prefiltered = two-stage retrieval (PostgreSQL symbol GIN prefilter up to 500-1000 rows, then BM25 candidate-set reranking with local pool IDF, NOT full-corpus BM25; best for multi-term relevance at scale); '
               'fts = fast PostgreSQL English stemmed FTS (best for natural-language prose, collapses C++/C# to C); '
-              'bm25 = exact full-corpus Python BM25 (full-corpus IDF; may hit the 5s timeout above ~1,000 postings on small hosts and refuses >10,000 rows); '
+              'bm25 = exact full-corpus Python BM25 (full-corpus IDF; Python ranking runs outside the DB transaction and refuses >10,000 rows); '
               f'vector/hybrid = semantic cosine / RRF fusion on monitored postings (requires local query inference, currently {query_inference}).')
     async def search(query: StrictStr, method: StrictStr = 'bm25', history: StrictBool = False,
                      include_not_seen: StrictBool = False, limit: StrictInt = 20,
