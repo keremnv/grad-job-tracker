@@ -136,6 +136,9 @@ class Collector:
                 'absence_safe=%s,payload_sha256=%s WHERE id=%s',
                 (status, error, observation.fetched_at, observation.source_records, len(observation.records), observation.skipped,
                  observation.absence_safe, observation.digest, rid))
+            if observation.coverage:
+                from psycopg.types.json import Jsonb
+                conn.execute('UPDATE jobwatch.collection_runs SET coverage=%s WHERE id=%s', (Jsonb(observation.coverage), rid))
         else:
             conn.execute('UPDATE jobwatch.collection_runs SET status=%s,finished_at=clock_timestamp(),error=%s WHERE id=%s', (status, error, rid))
         return status
@@ -156,7 +159,8 @@ class Collector:
                 return self._finish(conn, registration.id, 'failed', error=code + (':' + sqlstate if sqlstate else ''), observation=observation)
         return self._retry(finish)
 
-    def collect_source(self, source_id, *, get_json=feeds.request_json, pause=time.sleep, advance_from=None):
+    def collect_source(self, source_id, *, get_json=feeds.request_json, pause=time.sleep, advance_from=None,
+                       get_text=feeds.request_text):
         registration = self.register(source_id, advance_from=advance_from)  # every new network collection gets a new UUID
         if registration.metadata['source']['status'] != 'monitored':
             def skip():
@@ -169,7 +173,7 @@ class Collector:
             except Exception:
                 raise CollectionError('Source skip outcome unconfirmed', registration.id) from None
         try:
-            observation = fetch(registration, self.processing, get_json=get_json, pause=pause)
+            observation = fetch(registration, self.processing, get_json=get_json, get_text=get_text, pause=pause)
         except Exception:
             try:
                 outcome = self.fail(registration)
@@ -187,6 +191,8 @@ class Collector:
                 or type(observation.skipped) is not int or observation.skipped < 0
                 or type(observation.request_count) is not int or observation.request_count < 1
                 or type(observation.absence_safe) is not bool
+                or not isinstance(observation.coverage, dict)
+                or (r.metadata['source']['provider'] == 'workday' and observation.absence_safe)
                 or observation.source_records != len(observation.records) + observation.skipped
                 or len({x.key for x in observation.records}) != len(observation.records)
                 or list(observation.records) != sorted(observation.records, key=lambda x: x.key)):

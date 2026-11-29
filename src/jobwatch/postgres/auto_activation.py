@@ -16,6 +16,7 @@ fully reversible via `reactivate_auto_source`.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
@@ -43,6 +44,7 @@ class AutoActivationPolicy:
     min_priority_vacancies: int = 0
     require_verified_official_identity: bool = True
     require_absence_safe_validation: bool = True
+    max_validation_attempts: int = 3
     deactivation_consecutive_failures: int = 5
     deactivation_stale_zero_uk_days: int = 90
     actor: str = AUTO_ACTOR
@@ -59,6 +61,7 @@ class AutoActivationPolicy:
             max_activations_per_run=_int("JOBWATCH_AUTO_MAX_PER_RUN", cls.max_activations_per_run),
             min_uk_relevant_vacancies=_int("JOBWATCH_AUTO_MIN_UK_RELEVANT", cls.min_uk_relevant_vacancies),
             min_priority_vacancies=_int("JOBWATCH_AUTO_MIN_PRIORITY", cls.min_priority_vacancies),
+            max_validation_attempts=_int("JOBWATCH_AUTO_MAX_VALIDATION_ATTEMPTS", cls.max_validation_attempts),
         )
 
 
@@ -147,6 +150,54 @@ def _fleet_counts(conn) -> tuple[int, int]:
     return int(mon), int(listed)
 
 
+def _capacity(policy: AutoActivationPolicy, monitored: int, listed: int) -> dict:
+    """Inspectable cap utilisation so capacity changes can be decided from evidence."""
+    return {
+        "monitored_boards": int(monitored),
+        "max_monitored_boards": policy.max_monitored_boards,
+        "monitored_boards_utilisation_pct": round(100.0 * monitored / policy.max_monitored_boards, 1) if policy.max_monitored_boards else None,
+        "listed_postings": int(listed),
+        "max_total_listed_postings": policy.max_total_listed_postings,
+        "listed_postings_utilisation_pct": round(100.0 * listed / policy.max_total_listed_postings, 1) if policy.max_total_listed_postings else None,
+    }
+
+
+def _reason_counts(items) -> dict:
+    return dict(sorted(Counter(r for item in items for r in item.get("reasons", [])).items()))
+
+
+def auto_candidate_states(conn, *, policy: AutoActivationPolicy = AutoActivationPolicy()) -> dict:
+    """Classify staged `auto_activation:*` candidates by their validation history.
+
+    - `pending`: never validated, validation running, or validated and awaiting activation.
+      Only these count against the per-run activation cap.
+    - `retryable`: latest validation failed, fewer than `max_validation_attempts` failures.
+    - `exhausted`: failed `max_validation_attempts` times; never retried automatically and
+      never allowed to block staging of other boards (owner review required).
+    """
+    rows = conn.execute(
+        "SELECT s.id, s.provider, s.board, lv.status AS last_validation, coalesce(f.failed, 0) AS failed_validations "
+        "FROM jobwatch.sources s "
+        "LEFT JOIN LATERAL (SELECT cr.status FROM jobwatch.collection_runs cr "
+        "  WHERE cr.source_id = s.id AND cr.mode = 'validate' ORDER BY cr.run_order DESC LIMIT 1) lv ON true "
+        "LEFT JOIN LATERAL (SELECT count(*) AS failed FROM jobwatch.collection_runs cr "
+        "  WHERE cr.source_id = s.id AND cr.mode = 'validate' AND cr.status IN ('failed', 'superseded')) f ON true "
+        "WHERE s.status = 'candidate' AND coalesce(s.discovered_by, '') LIKE %s ORDER BY s.id",
+        (AUTO_DISCOVERY_PREFIX + "%",),
+    ).fetchall()
+    states = {"pending": [], "retryable": [], "exhausted": []}
+    for r in rows:
+        item = {"source_id": r["id"], "board_key": f"{r['provider']}:{r['board'].lower()}",
+                "last_validation": r["last_validation"], "failed_validations": int(r["failed_validations"])}
+        if r["last_validation"] in (None, "running", "validated"):
+            states["pending"].append(item)
+        elif item["failed_validations"] < policy.max_validation_attempts:
+            states["retryable"].append(item)
+        else:
+            states["exhausted"].append(item)
+    return states
+
+
 def stage_auto_candidates(
     owner_conn,
     *,
@@ -154,17 +205,21 @@ def stage_auto_candidates(
     dry_run: bool = True,
     now: datetime | None = None,
 ) -> dict:
-    """Phase 1 (`jobwatch_owner`): evaluate discovered boards and stage eligible candidates."""
+    """Phase 1 (`jobwatch_owner`): evaluate discovered boards and stage eligible candidates.
+
+    Every evaluated board receives its complete list of rejection reasons (gates are
+    evaluated even when the per-run cap is already reached), and non-dry runs persist
+    the decision on `discovered_boards.activation_checked_at/activation_reasons` so
+    "why is this board not monitored?" is answerable from the database.
+    """
     at = now or datetime.now(timezone.utc)
     with _advisory_lock(owner_conn) as acquired:
         if not acquired:
             return {"phase": "stage", "dry_run": dry_run, "locked_by_concurrent_run": True,
                     "evaluated": 0, "eligible": [], "staged": [], "deferred": []}
         fleet_monitored, fleet_listed = _fleet_counts(owner_conn)
-        pending_staged = owner_conn.execute(
-            "SELECT count(*) AS n FROM jobwatch.sources WHERE status='candidate' AND coalesce(discovered_by,'') LIKE %s",
-            (AUTO_DISCOVERY_PREFIX + "%",),
-        ).fetchone()["n"]
+        states = auto_candidate_states(owner_conn, policy=policy)
+        pending_staged = len(states["pending"])
 
         candidates = owner_conn.execute(
             "SELECT * FROM jobwatch.discovered_boards "
@@ -177,26 +232,30 @@ def stage_auto_candidates(
             "dry_run": dry_run,
             "locked_by_concurrent_run": False,
             "policy": asdict(policy),
-            "fleet_before": {"monitored_boards": fleet_monitored, "listed_postings": fleet_listed, "pending_staged": int(pending_staged)},
+            "fleet_before": {"monitored_boards": fleet_monitored, "listed_postings": fleet_listed, "pending_staged": pending_staged},
+            "capacity": _capacity(policy, fleet_monitored, fleet_listed),
+            "candidate_states": {k: len(v) for k, v in states.items()},
+            "validation_exhausted": [item["board_key"] for item in states["exhausted"]],
             "evaluated": len(candidates),
             "eligible": [],
             "staged": [],
             "deferred": [],
         }
 
+        decisions: list[tuple[list[str], str]] = []
         staged_this_run = 0
-        projected_monitored = fleet_monitored + int(pending_staged)
+        projected_monitored = fleet_monitored + pending_staged
         projected_listed = fleet_listed
         for board in candidates:
-            if staged_this_run + int(pending_staged) >= policy.max_activations_per_run:
-                report["deferred"].append({"board_key": board["board_key"], "reasons": ["per_run_activation_cap_reached"]})
-                continue
             ok, reasons = evaluate_board_eligibility(
                 board,
                 fleet_monitored=projected_monitored,
                 fleet_listed_postings=projected_listed,
                 policy=policy,
             )
+            if ok and staged_this_run + pending_staged >= policy.max_activations_per_run:
+                ok, reasons = False, ["per_run_activation_cap_reached"]
+            decisions.append((reasons, board["board_key"]))
             if not ok:
                 report["deferred"].append({"board_key": board["board_key"], "reasons": reasons})
                 continue
@@ -242,6 +301,17 @@ def stage_auto_candidates(
             projected_monitored += 1
             projected_listed += int(board["total_vacancies"] or 0)
 
+        if not dry_run and decisions:
+            with owner_conn.transaction():
+                owner_conn.execute("SELECT set_config('jobwatch.actor', %s, true)", (policy.actor,))
+                with owner_conn.cursor() as cur:
+                    cur.executemany(
+                        "UPDATE jobwatch.discovered_boards SET activation_checked_at=%s, activation_reasons=%s "
+                        "WHERE board_key=%s",
+                        [(at, reasons, key) for reasons, key in decisions],
+                    )
+
+        report["deferral_reasons"] = _reason_counts(report["deferred"])
         report["fleet_after"] = {"monitored_boards": projected_monitored, "listed_postings": projected_listed}
         return report
 
@@ -256,14 +326,15 @@ def validate_staged_candidates(
 ) -> dict:
     """Phase 2 (`jobwatch_collector`): validate staged `auto_activation:*` candidate endpoints."""
     with connect(collector.config) as conn:
-        rows = conn.execute(
-            "SELECT id, provider, board FROM jobwatch.sources "
-            "WHERE status='candidate' AND coalesce(discovered_by,'') LIKE %s "
-            "ORDER BY id LIMIT %s",
-            (AUTO_DISCOVERY_PREFIX + "%", policy.max_activations_per_run * 2),
-        ).fetchall()
+        states = auto_candidate_states(conn, policy=policy)
+    # Never-validated first, then validated-awaiting-activation (fresh evidence), then bounded
+    # retries of failures; exhausted candidates are never retried automatically.
+    ordered = sorted(states["pending"], key=lambda i: (i["last_validation"] is not None, i["source_id"])) + states["retryable"]
+    rows = [{"id": i["source_id"], "provider": i["board_key"].split(":", 1)[0], "board": i["board_key"].split(":", 1)[1]}
+            for i in ordered[: policy.max_activations_per_run * 2]]
 
-    report = {"phase": "validate", "checked": 0, "validated": [], "failed": []}
+    report = {"phase": "validate", "checked": 0, "validated": [], "failed": [],
+              "skipped_exhausted": len(states["exhausted"])}
     for r in rows:
         report["checked"] += 1
         bk = f"{r['provider']}:{r['board'].lower()}"
@@ -288,6 +359,7 @@ def validate_staged_candidates(
                 "run_id": str(check["run_id"]), "vacancies": int(check.get("vacancies") or 0),
                 "absence_safe": bool(check["absence_safe"]),
             })
+    report["failure_statuses"] = dict(sorted(Counter(str(f.get("status")) for f in report["failed"]).items()))
     return report
 
 
@@ -323,6 +395,7 @@ def activate_validated_candidates(
             "dry_run": dry_run,
             "locked_by_concurrent_run": False,
             "fleet_before": {"monitored_boards": fleet_monitored, "listed_postings": fleet_listed},
+            "capacity": _capacity(policy, fleet_monitored, fleet_listed),
             "activated": [],
             "deferred": [],
         }
@@ -368,6 +441,7 @@ def activate_validated_candidates(
             })
 
         report["fleet_after"] = {"monitored_boards": fleet_monitored, "listed_postings": fleet_listed}
+        report["deferral_reasons"] = _reason_counts(report["deferred"])
         return report
 
 
@@ -542,12 +616,35 @@ def reactivate_auto_source(owner_conn, source_id: int, *, reason: str, actor: st
     }
 
 
+def deactivation_report(conn, *, policy: AutoActivationPolicy = AutoActivationPolicy(), now: datetime | None = None) -> dict:
+    """Read-only deactivation report: flags candidates for pausing, never pauses anything.
+
+    The session is switched to READ ONLY before evaluation, so even a privileged role
+    cannot write through this path. Pausing is the separate, explicit `deactivate` phase.
+    """
+    conn.execute("SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY")
+    flagged = evaluate_deactivation_candidates(conn, policy=policy, now=now)
+    fleet_monitored, fleet_listed = _fleet_counts(conn)
+    return {
+        "phase": "deactivation-report",
+        "dry_run": True,
+        "flagged": flagged,
+        "paused": [],
+        "flag_reasons": _reason_counts(flagged),
+        "capacity": _capacity(policy, fleet_monitored, fleet_listed),
+    }
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Bounded, audited automatic source activation")
-    parser.add_argument("--phase", choices=("stage", "validate", "activate", "deactivation-report"), required=True)
+    parser.add_argument("--phase", choices=("stage", "validate", "activate", "deactivation-report", "deactivate"), required=True)
     parser.add_argument("--apply", action="store_true", help="Commit changes (default is dry-run for owner phases)")
     parser.add_argument("--actor", default=AUTO_ACTOR)
     args = parser.parse_args(argv)
+    if args.phase == "deactivation-report" and args.apply:
+        parser.error("deactivation-report is always a read-only dry run; use --phase deactivate --apply to pause sources")
+    if args.phase == "deactivate" and not args.apply:
+        parser.error("deactivate pauses sources and requires an explicit --apply")
 
     policy = AutoActivationPolicy.from_env()
     if args.actor != policy.actor:
@@ -563,16 +660,17 @@ def main(argv=None) -> int:
                 result = stage_auto_candidates(conn, policy=policy, dry_run=not args.apply)
             elif args.phase == "activate":
                 result = activate_validated_candidates(conn, policy=policy, dry_run=not args.apply)
+            elif args.phase == "deactivation-report":
+                result = deactivation_report(conn, policy=policy)
             else:
                 flagged = evaluate_deactivation_candidates(conn, policy=policy)
-                paused = []
-                if args.apply:
-                    for item in flagged:
-                        paused.append(deactivate_auto_source(
-                            conn, item["source_id"], reason=",".join(item["reasons"]), actor=policy.actor,
-                        ))
-                result = {"phase": "deactivation-report", "dry_run": not args.apply, "flagged": flagged, "paused": paused}
-    print(json.dumps(result, sort_keys=True))
+                paused = [
+                    deactivate_auto_source(conn, item["source_id"], reason=",".join(item["reasons"]), actor=policy.actor)
+                    for item in flagged
+                ]
+                result = {"phase": "deactivate", "dry_run": False, "flagged": flagged, "paused": paused,
+                          "flag_reasons": _reason_counts(flagged)}
+    print(json.dumps(result, sort_keys=True, default=str))
     return 0
 
 

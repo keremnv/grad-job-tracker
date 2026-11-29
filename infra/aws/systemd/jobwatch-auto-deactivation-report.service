@@ -1,0 +1,26 @@
+[Unit]
+Description=Job Watch auto-activated source deactivation report (read-only dry run; never pauses sources)
+Requires=jobwatch-postgresql.service
+After=jobwatch-postgresql.service
+StartLimitIntervalSec=21600
+StartLimitBurst=3
+[Service]
+Type=oneshot
+# Collector role cannot update sources, and the phase forces a READ ONLY session.
+User=jobwatch-collector
+Group=jobwatch-db
+Environment="JOBWATCH_DATABASE_URL=host=/run/jobwatch-postgresql dbname=jobwatch user=jobwatch_collector"
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/jobwatch/current/venv/bin/python /opt/jobwatch/current/infra/aws/scripts/run_operation.py auto-deactivation-report
+MemoryMax=128M
+CPUQuota=25%
+TimeoutStartSec=5min
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+UMask=0077

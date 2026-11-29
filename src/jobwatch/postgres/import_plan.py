@@ -272,7 +272,7 @@ def _build(git):
             'fetched_at': stamp(record.get('last_success')), 'request_version': 'legacy-import-v1',
             'processing_revision': 'legacy-import-v1', 'source_records': record.get('source_records'),
             'vacancies': record.get('count'), 'skipped_non_vacancies': record.get('skipped_non_vacancies'),
-            'absence_safe': False, 'error': None, 'ci_run': None, 'payload_sha256': None,
+            'absence_safe': False, 'error': None, 'ci_run': None, 'payload_sha256': None, 'coverage': {},
             'actor': 'import:' + commit, 'details': {'legacy_health_json': encode_evidence(record).decode('ascii'),
                 'legacy_scan_json': encode_evidence(scan).decode('ascii'), 'provenance': [provenance],
                 'legacy_order_time':stamp(record.get('last_attempt') or scan.get('at') or record.get('last_success'))}}

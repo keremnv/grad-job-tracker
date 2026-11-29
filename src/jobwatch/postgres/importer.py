@@ -11,7 +11,7 @@ from .git_snapshot import ImportProblem
 from .import_plan import TABLES, digest, stamp
 from .migrate import MIGRATION_LOCK, load_migrations
 
-JSON_COLUMNS = {'details','provenance','source_dates','deadlines','extra_fields','changes','legacy_details'}
+JSON_COLUMNS = {'details','provenance','source_dates','deadlines','extra_fields','changes','legacy_details','coverage'}
 KEYS = {'employers':'slug','sources':'identity','collection_runs':'id','postings':'posting_key',
         'posting_versions':'id','posting_events':'id','leads':'lead_key','verifications':'id',
         'triage':'posting_key','applications':'job_key'}

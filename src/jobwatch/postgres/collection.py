@@ -7,7 +7,7 @@ import time
 from typing import Callable
 from uuid import UUID
 
-from jobwatch import feeds, filtering
+from jobwatch import feeds, filtering, workday
 from jobwatch.timing import deadline_evidence
 from .evidence import encode_evidence
 from .material import COMPARISON_VERSION
@@ -17,6 +17,7 @@ REQUESTS = {
     'lever': 'lever:offset100-v1',
     'ashby': 'ashby:compensation-v1',
     'workable': 'workable:widget-details-v1',
+    'workday': workday.REQUEST_VERSION,
 }
 NORMALIZER_VERSION = 'normalizer-v2'
 
@@ -47,7 +48,7 @@ def normalize_v1(posting, at):
         'department': posting.department, 'team': posting.team, 'employment_type': posting.employment_type,
         'salary': posting.salary, 'published_at': posting.published_at, 'source_dates': posting.source_dates,
         'description_text': posting.description, 'deadlines': deadline_evidence(posting.raw, posting.description, posting.url, at),
-        'extra_fields': {}}
+        'extra_fields': workday.extra_fields(posting) if posting.provider == 'workday' else {}}
 
 
 def inputs(snapshot):
@@ -114,16 +115,21 @@ class Observation:
     skipped: int
     request_count: int
     absence_safe: bool
+    # Enumeration / vacancy-evidence completeness, recorded separately from absence safety.
+    coverage: dict = field(default_factory=dict)
 
     @property
     def digest(self):
-        return sha256(encode_evidence({'run_id': str(self.run.id), 'source_id': self.run.source_id,
+        body = {'run_id': str(self.run.id), 'source_id': self.run.source_id,
             'receipt': iso(self.fetched_at), 'request': self.run.request_version,
             'revision': self.run.processing_revision, 'source_records': self.source_records,
             'skipped': self.skipped, 'request_count': self.request_count, 'absence_safe': self.absence_safe,
             'records': [{'key': r.key, 'native_id': r.native_id, 'evidence': sha256(r.evidence).hexdigest(),
                          'normalized': sha256(r.normalized).hexdigest(), 'screening': sha256(r.screening).hexdigest(),
-                         'nul_replaced': r.nul_replaced} for r in self.records]})).hexdigest()
+                         'nul_replaced': r.nul_replaced} for r in self.records]}
+        if self.coverage:  # unchanged digests for providers that record no coverage
+            body['coverage'] = self.coverage
+        return sha256(encode_evidence(body)).hexdigest()
 
 
 def prepare(posting, at, processing):
@@ -141,6 +147,8 @@ def prepare(posting, at, processing):
 
 def replay_native(entry, raw):
     provider = entry['provider']
+    if provider == 'workday':
+        return workday.workday_posting(entry, raw)
     if provider == 'lever':
         response = [raw]
     elif provider == 'workable':
@@ -154,8 +162,33 @@ def replay_native(entry, raw):
     return rows[0]
 
 
-def fetch_records(entry, *, get_json=feeds.request_json, pause=time.sleep, clock=lambda: datetime.now(timezone.utc)):
+def _fetch_workday(entry, *, get_text, pause, clock):
+    """Positive-only Workday collection: absence is never inferred from a sitemap."""
+    receipts = []
+    attempts = [0]
+
+    def get(url, **kwargs):
+        attempts[0] += 1
+        text = get_text(url, **kwargs)
+        receipts.append(clock())
+        return text
+
+    stats = {}
+    postings = feeds.collect_board(entry, get_text=get, pause=pause, stats=stats)
+    if not receipts:
+        raise ValueError('Workday collection has no successful response receipt')
+    at = receipts[-1]
+    iso(at)
+    if len({p.key for p in postings}) != len(postings) or stats['source_records'] != len(postings) + stats['skipped_non_vacancies']:
+        raise ValueError('Collection accounting mismatch')
+    return postings, at, stats, attempts[0], False
+
+
+def fetch_records(entry, *, get_json=feeds.request_json, get_text=feeds.request_text, pause=time.sleep,
+                  clock=lambda: datetime.now(timezone.utc)):
     """Validate a feed and certify its coverage without screening or publishing it."""
+    if entry['provider'] == 'workday':
+        return _fetch_workday(entry, get_text=get_text, pause=pause, clock=clock)
     responses = []
     receipts = []
 
@@ -187,9 +220,12 @@ def fetch_records(entry, *, get_json=feeds.request_json, pause=time.sleep, clock
     return postings, at, stats, len(responses), absence_safe
 
 
-def fetch(run, processing=Processing(), *, get_json=feeds.request_json, pause=time.sleep, clock=lambda: datetime.now(timezone.utc)):
+def fetch(run, processing=Processing(), *, get_json=feeds.request_json, get_text=feeds.request_text, pause=time.sleep,
+          clock=lambda: datetime.now(timezone.utc)):
     if run.status != 'running' or run.processing_revision != processing.revision:
         raise ValueError('Fetch requires a running registration for this processing release')
-    postings, at, stats, count, absence_safe = fetch_records(run.metadata['source'],get_json=get_json,pause=pause,clock=clock)
+    postings, at, stats, count, absence_safe = fetch_records(run.metadata['source'], get_json=get_json, get_text=get_text,
+                                                             pause=pause, clock=clock)
     records = tuple(sorted((prepare(p, at, processing) for p in postings),key=lambda r:r.key))
-    return Observation(run,records,at,stats['source_records'],stats['skipped_non_vacancies'],count,absence_safe)
+    return Observation(run,records,at,stats['source_records'],stats['skipped_non_vacancies'],count,absence_safe,
+                       stats.get('coverage') or {})

@@ -2,12 +2,46 @@
 """Run the existing collector/backup; emit counts and exit status, never raw errors/notes."""
 import json
 from pathlib import Path
+import re
+import resource
 import subprocess
 import sys
 import time
 
 
-OPERATIONS = ('collect', 'backup', 'discover-refresh', 'discover-probe', 'auto-stage', 'auto-validate', 'auto-activate')
+OPERATIONS = ('collect', 'backup', 'discover-refresh', 'discover-probe', 'auto-stage', 'auto-validate', 'auto-activate',
+              'auto-deactivation-report')
+# Internal reason/status codes only (never provider text): lowercase identifiers.
+CODE = re.compile(r'[a-z][a-z0-9_]{0,63}')
+
+
+def _code_counts(value):
+    """Allowlist a {reason_code: count} mapping, dropping anything that is not a plain code."""
+    if not isinstance(value, dict):
+        return None
+    out = {k: v for k, v in value.items()
+           if isinstance(k, str) and CODE.fullmatch(k) and isinstance(v, int) and not isinstance(v, bool)}
+    return out
+
+
+def _numbers(value, keys):
+    if not isinstance(value, dict):
+        return None
+    out = {}
+    for k in keys:
+        v = value.get(k)
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            out[k] = v
+    return out
+
+
+CAPACITY_KEYS = ('monitored_boards', 'max_monitored_boards', 'monitored_boards_utilisation_pct',
+                 'listed_postings', 'max_total_listed_postings', 'listed_postings_utilisation_pct')
+
+
+def _child_usage():
+    usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return usage.ru_utime + usage.ru_stime, usage.ru_maxrss
 
 
 def run(operation, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=subprocess.run):
@@ -36,13 +70,21 @@ def run(operation, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=su
         command = [sys.executable, '-m', 'jobwatch.postgres.auto_activation', '--phase', 'validate']
     elif operation == 'auto-activate':
         command = [sys.executable, '-m', 'jobwatch.postgres.auto_activation', '--phase', 'activate', '--apply']
+    elif operation == 'auto-deactivation-report':
+        # Read-only by construction: never `--apply`; the phase itself refuses --apply.
+        command = [sys.executable, '-m', 'jobwatch.postgres.auto_activation', '--phase', 'deactivation-report']
     else:
         raise ValueError(f'Unsupported operation: {operation!r}')
     started = time.monotonic()
+    cpu_before, _ = _child_usage()
     result = run_command(command, capture_output=True, text=True, timeout=2600)
+    cpu_after, max_rss_kb = _child_usage()
     # The collector's exit code is authoritative; a logging error never masks a collection error.
     summary = {'operation': operation, 'exit_code': result.returncode,
-               'elapsed_seconds': round(time.monotonic()-started)}
+               'elapsed_seconds': round(time.monotonic()-started),
+               # Resource evidence for capacity decisions (Linux ru_maxrss is KiB; peak across children).
+               'child_cpu_seconds': round(max(cpu_after - cpu_before, 0.0), 2),
+               'child_max_rss_kb': int(max_rss_kb)}
     if operation == 'collect':
         try:
             data = json.loads(result.stdout)
@@ -62,11 +104,12 @@ def run(operation, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=su
             for field in ('boards_probed', 'unique_boards_newly_probed', 'unique_employers_with_uk_relevant',
                           'conditional_304_hits', 'total_directory_boards', 'unprobed_remaining',
                           'effective_max_boards', 'candidates_inserted', 'candidates_updated',
-                          'priority_vacancies', 'review_vacancies', 'requests_made', 'bytes_read'):
+                          'priority_vacancies', 'review_vacancies', 'requests_made', 'bytes_read',
+                          'identity_rate_limited', 'rate_limit_events', 'retry_after_waits', 'truncated_pages'):
                 value = data.get(field)
                 if isinstance(value, int) and not isinstance(value, bool):
                     summary[field] = value
-            for field in ('status_counts', 'identity_checks', 'selection_reasons', 'provider_probes'):
+            for field in ('status_counts', 'identity_checks', 'selection_reasons', 'provider_probes', 'rate_limited_providers'):
                 value = data.get(field)
                 if isinstance(value, dict) and all(isinstance(k, str) and isinstance(v, int) for k, v in value.items()):
                     summary[field] = value
@@ -86,15 +129,25 @@ def run(operation, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=su
                 }
         except (ValueError, TypeError):
             summary['summary_available'] = False
-    elif operation in ('auto-stage', 'auto-validate', 'auto-activate'):
+    elif operation in ('auto-stage', 'auto-validate', 'auto-activate', 'auto-deactivation-report'):
         try:
             data = json.loads(result.stdout)
-            for field in ('evaluated', 'checked'):
-                if isinstance(data.get(field), int):
+            for field in ('evaluated', 'checked', 'skipped_exhausted'):
+                if isinstance(data.get(field), int) and not isinstance(data.get(field), bool):
                     summary[field] = data[field]
-            for list_field in ('eligible', 'staged', 'validated', 'failed', 'activated', 'deferred'):
+            for list_field in ('eligible', 'staged', 'validated', 'failed', 'activated', 'deferred',
+                               'validation_exhausted', 'flagged', 'paused'):
                 if isinstance(data.get(list_field), list):
                     summary[list_field + '_count'] = len(data[list_field])
+            for field in ('deferral_reasons', 'failure_statuses', 'flag_reasons', 'candidate_states'):
+                counts = _code_counts(data.get(field))
+                if counts is not None:
+                    summary[field] = counts
+            capacity = _numbers(data.get('capacity'), CAPACITY_KEYS)
+            if capacity:
+                summary['capacity'] = capacity
+            if isinstance(data.get('dry_run'), bool):
+                summary['dry_run'] = data['dry_run']
             if isinstance(data.get('locked_by_concurrent_run'), bool):
                 summary['locked_by_concurrent_run'] = data['locked_by_concurrent_run']
         except (ValueError, TypeError):
@@ -123,7 +176,7 @@ def publish(summary, config, *, run_command=subprocess.run):
 if __name__ == '__main__':
     try:
         if len(sys.argv) != 2 or sys.argv[1] not in OPERATIONS:
-            raise ValueError('Expected collect, backup, discover-refresh or discover-probe')
+            raise ValueError('Expected one of: ' + ', '.join(OPERATIONS))
         raise SystemExit(run(sys.argv[1]))
     except (OSError, ValueError, subprocess.SubprocessError):
         # Do not expose command environment, libpq or AWS error messages.

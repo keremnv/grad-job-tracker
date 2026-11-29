@@ -107,7 +107,54 @@ _NON_HTML_ASSET_SUFFIXES = (".svg", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".c
 
 
 class DiscoveryRateLimitError(RuntimeError):
-    """Raised immediately when an upstream returns HTTP 429."""
+    """Raised immediately when an upstream returns HTTP 429.
+
+    `host` names the rate-limiting host so callers can scope back-off to that host
+    (an employer website limiting identity checks must not stop ATS probing), and
+    `retry_after` carries a parsed `Retry-After` delay in seconds when supplied.
+    """
+
+    def __init__(self, message: str = "HTTP 429", *, host: str = "", retry_after: float | None = None):
+        super().__init__(message)
+        self.host = (host or "").lower()
+        self.retry_after = retry_after
+
+
+MAX_RETRY_AFTER_S = 24 * 3600.0
+
+
+def parse_retry_after(value, *, now: datetime | None = None) -> float | None:
+    """Parse an HTTP `Retry-After` header (delta-seconds or HTTP-date) into bounded seconds."""
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    if text.isdigit():
+        return min(float(int(text)), MAX_RETRY_AFTER_S)
+    try:
+        from email.utils import parsedate_to_datetime
+        when = parsedate_to_datetime(text)
+    except (TypeError, ValueError, IndexError):
+        return None
+    if when is None:
+        return None
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    delta = (when - (now or datetime.now(timezone.utc))).total_seconds()
+    return min(max(delta, 0.0), MAX_RETRY_AFTER_S)
+
+
+def _host(url: str) -> str:
+    try:
+        return (urlsplit(url).hostname or "").lower()
+    except ValueError:
+        return ""
+
+
+def _rate_limited(url: str, what: str, exc: HTTPError | None = None) -> DiscoveryRateLimitError:
+    retry_after = parse_retry_after(exc.headers.get("Retry-After")) if exc is not None and exc.headers else None
+    return DiscoveryRateLimitError("HTTP 429 " + what, host=_host(url), retry_after=retry_after)
 
 
 @dataclass(frozen=True)
@@ -201,6 +248,8 @@ def default_http_get(
                 return -1, b"", resp.geturl()
             return resp.status, raw, resp.geturl()
     except HTTPError as exc:
+        if exc.code == 429:
+            raise _rate_limited(url, "fetching " + _host(url), exc) from None
         return exc.code, b"", url
     except (URLError, TimeoutError, OSError):
         return 0, b"", url
@@ -269,7 +318,7 @@ def fetch_directory(
     source_label = directory_source or (cfg["source"] if cfg else f"directory:{provider}")
     status, raw, _final = get_bytes(target_url, max_bytes=MAX_DIRECTORY_BYTES, timeout=25, accept="text/csv,text/plain,*/*")
     if status == 429:
-        raise DiscoveryRateLimitError(f"HTTP 429 fetching directory {target_url}")
+        raise _rate_limited(target_url, "fetching directory")
     if status != 200 or not raw:
         raise RuntimeError(f"directory fetch failed ({status}) for {source_label}")
     digest = sha256(raw).hexdigest()
@@ -441,6 +490,8 @@ def _http_get_conditional(
         if exc.code == 304:
             etag = (exc.headers.get("ETag") if exc.headers else None) or if_none_match
             return 304, b"", url, etag.strip()
+        if exc.code == 429:
+            raise _rate_limited(url, "fetching " + _host(url), exc) from None
         return exc.code, b"", url, ""
     except (URLError, TimeoutError, OSError):
         return 0, b"", url, ""
@@ -482,7 +533,7 @@ def probe_ats_board(
         if status == 304:
             return BoardProbeResult(provider, board, region, 304, "unchanged_304", 0, 0, 0, 0, 0, requests_made, 0, round(time.monotonic() - t0, 3), company_name=company_name, etag=response_etag or cached_etag, not_modified=True)
         if status == 429:
-            raise DiscoveryRateLimitError(f"HTTP 429 probing greenhouse:{board}")
+            raise _rate_limited(meta_url, f"probing greenhouse:{board}")
         if status == 404:
             return BoardProbeResult(provider, board, region, status, "dead", 0, 0, 0, 0, 0, requests_made, bytes_read, round(time.monotonic() - t0, 3), company_name=company_name)
         if status != 200:
@@ -499,7 +550,7 @@ def probe_ats_board(
             requests_made += 1
             bytes_read += len(raw2)
             if status2 == 429:
-                raise DiscoveryRateLimitError(f"HTTP 429 fetching greenhouse:{board} content")
+                raise _rate_limited(full_url, f"fetching greenhouse:{board} content")
             if status2 == 200 and raw2:
                 try:
                     data2 = json.loads(raw2.decode("utf-8"))
@@ -517,7 +568,7 @@ def probe_ats_board(
         if status == 304:
             return BoardProbeResult(provider, board, region, 304, "unchanged_304", 0, 0, 0, 0, 0, requests_made, 0, round(time.monotonic() - t0, 3), company_name=company_name, etag=response_etag or cached_etag, not_modified=True)
         if status == 429:
-            raise DiscoveryRateLimitError(f"HTTP 429 probing ashby:{board}")
+            raise _rate_limited(url, f"probing ashby:{board}")
         if status == 404:
             return BoardProbeResult(provider, board, region, status, "dead", 0, 0, 0, 0, 0, requests_made, bytes_read, round(time.monotonic() - t0, 3), company_name=company_name)
         if status != 200:
@@ -572,7 +623,7 @@ def probe_ats_board(
         if status == 304:
             return BoardProbeResult(provider, board, region, 304, "unchanged_304", 0, 0, 0, 0, 0, requests_made, 0, round(time.monotonic() - t0, 3), company_name=company_name, etag=response_etag or cached_etag, not_modified=True)
         if status == 429:
-            raise DiscoveryRateLimitError(f"HTTP 429 probing lever:{board}")
+            raise _rate_limited(url, f"probing lever:{board}")
         if status == 404:
             # EU-hosted Lever boards return 404 on api.lever.co; try EU endpoint once.
             eu_url = f"https://api.eu.lever.co/v0/postings/{board}?mode=json&limit=100"
@@ -584,7 +635,7 @@ def probe_ats_board(
             if status_eu == 304:
                 return BoardProbeResult(provider, board, "eu", 304, "unchanged_304", 0, 0, 0, 0, 0, requests_made, 0, round(time.monotonic() - t0, 3), company_name=company_name, etag=response_etag or cached_etag, not_modified=True)
             if status_eu == 429:
-                raise DiscoveryRateLimitError(f"HTTP 429 probing lever-eu:{board}")
+                raise _rate_limited(eu_url, f"probing lever-eu:{board}")
             if status_eu == 200:
                 status, raw, region = status_eu, raw_eu, "eu"
             else:
@@ -819,7 +870,7 @@ def verify_board_identity(
         reqs += 1
         nbytes += len(raw)
         if st == 429:
-            raise DiscoveryRateLimitError(f"HTTP 429 inspecting hosted page {hosted_url}")
+            raise _rate_limited(hosted_url, "inspecting hosted page")
         if st == 200 and raw:
             official_site = _extract_official_website_from_hosted_html(raw.decode("utf-8", "replace"))
 
@@ -843,7 +894,7 @@ def verify_board_identity(
         reqs += 1
         nbytes += len(raw)
         if st == 429:
-            raise DiscoveryRateLimitError(f"HTTP 429 checking official site {page_url}")
+            raise _rate_limited(page_url, "checking official site")
         if st != 200 or not raw:
             continue
         html = raw.decode("utf-8", "replace")

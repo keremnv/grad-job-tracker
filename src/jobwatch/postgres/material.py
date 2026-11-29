@@ -122,6 +122,14 @@ def material(provider, raw):
             take(field)
         take('description', 'description', words)
         take('locations', transform=as_set)
+    elif provider == 'workday':
+        # Retained evidence is {job_url, sitemap_url, json_ld}; compare the JobPosting itself.
+        take('job_url')
+        for field in ('title', 'datePosted', 'validThrough', 'employmentType', 'identifier.value',
+                      'hiringOrganization.name', 'baseSalary', 'directApply'):
+            take(field, 'json_ld.' + field)
+        take('description', 'json_ld.description', words)
+        take('jobLocation', 'json_ld.jobLocation', as_set)
     else:
         raise ValueError('Unsupported material-comparison provider')
     return result

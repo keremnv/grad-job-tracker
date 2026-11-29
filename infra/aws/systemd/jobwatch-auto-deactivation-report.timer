@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily read-only deactivation report for auto-activated sources (05:30 UTC; never pauses)
+[Timer]
+OnCalendar=*-*-* 05:30:00 UTC
+RandomizedDelaySec=5min
+Persistent=false
+Unit=jobwatch-auto-deactivation-report.service
+[Install]
+WantedBy=timers.target

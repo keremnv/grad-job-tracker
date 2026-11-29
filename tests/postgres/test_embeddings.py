@@ -170,6 +170,8 @@ class EmbeddingTests(DatabaseTest):
                 after={t:conn.execute('SELECT to_jsonb(t) AS data FROM jobwatch.'+t+' t ORDER BY to_jsonb(t)::text').fetchall() for t in tables}
                 for row in after['posting_versions']:
                     row['data'].pop('search_sym_tsv', None)
+                for row in after['collection_runs']:  # 0015 adds an empty-by-default coverage record
+                    self.assertEqual(row['data'].pop('coverage'), {})
                 self.assertEqual(before,after)
                 self.assertEqual(conn.execute('SELECT count(*) AS n FROM jobwatch.embedding_chunks').fetchone()['n'],0)
         finally:subprocess.run(['docker','exec',container,'dropdb','-U','postgres',name],check=True)

@@ -1,4 +1,4 @@
-"""Bounded, read-only clients for documented public ATS posting APIs."""
+"""Bounded, read-only clients for documented public ATS posting APIs and published job-posting standards."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -6,6 +6,7 @@ from http.client import HTTPException
 import json
 import re
 import time
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
@@ -57,6 +58,50 @@ def request_json(url: str):
         if response.headers.get("Content-Length") and len(raw) != int(response.headers["Content-Length"]):
             raise ValueError("truncated feed response")
         return json.loads(raw.decode("utf-8"))
+
+
+class HTTPStatusError(Exception):
+    """Non-2xx HTTP status from `request_text`; carries only the status code (no response text).
+
+    `challenge` is true when the edge served a bot challenge (e.g. `Cf-Mitigated: challenge`).
+    A challenge is never retried or circumvented; the collection fails closed.
+    """
+
+    def __init__(self, status: int, *, challenge: bool = False):
+        super().__init__(f"HTTP {status}" + (" (bot challenge)" if challenge else ""))
+        self.status = status
+        self.challenge = challenge
+
+
+def request_text(url: str, *, accept: str = "text/html,application/xhtml+xml", max_bytes: int = MAX_RESPONSE) -> str:
+    """Bounded, fail-closed text GET for published standards (sitemaps, schema.org pages).
+
+    Redirects, truncation, oversize bodies and undecodable text are errors, never partial evidence.
+    """
+    req = Request(url, headers={
+        "Accept": accept,
+        "User-Agent": "PersonalGradJobWatch/0.1 (public job-board feeds; no applications)",
+    })
+    try:
+        with urlopen(req, timeout=25) as response:
+            if response.geturl() != url:
+                raise ValueError("unexpected redirect")
+            try:
+                raw = response.read(max_bytes + 1)
+            except HTTPException as exc:
+                raise ValueError("incomplete HTTP response") from exc
+            if len(raw) > max_bytes:
+                raise ValueError("response exceeds the bounded size")
+            if response.headers.get("Content-Length") and len(raw) != int(response.headers["Content-Length"]):
+                raise ValueError("truncated response")
+            charset = response.headers.get_content_charset() or "utf-8"
+            try:
+                return raw.decode(charset)
+            except (LookupError, UnicodeDecodeError):
+                raise ValueError("undecodable response text") from None
+    except HTTPError as exc:
+        mitigated = (exc.headers.get("Cf-Mitigated") or "") if exc.headers else ""
+        raise HTTPStatusError(exc.code, challenge=mitigated.strip().lower() == "challenge") from None
 
 
 def public_url(value: str) -> bool:
@@ -231,7 +276,8 @@ def group_workable_widget_jobs(raw_jobs: list) -> list[dict]:
     return merged
 
 
-def collect_board(entry: dict, get_json=request_json, pause=time.sleep, stats: dict | None = None) -> list[Posting]:
+def collect_board(entry: dict, get_json=request_json, pause=time.sleep, stats: dict | None = None,
+                  get_text=None) -> list[Posting]:
     """Any malformed record invalidates the board, preserving previous observations.
 
     `stats`, when supplied, receives counts of source records that were not
@@ -245,6 +291,10 @@ def collect_board(entry: dict, get_json=request_json, pause=time.sleep, stats: d
     if kind == "greenhouse" and region not in ("global", "eu"):
         raise ValueError("Greenhouse region must be 'global' or 'eu'")
     rows = []
+    if kind == "workday":
+        # Published standards (sitemap + schema.org JobPosting), not a JSON posting API.
+        from .workday import collect_workday
+        return collect_workday(entry, get_text=get_text or request_text, pause=pause, stats=stats)
     if kind == "greenhouse":
         data = _object(get_json(f"https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true"), "Greenhouse response")
         jobs = _list(data.get("jobs"), "Greenhouse jobs")

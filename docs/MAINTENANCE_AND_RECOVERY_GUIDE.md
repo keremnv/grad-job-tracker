@@ -14,7 +14,8 @@
 | `jobwatch-collect.timer` | Daily `06:15 UTC` (`±5m`) | Monitored ATS collection + post-collection `admit_corroborated_vacancies()` |
 | `jobwatch-discover-probe.timer` | 3× daily `03:30, 11:30, 19:30 UTC` (`±5m`) | Bounded ATS discovery (`100` boards/window backfill; auto-reduces to `20`/window when unprobed `< 500` and `< 5%`) |
 | `jobwatch-discover-refresh.timer` | Weekly Sunday `04:00 UTC` | Directory refresh (`greenhouse`, `ashby`, `lever`) |
-| `jobwatch-auto-activate.timer` | Daily `04:50 UTC` | Bounded auto-stage → validate → activate (`cap: 2/run`, `60` boards, `12,000` postings) |
+| `jobwatch-auto-activate.timer` | Daily `04:50 UTC` | Bounded auto-stage → validate → activate (`cap: 3/run`, `60` boards, `6,000` listed postings; failed candidates retried at most 3 times and never block the cap; rejection reasons stored in `discovered_boards.activation_reasons`) |
+| `jobwatch-auto-deactivation-report.timer` | Daily `05:30 UTC` (`±5m`) | **Read-only** deactivation report (collector role, READ ONLY session; never pauses). Pausing is the explicit owner command `python -m jobwatch.postgres.auto_activation --phase deactivate --apply` |
 | `jobwatch-corroborator.timer` | Every 30 min (`*:05,35:00 UTC`, `±2m`) | Isolated `nftables`-jailed (UID 984) independent public evidence corroboration (`limit=10`, `30` req, `5 MiB`, 1 transient retry after 6h) |
 | `jobwatch-calendar.timer` + `.path` | Hourly + on owner refresh hint | Explicit-selection ICS snapshot publisher (`calendar_selections` only) |
 | `jobwatch-backup.timer` | Twice daily `00:00, 12:00 UTC` | Streaming `pg_dump -Fc` + manifest + SHA-256 upload to S3 |

@@ -15,6 +15,7 @@ from datetime import datetime, timedelta, timezone
 import json
 import sys
 import time
+from urllib.parse import urlsplit
 
 from jobwatch.discovery.directory_discovery import (
     BoardProbeResult,
@@ -22,6 +23,7 @@ from jobwatch.discovery.directory_discovery import (
     DirectoryBoard,
     DiscoveryRateLimitError,
     IdentityCheckResult,
+    _hosted_board_url,
     default_http_get,
     fetch_directory,
     probe_ats_board,
@@ -415,7 +417,7 @@ def record_board_probe(
             "last_probed_at=%s, probe_count=probe_count+1, probe_status=%s, http_status=%s, "
             "last_etag=coalesce(nullif(%s,''), last_etag), "
             "total_vacancies=%s, uk_vacancies=%s, priority_vacancies=%s, review_vacancies=%s, "
-            "custom_host_urls=%s, "
+            "custom_host_urls=%s, probe_truncated=%s, "
             "identity_status=coalesce(%s, identity_status), "
             "identity_checked_at=coalesce(%s, identity_checked_at), "
             "identity_evidence=coalesce(nullif(%s,''), identity_evidence), "
@@ -425,7 +427,7 @@ def record_board_probe(
                 probe.region, safe(probe.company_name), official_web, careers_url,
                 at, probe.probe_status, probe.http_status, etag_val,
                 probe.total_vacancies, probe.uk_vacancies, probe.priority_vacancies, probe.review_vacancies,
-                probe.custom_host_urls,
+                probe.custom_host_urls, bool(probe.truncated_lever_page),
                 id_status, id_at, id_ev, source_id, probe.board_key,
             ),
         )
@@ -434,6 +436,13 @@ def record_board_probe(
     if probe.vacancies:
         vac_counts = record_discoveries(conn, probe.vacancies, observed_at=at, processing=processing)
     return {"board_key": probe.board_key, "probe_status": probe.probe_status, "candidates": vac_counts}
+
+
+def _host_of(url: str) -> str:
+    try:
+        return (urlsplit(url).hostname or "").lower() if url else ""
+    except ValueError:
+        return ""
 
 
 PROVIDER_MIN_DELAY_S: dict[str, float] = {
@@ -488,6 +497,7 @@ def run_discovery_cycle(
     verify_identity_limit: int = 8,
     uk_hint_quota: int | None = None,
     delay_s: float = 0.5,
+    retry_after_max_wait_s: float = 30.0,
     auto_steady_state: bool = False,
     steady_state_unprobed_threshold: int = 500,
     steady_state_unprobed_pct: float = 0.05,
@@ -527,6 +537,11 @@ def run_discovery_cycle(
         "priority_vacancies": 0,
         "review_vacancies": 0,
         "identity_checks": {},
+        "identity_rate_limited": 0,
+        "rate_limit_events": 0,
+        "retry_after_waits": 0,
+        "rate_limited_providers": {},
+        "truncated_pages": 0,
         "requests_made": 0,
         "bytes_read": 0,
         "halted_reason": None,
@@ -627,6 +642,13 @@ def run_discovery_cycle(
             id_checks_done = 0
             last_provider_ts: dict[str, float] = {}
             uk_relevant_boards: set[str] = set()
+            # HTTP 429 handling is scoped to the host that sent it: a rate-limited provider API is
+            # skipped for the rest of this run (after at most one bounded Retry-After wait), while
+            # other providers continue; a rate-limited identity host only skips identity checks.
+            batch_providers = {r["provider"] for r in batch}
+            limited_providers: set[str] = set()
+            retried_providers: set[str] = set()
+            limited_identity_hosts: set[str] = set()
             for idx, row in enumerate(batch):
                 if summary["requests_made"] >= max_requests:
                     summary["halted_reason"] = "max_requests_reached"
@@ -635,6 +657,10 @@ def run_discovery_cycle(
                     summary["halted_reason"] = "max_bytes_reached"
                     break
                 prov_name = row["provider"]
+                if prov_name in limited_providers:
+                    rl = summary["rate_limited_providers"]
+                    rl[prov_name] = rl.get(prov_name, 0) + 1
+                    continue
                 min_gap = max(delay_s, PROVIDER_MIN_DELAY_S.get(prov_name, 0.0)) if delay_s > 0 else 0.0
                 if min_gap > 0:
                     if prov_name in last_provider_ts:
@@ -648,19 +674,41 @@ def run_discovery_cycle(
                 summary["selection_reasons"][reason] = summary["selection_reasons"].get(reason, 0) + 1
                 summary["provider_probes"][row["provider"]] = summary["provider_probes"].get(row["provider"], 0) + 1
                 dir_src = (row["directory_sources"] or ["ats_directory"])[0]
-                try:
-                    probe = probe_ats_board(
-                        row["provider"],
-                        row["board"],
-                        company_hint=row["company_hint"],
-                        directory_source=dir_src,
-                        cached_etag=row.get("last_etag") or "",
-                        get_bytes=get_bytes,
-                        now=at,
-                    )
-                except DiscoveryRateLimitError:
-                    summary["halted_reason"] = "rate_limited_429"
-                    break
+                probe = None
+                while probe is None:
+                    try:
+                        probe = probe_ats_board(
+                            row["provider"],
+                            row["board"],
+                            company_hint=row["company_hint"],
+                            directory_source=dir_src,
+                            cached_etag=row.get("last_etag") or "",
+                            get_bytes=get_bytes,
+                            now=at,
+                        )
+                    except DiscoveryRateLimitError as exc:
+                        summary["rate_limit_events"] += 1
+                        summary["requests_made"] += 1
+                        wait = exc.retry_after
+                        if (
+                            prov_name not in retried_providers
+                            and wait is not None
+                            and wait <= retry_after_max_wait_s
+                            and summary["requests_made"] < max_requests
+                        ):
+                            retried_providers.add(prov_name)
+                            summary["retry_after_waits"] += 1
+                            pause(wait)
+                            continue
+                        limited_providers.add(prov_name)
+                        rl = summary["rate_limited_providers"]
+                        rl[prov_name] = rl.get(prov_name, 0) + 1
+                        break
+                if probe is None:
+                    if limited_providers >= batch_providers:
+                        summary["halted_reason"] = "rate_limited_429"
+                        break
+                    continue
                 summary["requests_made"] += probe.requests_made
                 summary["bytes_read"] += probe.bytes_read
                 summary["boards_probed"] += 1
@@ -670,17 +718,26 @@ def run_discovery_cycle(
                     summary["conditional_304_hits"] += 1
                 if probe.probe_status == "active_uk_relevant":
                     uk_relevant_boards.add(probe.board_key)
+                if probe.truncated_lever_page:
+                    summary["truncated_pages"] += 1
                 summary["status_counts"][probe.probe_status] = summary["status_counts"].get(probe.probe_status, 0) + 1
                 summary["priority_vacancies"] += probe.priority_vacancies
                 summary["review_vacancies"] += probe.review_vacancies
 
                 identity = None
+                identity_hosts = {
+                    h for h in (
+                        _host_of(_hosted_board_url(probe.provider, probe.board, probe.region)),
+                        _host_of(probe.hosted_website),
+                    ) if h
+                }
                 if (
                     not probe.not_modified
                     and probe.probe_status == "active_uk_relevant"
                     and row["identity_status"] == "not_checked"
                     and id_checks_done < verify_identity_limit
                     and summary["requests_made"] + 2 <= max_requests
+                    and not (identity_hosts & limited_identity_hosts)
                 ):
                     if delay_s > 0:
                         pause(delay_s)
@@ -694,14 +751,18 @@ def run_discovery_cycle(
                             get_bytes=get_bytes,
                             now=at,
                         )
-                    except DiscoveryRateLimitError:
-                        summary["halted_reason"] = "rate_limited_429"
-                        record_board_probe(conn, probe, observed_at=at, processing=processing)
-                        break
-                    id_checks_done += 1
-                    summary["requests_made"] += identity.requests_made
-                    summary["bytes_read"] += identity.bytes_read
-                    summary["identity_checks"][identity.status] = summary["identity_checks"].get(identity.status, 0) + 1
+                    except DiscoveryRateLimitError as exc:
+                        # Identity stays `not_checked`, so a later run retries it; probing continues.
+                        summary["identity_rate_limited"] += 1
+                        summary["requests_made"] += 1
+                        if exc.host:
+                            limited_identity_hosts.add(exc.host)
+                        identity = None
+                    else:
+                        id_checks_done += 1
+                        summary["requests_made"] += identity.requests_made
+                        summary["bytes_read"] += identity.bytes_read
+                        summary["identity_checks"][identity.status] = summary["identity_checks"].get(identity.status, 0) + 1
 
                 rec = record_board_probe(conn, probe, identity=identity, observed_at=at, processing=processing)
                 summary["candidates_inserted"] += rec["candidates"]["inserted"]
@@ -730,6 +791,8 @@ def main(argv=None):
     parser.add_argument("--max-bytes", type=int, default=32 * 1024 * 1024)
     parser.add_argument("--verify-limit", type=int, default=8)
     parser.add_argument("--delay", type=float, default=0.5)
+    parser.add_argument("--retry-after-max-wait", type=float, default=30.0,
+                        help="Wait at most this many seconds once per provider when a 429 carries Retry-After")
     parser.add_argument("--auto-steady-state", action="store_true",
                         help="Automatically reduce budget to steady-state once unprobed backlog < 500 and < 5%%")
     parser.add_argument("--steady-state-max-boards", type=int, default=20)
@@ -757,6 +820,7 @@ def main(argv=None):
             max_bytes=args.max_bytes,
             verify_identity_limit=args.verify_limit,
             delay_s=args.delay,
+            retry_after_max_wait_s=args.retry_after_max_wait,
             auto_steady_state=args.auto_steady_state,
             steady_state_max_boards=args.steady_state_max_boards,
             steady_state_exploration_ratio=args.steady_state_exploration_ratio,
