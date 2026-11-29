@@ -74,8 +74,10 @@ async def research_session(session, *, query='wording', query_inference='disable
         SELECT verdict,status,count(*) FROM corpus WHERE %s::boolean
         GROUP BY verdict,status ORDER BY verdict,status''', [True])
     await sql('material_history', 'SELECT category,kind,count(*) FROM jobwatch.posting_events GROUP BY category,kind ORDER BY category,kind')
-    for method in ('fts_symbol','fts'):
-        await call(method, 'search', {'query':query, 'method':method, 'history':True, 'limit':5})
+    for method in ('bm25_prefiltered', 'fts_symbol', 'fts'):
+        found = await call(method, 'search', {'query':query, 'method':method, 'history':True, 'limit':5})
+        if found.get('method') != method:
+            raise ProbeError('Unexpected search method result: ' + method)
     native = await sql('retained_native_version', '''SELECT posting_key,id FROM jobwatch.posting_versions
         WHERE evidence IS NOT NULL AND origin IN ('collector','git_history') ORDER BY posting_key,observed_at DESC,id LIMIT 1''', limit=1)
     evidence_verified = False

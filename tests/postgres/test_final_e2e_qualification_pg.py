@@ -225,12 +225,24 @@ class FinalEndToEndQualificationTests(DatabaseTest):
             read_tools = ReadTools(ro_cfg, shared=True)
             s_disc = read_tools.call("search", {"query": "C++ Systems", "method": "fts_symbol", "scope": "discovery"})
             self.assertTrue(s_disc["ok"], s_disc)
+            self.assertEqual(s_disc["data"]["method"], "fts_symbol")
             self.assertEqual(len(s_disc["data"]["items"]), 1)
             item0 = s_disc["data"]["items"][0]
             self.assertEqual(item0["candidate_key"], "ashby:nebula:neb-1")
             self.assertEqual(item0["evidence_completeness"], "complete")
             self.assertEqual(item0["source_origin"], "ats_discovery")
             self.assertIsNone(item0["linked_posting_key"])
+
+            # Discovery history=True must succeed for fts, fts_symbol, and prefiltered bm25_prefiltered.
+            for disc_method in ("fts", "fts_symbol", "bm25_prefiltered"):
+                s_hist = read_tools.call("search", {"query": "C++ Systems", "method": disc_method, "scope": "discovery", "history": True})
+                self.assertTrue(s_hist["ok"], (disc_method, s_hist))
+                self.assertEqual(s_hist["data"]["method"], disc_method)
+                self.assertTrue(s_hist["data"]["history_included"])
+                self.assertEqual(len(s_hist["data"]["items"]), 1)
+                if disc_method == "bm25_prefiltered":
+                    self.assertIn("prefilter_limit", s_hist["data"])
+                    self.assertEqual(s_hist["data"]["candidate_pool_size"], 1)
 
             s_all_pre = read_tools.call("search", {"query": "C++ Systems", "method": "fts_symbol", "scope": "all"})
             self.assertTrue(s_all_pre["ok"], s_all_pre)

@@ -151,9 +151,10 @@ class AgentIntegrationTests(DatabaseTest):
                 'SELECT details FROM jobwatch.leads','SELECT note FROM jobwatch.triage'):
             r=self.read.call('sql_query',{'sql':sql,'limit':5});self.assertFalse(r['ok'],sql)
         for tool,args in [('sql_schema',{'table':'postings'}),('sql_query',{'sql':'WITH all_roles AS (SELECT p.posting_key,p.verdict,e.name FROM jobwatch.postings p JOIN jobwatch.sources s ON s.id=p.source_id JOIN jobwatch.employers e ON e.id=s.employer_id) SELECT * FROM all_roles','limit':5}),
-                          ('inspect_evidence',{'posting_key':self.key}),('search',{'query':'Role','method':'bm25'}),('search',{'query':'Role','method':'fts'})]+[('run_report',{'kind':k}) for k in ('daily','weekly','requirements','calendar')]:
+                          ('inspect_evidence',{'posting_key':self.key}),('search',{'query':'Role','method':'bm25_prefiltered'}),('search',{'query':'Role','method':'fts_symbol'}),('search',{'query':'Role','method':'fts'})]+[('run_report',{'kind':k}) for k in ('daily','weekly','requirements','calendar')]:
             r=self.read.call(tool,args);self.assertTrue(r['ok'],r)
             self.assertNotIn('PRIVATE_NOTE',json.dumps(r));self.assertNotIn('PRIVATE_CV',json.dumps(r))
+        self.assertEqual(self.read.call('search',{'query':'Role','method':'bm25'})['error']['code'],'invalid_arguments')
 
     def test_natural_posting_application_followup_replay_calendar_completion(self):
         created=self.change('create_application',posting_key=self.key)

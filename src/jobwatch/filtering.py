@@ -152,6 +152,8 @@ ENGINEERING_DEPARTMENT = re.compile(r'\b(?:engineering|software|technology|tech|
 
 _SCRIPT_STYLE_BLOCK = re.compile(r'<(script|style|noscript|template)\b[^>]*>.*?</\1\s*>', re.I | re.S)
 _INLINE_FORMAT_TAG = re.compile(r'</?(?:strong|b|em|i|u|sup|sub|span|small|mark|abbr|code)\b[^>]*>', re.I)
+_ANY_TAG = re.compile(r'<[^>]*>')
+_WHITESPACE = re.compile(r'\s+')
 
 
 def plain(value):
@@ -159,16 +161,25 @@ def plain(value):
     if not text:
         return ''
     # Decode up to two entity passes (Greenhouse frequently double-escapes `&amp;nbsp;` / `&lt;p&gt;`).
-    unescaped = html.unescape(text)
-    if '&' in unescaped:
-        unescaped = html.unescape(unescaped)
-    unescaped = _SCRIPT_STYLE_BLOCK.sub(' ', unescaped)
-    # Remove inline formatting tags without injecting spaces (preserves `29<sup>th</sup>` -> `29th`,
-    # `<strong>Deadline</strong>:` -> `Deadline:`).
-    unescaped = _INLINE_FORMAT_TAG.sub('', unescaped)
-    stripped = re.sub(r'<[^>]*>', ' ', unescaped)
-    stripped = stripped.replace('\xa0', ' ').replace('\u200b', '')
-    return re.sub(r'\s+', ' ', stripped).strip()
+    if '&' in text:
+        unescaped = html.unescape(text)
+        if '&' in unescaped:
+            unescaped = html.unescape(unescaped)
+    else:
+        unescaped = text
+    if '<' in unescaped:
+        unescaped = _SCRIPT_STYLE_BLOCK.sub(' ', unescaped)
+        # Remove inline formatting tags without injecting spaces (preserves `29<sup>th</sup>` -> `29th`,
+        # `<strong>Deadline</strong>:` -> `Deadline:`).
+        unescaped = _INLINE_FORMAT_TAG.sub('', unescaped)
+        stripped = _ANY_TAG.sub(' ', unescaped)
+    else:
+        stripped = unescaped
+    if '\xa0' in stripped:
+        stripped = stripped.replace('\xa0', ' ')
+    if '\u200b' in stripped:
+        stripped = stripped.replace('\u200b', '')
+    return _WHITESPACE.sub(' ', stripped).strip()
 
 
 def role_family(title):

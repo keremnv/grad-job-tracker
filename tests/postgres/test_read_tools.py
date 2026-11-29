@@ -80,6 +80,9 @@ class ReadToolsTests(unittest.TestCase):
         schema=self.call('sql_schema',table='posting_versions')['relations'][0]
         self.assertTrue(any(c['type']=='bytea' for c in schema['columns']))
         self.assertTrue(schema['indexes']);self.assertTrue(any(c['type']=='f' for c in schema['constraints']))
+        qualified=self.call('sql_schema',table='jobwatch.posting_versions')['relations'][0]
+        self.assertEqual(qualified['name'],'posting_versions')
+        self.assertEqual(self.core.call('sql_schema',{'table':'jobwatch.'})['error']['code'],'invalid_arguments')
         self.assertTrue(self.call('sql_schema')['relations'])
         result=self.call('sql_query',sql='''WITH corpus AS (
             SELECT p.posting_key,p.verdict,e.name,v.provenance->>'path' AS path
@@ -121,7 +124,9 @@ class ReadToolsTests(unittest.TestCase):
         self.assertEqual(base64.b64decode(data['persisted_evidence_bytes']['data']),raw)
         self.assertIn('\0',data['untrusted_evidence']['data']['description'])
         self.assertTrue(data['provenance']['synthetic']);self.assertEqual(data['normalizer_version'],'synthetic-nul')
-        self.assertFalse(self.core.call('inspect_evidence',{'posting_key':'greenhouse:test:2','version_id':str(vid)})['ok'])
+        self.assertNotIn('search_tsv',data);self.assertNotIn('search_sym_tsv',data)
+        missing=self.core.call('inspect_evidence',{'posting_key':'greenhouse:test:2','version_id':str(vid)})
+        self.assertFalse(missing['ok']);self.assertEqual(missing['error']['code'],'not_found')
 
     def test_search_reports_private_records_and_audit(self):
         for method in ('fts','fts_symbol','bm25_prefiltered'):
@@ -304,6 +309,18 @@ class ReadToolsTests(unittest.TestCase):
                     ('search',{'query':'wording','history':True}),('inspect_evidence',{'posting_key':KEY}),
                     ('run_report',{'kind':'weekly','since':'2026-01-01T00:00:00Z'})]:
                     r=await session.call_tool(name,args);self.assertFalse(r.isError);self.assertTrue(r.structuredContent['ok'])
+                # Explicit lexical_method without method must actually run fts_symbol, not prefiltered BM25.
+                fts_alias=await session.call_tool('search',{'query':'wording','lexical_method':'fts_symbol','history':True})
+                self.assertFalse(fts_alias.isError,fts_alias)
+                self.assertEqual(fts_alias.structuredContent['data']['method'],'fts_symbol')
+                self.assertEqual(fts_alias.structuredContent['data']['ranking'],'postgresql_fts_symbol_ts_rank_cd')
+                # Conflicting method + lexical_method must fail instead of silently ignoring lexical_method.
+                conflict=await session.call_tool('search',{'query':'wording','method':'bm25_prefiltered','lexical_method':'fts_symbol'})
+                self.assertTrue(conflict.isError)
+                self.assertEqual(conflict.structuredContent['error']['code'],'invalid_arguments')
+                # Misspelled/extra argument must be rejected by strict MCP schema instead of silently dropped.
+                extra=await session.call_tool('search',{'query':'wording','search_scope':'all'})
+                self.assertTrue(extra.isError)
                 if os.environ.get('JOBWATCH_REAL_MODEL_TEST')=='1':
                     r=await session.call_tool('search',{'query':'Python graduate','method':'vector'})
                     self.assertFalse(r.isError);self.assertIn('embedding_coverage',r.structuredContent['data'])

@@ -36,7 +36,12 @@ def symbol_query_terms(query: str, *, max_terms: int = 32) -> list[str]:
 
 
 def tokens(value: str) -> list[str]:
-    return [t for t in TOKEN.findall(plain(value or '').lower()) if t not in STOP]
+    text = value or ''
+    if not text:
+        return []
+    if '<' in text or '&' in text or '\u200b' in text:
+        text = plain(text)
+    return [t for t in TOKEN.findall(text.lower()) if t not in STOP]
 
 
 class BM25:

@@ -7,11 +7,12 @@ import argparse
 import asyncio
 import json
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any, Literal
 
-from pydantic import StrictInt, StrictStr
+from pydantic import Field, StrictInt, StrictStr
 
 from .evidence_tools import EvidenceTools
+from .mcp_common import harden_tool_schemas
 
 
 def server(core: EvidenceTools | None = None, *, port: int = 8767):
@@ -67,21 +68,25 @@ def server(core: EvidenceTools | None = None, *, port: int = 8767):
         ),
     )
     async def submit_public_observation(
-        kind: StrictStr,
-        logical_contributor: StrictStr,
-        source_url: StrictStr,
-        claim_summary: StrictStr,
-        observed_at: StrictStr | None = None,
-        claimed_actor: StrictStr = "",
-        observed_wording: StrictStr = "",
-        candidate_deadline_date: StrictStr | None = None,
-        posting_key: StrictStr | None = None,
-        candidate_key: StrictStr | None = None,
-        board_key: StrictStr | None = None,
-        source_id: StrictInt | None = None,
-        lead_key: StrictStr | None = None,
-        payload: dict[str, Any] | None = None,
-        idempotency_key: StrictStr | None = None,
+        kind: Annotated[Literal["deadline_wording", "posting_evidence", "source_identity", "official_source_link", "new_vacancy"],
+                        Field(description="Observation category.")],
+        logical_contributor: Annotated[StrictStr, Field(min_length=3, max_length=128,
+                                                        description="Stable contributor identifier (3..128 chars, e.g. 'chatgpt-research').")],
+        source_url: Annotated[StrictStr, Field(min_length=1, max_length=2048,
+                                               description="Public https:// URL (port 443, public FQDN) where the evidence was observed.")],
+        claim_summary: Annotated[StrictStr, Field(min_length=3, max_length=500,
+                                                  description="Concise factual summary of the observed claim (3..500 chars).")],
+        observed_at: Annotated[StrictStr | None, Field(description="Optional timezone-aware ISO-8601 observation timestamp (e.g. '2026-11-29T12:00:00Z'); omit/null for current UTC time.")] = None,
+        claimed_actor: Annotated[StrictStr | None, Field(max_length=128, description="Optional actor label (max 128 chars).")] = None,
+        observed_wording: Annotated[StrictStr | None, Field(max_length=4000, description="Exact verbatim quote from the official source page (max 4000 chars).")] = None,
+        candidate_deadline_date: Annotated[StrictStr | None, Field(description="Optional explicit ISO date (YYYY-MM-DD) ONLY when stated verbatim on the source page.")] = None,
+        posting_key: Annotated[StrictStr | None, Field(description="Optional monitored posting_key (jobwatch.postings) this observation refers to.")] = None,
+        candidate_key: Annotated[StrictStr | None, Field(description="Optional discovery candidate_key (jobwatch.discovery_candidates) this observation refers to.")] = None,
+        board_key: Annotated[StrictStr | None, Field(description="Optional discovered board_key (jobwatch.discovered_boards) to prioritize bounded probing.")] = None,
+        source_id: Annotated[StrictInt | None, Field(ge=1, description="Optional positive integer source_id (jobwatch.sources).")] = None,
+        lead_key: Annotated[StrictStr | None, Field(description="Optional lead_key (jobwatch.leads).")] = None,
+        payload: Annotated[dict[str, Any] | None, Field(description="Optional bounded JSON metadata object (<= 8 KiB serialized).")] = None,
+        idempotency_key: Annotated[StrictStr | None, Field(description="Optional caller idempotency key (8..128 chars) so retries replay safely without extra budget.")] = None,
     ) -> CallToolResult:
         return await invoke(
             "submit_public_observation",
@@ -91,8 +96,8 @@ def server(core: EvidenceTools | None = None, *, port: int = 8767):
                 "source_url": source_url,
                 "claim_summary": claim_summary,
                 "observed_at": observed_at,
-                "claimed_actor": claimed_actor,
-                "observed_wording": observed_wording,
+                "claimed_actor": claimed_actor or "",
+                "observed_wording": observed_wording or "",
                 "candidate_deadline_date": candidate_deadline_date,
                 "posting_key": posting_key,
                 "candidate_key": candidate_key,
@@ -115,25 +120,28 @@ def server(core: EvidenceTools | None = None, *, port: int = 8767):
         ),
     )
     async def submit_public_vacancy(
-        logical_contributor: StrictStr,
-        company: StrictStr,
-        title: StrictStr,
-        posting_url: StrictStr,
-        observed_at: StrictStr | None = None,
-        claimed_actor: StrictStr = "",
-        location_text: StrictStr = "",
-        country: StrictStr = "",
-        countries: list[StrictStr] | None = None,
-        description_text: StrictStr | None = None,
-        description_excerpt: StrictStr = "",
-        evidence_completeness: StrictStr = "complete",
-        evidence_retention_policy: StrictStr = "complete_public_ats",
-        provider: StrictStr = "other",
-        board: StrictStr | None = None,
-        native_id: StrictStr | None = None,
-        claim_summary: StrictStr | None = None,
-        payload: dict[str, Any] | None = None,
-        idempotency_key: StrictStr | None = None,
+        logical_contributor: Annotated[StrictStr, Field(min_length=3, max_length=128,
+                                                        description="Stable contributor identifier (3..128 chars, e.g. 'chatgpt-research').")],
+        company: Annotated[StrictStr, Field(min_length=1, max_length=256, description="Employer name as shown on the official vacancy page.")],
+        title: Annotated[StrictStr, Field(min_length=1, max_length=512, description="Vacancy title as shown on the official vacancy page.")],
+        posting_url: Annotated[StrictStr, Field(min_length=1, max_length=2048, description="Public https:// URL (port 443, public FQDN) of the official vacancy page.")],
+        observed_at: Annotated[StrictStr | None, Field(description="Optional timezone-aware ISO-8601 observation timestamp; omit/null for current UTC time.")] = None,
+        claimed_actor: Annotated[StrictStr | None, Field(max_length=128, description="Optional actor label (max 128 chars).")] = None,
+        location_text: Annotated[StrictStr | None, Field(description="Optional location wording observed on the vacancy page.")] = None,
+        country: Annotated[StrictStr | None, Field(description="Optional primary ISO country code (e.g. 'GB').")] = None,
+        countries: Annotated[list[StrictStr] | None, Field(description="Optional list of ISO country codes (e.g. ['GB']).")] = None,
+        description_text: Annotated[StrictStr | None, Field(description="Optional complete vacancy description text (required when evidence_completeness='complete').")] = None,
+        description_excerpt: Annotated[StrictStr | None, Field(max_length=2500, description="Optional bounded excerpt (max 2500 chars) when full description cannot be retained.")] = None,
+        evidence_completeness: Annotated[Literal["complete", "partial", "truncated", "unavailable"],
+                                         Field(description="Fidelity of captured description: 'complete' (default, requires description_text), 'partial', 'truncated', or 'unavailable'.")] = "complete",
+        evidence_retention_policy: Annotated[Literal["complete_public_ats", "excerpt_only_terms_restricted", "metadata_only"],
+                                             Field(description="Retention policy: 'complete_public_ats' (default), 'excerpt_only_terms_restricted', or 'metadata_only'.")] = "complete_public_ats",
+        provider: Annotated[StrictStr, Field(min_length=1, max_length=64, description="ATS/source provider label (default 'other').")] = "other",
+        board: Annotated[StrictStr | None, Field(description="Optional ATS board slug if known.")] = None,
+        native_id: Annotated[StrictStr | None, Field(description="Optional provider-native vacancy ID if known.")] = None,
+        claim_summary: Annotated[StrictStr | None, Field(description="Optional concise summary of the vacancy observation (3..500 chars).")] = None,
+        payload: Annotated[dict[str, Any] | None, Field(description="Optional bounded JSON metadata object (<= 8 KiB serialized).")] = None,
+        idempotency_key: Annotated[StrictStr | None, Field(description="Optional caller idempotency key (8..128 chars) so retries replay safely without extra budget.")] = None,
     ) -> CallToolResult:
         return await invoke(
             "submit_public_vacancy",
@@ -143,12 +151,12 @@ def server(core: EvidenceTools | None = None, *, port: int = 8767):
                 "title": title,
                 "posting_url": posting_url,
                 "observed_at": observed_at,
-                "claimed_actor": claimed_actor,
-                "location_text": location_text,
-                "country": country,
+                "claimed_actor": claimed_actor or "",
+                "location_text": location_text or "",
+                "country": country or "",
                 "countries": countries,
                 "description_text": description_text,
-                "description_excerpt": description_excerpt,
+                "description_excerpt": description_excerpt or "",
                 "evidence_completeness": evidence_completeness,
                 "evidence_retention_policy": evidence_retention_policy,
                 "provider": provider,
@@ -160,6 +168,7 @@ def server(core: EvidenceTools | None = None, *, port: int = 8767):
             },
         )
 
+    harden_tool_schemas(mcp)
     return mcp
 
 

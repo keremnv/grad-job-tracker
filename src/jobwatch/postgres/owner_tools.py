@@ -137,7 +137,7 @@ class OwnerTools:
         except Exception as exc:
             state=getattr(exc,'sqlstate',None)
             code=('permission_denied' if state=='42501' else 'conflict' if state in ('23505','23503','23514')
-                  else 'timeout' if state=='57014' else 'busy' if state=='55P03' else 'write_unconfirmed')
+                  else 'timeout' if state in ('57014','25P03') else 'busy' if state=='55P03' else 'write_unconfirmed')
         return {'schema':'jobwatch.owner/1','ok':False,'error':{'code':code}}
 
     def prepare(self, recipe, values):

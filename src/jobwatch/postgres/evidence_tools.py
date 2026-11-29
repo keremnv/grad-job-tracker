@@ -131,8 +131,9 @@ class EvidenceTools:
         except Exception as exc:
             state = getattr(exc, "sqlstate", None)
             code = (
-                "timeout" if state == "57014"
+                "timeout" if state in ("57014", "25P03")
                 else "permission_denied" if state == "42501"
+                else "connection_failed" if state in ("08000", "08003", "08006", "08007", "08P01", "57P01")
                 else "submission_failed"
             )
         return {"schema": "jobwatch.evidence/1", "ok": False, "error": {"code": code, "sqlstate": state}}
