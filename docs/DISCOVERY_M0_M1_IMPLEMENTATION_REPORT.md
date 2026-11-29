@@ -93,3 +93,24 @@ Existing tests changed: `test_schema` (pins the new view); `test_embeddings` (th
 8. Only then, on an explicit instruction, run `docs/WORKDAY_LLOYDS_REGISTRATION.md`: validate each site first (`source check` publishes nothing), then activate.
 
 **Rollback:** previous release symlink. Migration 0015 is additive, and the previous code ignores the new columns and view.
+
+## 7. Production deployment record (29 November 2026)
+
+| Step | Result |
+|---|---|
+| Merge | `main` fast-forwarded to `a38b15eb946d1ddc8335eedc0e29ef2b47b579b0` and pushed |
+| Rollback compatibility (pre-deploy) | Previous code `bc6286f` run against a 0015 schema: 222/224 disposable-PG tests pass. The 2 failures are test pins (view set; before/after row comparison). The old frozen-Git importer additionally needs the one-line `coverage` plan fix; it is an import/rehearsal tool, not a production operation |
+| Artifacts | app `c23b1807…9e40`, agent `c4ae9d02…a361`; **retained** in S3 `artifacts/` (SSE, versioned) |
+| Pre-deploy backup | `backups/2026/11/29/3757dc4d7c3548fe89047323ba7899f6.dump` (completed 15:49:07 UTC, receipt and manifest confirmed) |
+| Writer pause | collect, backup, discover-probe, discover-refresh, auto-activate, corroborator, calendar timer/path disabled; no writer service active |
+| App install → migration | `current` → `a38b15e`, then **0015 applied at 15:49:45 UTC with all writers disabled**. Verified version 15, columns, view, provider CHECK and collector grant. Counts unchanged (37 monitored / 2,854 listed); new columns empty before any new code ran |
+| Agent runtime | `a38b15e` installed; agent services and tunnels restored to their exact prior states (evidence tunnel remains disabled) |
+| Timers | 8 writer units restored; `jobwatch-auto-deactivation-report.timer` enabled (05:30 UTC) |
+| Verification | deactivation report `dry_run: true`, `flagged 0`, `paused 0`; discovery probe 100 boards, 117 requests, 14.2 MB, 68 s, no 429s, peak RSS 48 MB; activation **stage dry run** (no writes): 47 evaluated, 2 eligible (`ashby:fleetcraft`, `ashby:maki`, newly verified), 45 `identity_not_verified_official`; mcp-health and backup-health success; no failed units; all 6 CloudWatch alarms OK |
+| Not done (by instruction) | No sources paused; Lloyds registration not run (0 Workday sources) |
+
+**Rollback (code only; 0015 stays, previous code is compatible):** disable the writer timers as above, then
+`ln -sfn /opt/jobwatch/releases/bc6286f9ce5fcfd45ab990a980a5d1ac7257c353 /opt/jobwatch/.next && mv -T /opt/jobwatch/.next /opt/jobwatch/current`.
+Copy that release's `infra/aws/systemd/*` to `/etc/systemd/system/`, `systemctl daemon-reload`, and disable `jobwatch-auto-deactivation-report.timer`.
+For the agent runtime, reinstall the retained `bc6286f` release with `install_agent_runtime.py` (units disabled first), or repoint `/opt/jobwatch-agent-runtime` and `/opt/jobwatch-tunnel` to `/opt/jobwatch-agent/releases/bc6286f…/{venv,tunnel}`.
+Then re-enable the recorded timers (`/root/jobwatch-deploy-a38b15e…/enabled_writer_units`). Both previous release directories are present and their venvs import cleanly.
