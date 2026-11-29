@@ -134,6 +134,14 @@ class ErrorClassificationTests(unittest.TestCase):
         self.assertEqual(result['error']['code'], 'timeout')
         self.assertEqual(result['error']['sqlstate'], '25P03')
 
+    def test_bm25_disabled_in_mcp_read_path(self):
+        core = ReadTools()
+        for args in ({'query': 'x', 'method': 'bm25'},
+                     {'query': 'x', 'method': 'hybrid', 'lexical_method': 'bm25'}):
+            result = core.call('search', args)
+            self.assertFalse(result['ok'])
+            self.assertEqual(result['error']['code'], 'invalid_arguments')
+
     def test_statement_timeout_still_timeout_and_syntax_still_sql_error(self):
         core = ReadTools()
         for state, expected in (('57014', 'timeout'), ('42703', 'sql_error')):

@@ -124,7 +124,7 @@ class ReadToolsTests(unittest.TestCase):
         self.assertFalse(self.core.call('inspect_evidence',{'posting_key':'greenhouse:test:2','version_id':str(vid)})['ok'])
 
     def test_search_reports_private_records_and_audit(self):
-        for method in ('bm25','fts','fts_symbol','bm25_prefiltered'):
+        for method in ('fts','fts_symbol','bm25_prefiltered'):
             result=self.call('search',query='wording',method=method,history=True,include_not_seen=True)
             self.assertEqual(result['verdicts'],'all');self.assertTrue(result['items'])
         for kind in ('daily','weekly','requirements','calendar'):
@@ -230,19 +230,19 @@ class ReadToolsTests(unittest.TestCase):
 
         research_module.BM25.rank = slow_rank
         try:
-            result = self.call('search', query='wording', method='bm25', scope='all', limit=5)
+            result = self.call('search', query='wording', method='bm25_prefiltered', scope='all', limit=5)
         finally:
             research_module.BM25.rank = original
         self.assertTrue(result['items'])
 
     def test_repeated_concurrent_search_and_recovery_after_backend_termination(self):
         for _ in range(2):
-            self.assertTrue(self.call('search', query='wording', method='bm25', scope='all', limit=5)['items'])
+            self.assertTrue(self.call('search', query='wording', method='bm25_prefiltered', scope='all', limit=5)['items'])
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(max_workers=3) as pool:
             results = list(pool.map(
                 lambda m: self.core.call('search', {'query': 'wording', 'method': m, 'scope': 'all', 'limit': 5}),
-                ('bm25', 'fts_symbol', 'bm25_prefiltered')))
+                ('fts', 'fts_symbol', 'bm25_prefiltered')))
         self.assertTrue(all(r['ok'] for r in results), results)
         # A terminated backend must not poison later calls (fresh connection per call).
         victim = connect(self.read_config)
@@ -251,7 +251,7 @@ class ReadToolsTests(unittest.TestCase):
                         '-Atc', f'SELECT pg_terminate_backend({backend})'], check=True,
                        capture_output=True, text=True)
         victim.close()
-        self.assertTrue(self.call('search', query='wording', method='bm25', scope='all', limit=5)['items'])
+        self.assertTrue(self.call('search', query='wording', method='bm25_prefiltered', scope='all', limit=5)['items'])
 
     def test_connection_limit(self):
         connections=[]

@@ -57,11 +57,11 @@ def server(core=None, *, port=8765, query_inference='disabled', shared=False, ca
               'fts_symbol = fast PostgreSQL GIN symbol-preserving FTS keeping C/C++/C#/F#/.NET distinct (no English stemming; best for technical stack terms and large corpora); '
               'bm25_prefiltered = two-stage retrieval (PostgreSQL symbol GIN prefilter up to 500-1000 rows, then BM25 candidate-set reranking with local pool IDF, NOT full-corpus BM25; best for multi-term relevance at scale); '
               'fts = fast PostgreSQL English stemmed FTS (best for natural-language prose, collapses C++/C# to C); '
-              'bm25 = exact full-corpus Python BM25 (full-corpus IDF; Python ranking runs outside the DB transaction and refuses >10,000 rows); '
+              'bm25 = disabled in this service for now (CPU-bound full-corpus Python ranking); use bm25_prefiltered for BM25-style scoring; '
               f'vector/hybrid = semantic cosine / RRF fusion on monitored postings (requires local query inference, currently {query_inference}).')
-    async def search(query: StrictStr, method: StrictStr = 'bm25', history: StrictBool = False,
+    async def search(query: StrictStr, method: StrictStr = 'fts_symbol', history: StrictBool = False,
                      include_not_seen: StrictBool = False, limit: StrictInt = 20,
-                     lexical_method: StrictStr = 'bm25', scope: StrictStr = 'postings') -> CallToolResult:
+                     lexical_method: StrictStr = 'fts_symbol', scope: StrictStr = 'postings') -> CallToolResult:
         """Lexical (fts_symbol, bm25_prefiltered, fts, bm25) or semantic search across postings, discovery, or all."""
         return await invoke('search', dict(query=query, method=method, history=history,
                                           include_not_seen=include_not_seen, limit=limit,

@@ -206,13 +206,16 @@ class ReadTools:
                 result['note'] = 'Pass table=<name> for full indexes, constraints, and view SQL definitions.'
             return result
 
-    def search(self, query, method='bm25', history=False, include_not_seen=False, limit=20, lexical_method='bm25',
+    def search(self, query, method='fts_symbol', history=False, include_not_seen=False, limit=20, lexical_method='fts_symbol',
                scope='postings'):
         integer(limit, 1, MAX_ROWS)
         if type(history) is not bool or type(include_not_seen) is not bool:
             raise ReadError('invalid_arguments')
-        if (method not in ('bm25', 'fts', 'fts_symbol', 'bm25_prefiltered', 'vector', 'hybrid')
-                or lexical_method not in ('bm25', 'fts', 'fts_symbol', 'bm25_prefiltered')
+        # Full-corpus Python BM25 is disabled in the MCP read path for now:
+        # it is CPU-bound under the service quota. bm25_prefiltered (GIN
+        # prefilter + candidate rerank) remains available.
+        if (method not in ('fts', 'fts_symbol', 'bm25_prefiltered', 'vector', 'hybrid')
+                or lexical_method not in ('fts', 'fts_symbol', 'bm25_prefiltered')
                 or scope not in ('postings', 'discovery', 'all')):
             raise ReadError('invalid_arguments')
         vector = (self.query_encoder or embeddings.query_embedding)(query) if (method in ('vector', 'hybrid') and scope != 'discovery') else None
