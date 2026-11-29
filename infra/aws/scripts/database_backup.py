@@ -55,7 +55,8 @@ def _fingerprint_tables(conn, *, streaming=True):
     tables = {}
     for table in (*TABLES, 'owner_audit', 'schema_migrations', 'embedding_chunks', 'calendar_selections',
                   'discovery_candidates', 'discovered_boards', 'discovery_candidate_snapshots',
-                  'agent_evidence_budgets', 'agent_evidence_observations', 'agent_evidence_corroborations'):
+                  'agent_evidence_budgets', 'agent_evidence_observations', 'agent_evidence_corroborations',
+                  'identity_attempts', 'identity_host_cooldowns', 'identity_reviews', 'identity_review_decisions'):
         if streaming:
             row_hashes = []
             with conn.cursor(name=f'jobwatch_fp_{table}') as cur:

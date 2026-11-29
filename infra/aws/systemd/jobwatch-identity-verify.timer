@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily bounded identity verification (04:20 UTC, before automatic staging at 04:50)
+[Timer]
+OnCalendar=*-*-* 04:20:00 UTC
+RandomizedDelaySec=5min
+Persistent=false
+Unit=jobwatch-identity-verify.service
+[Install]
+WantedBy=timers.target

@@ -419,6 +419,8 @@ def record_board_probe(
             "total_vacancies=%s, uk_vacancies=%s, priority_vacancies=%s, review_vacancies=%s, "
             "custom_host_urls=%s, probe_truncated=%s, "
             "identity_status=coalesce(%s, identity_status), "
+            "identity_tier=CASE %s WHEN 'verified_official_link' THEN 'bidirectional' WHEN 'hosted_link_only' THEN 'ats_declared' "
+            "  ELSE identity_tier END, "
             "identity_checked_at=coalesce(%s, identity_checked_at), "
             "identity_evidence=coalesce(nullif(%s,''), identity_evidence), "
             "source_id=coalesce(%s, source_id) "
@@ -428,7 +430,7 @@ def record_board_probe(
                 at, probe.probe_status, probe.http_status, etag_val,
                 probe.total_vacancies, probe.uk_vacancies, probe.priority_vacancies, probe.review_vacancies,
                 probe.custom_host_urls, bool(probe.truncated_lever_page),
-                id_status, id_at, id_ev, source_id, probe.board_key,
+                id_status, id_status, id_at, id_ev, source_id, probe.board_key,
             ),
         )
 

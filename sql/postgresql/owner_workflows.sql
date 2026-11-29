@@ -252,3 +252,33 @@ DO $$ BEGIN RAISE EXCEPTION 'Owner write not confirmed: reread expected state'; 
 SELECT evidence_key,mode,approved_deadline,decided_at,recorded_by FROM jobwatch.calendar_selections
 WHERE evidence_key=coalesce(nullif(:'posting_key',''),nullif(:'lead_key',''));
 -- END set_calendar_selection
+
+-- BEGIN decide_board_identity
+-- Owner decision on an OPEN identity review (exception path for ambiguous/escalated boards).
+-- Record your own check: the official employer URL you inspected and when. 'confirm' makes the
+-- board eligible for the normal automatic gates (caps, validation, vacancy limits still apply);
+-- 'reject' blocks automatic activation. Append-only; a later review supersedes. Requires the
+-- review's current attempt id (expected_attempt_id) so a stale review cannot be decided.
+\set ON_ERROR_STOP on
+BEGIN;
+SET LOCAL jobwatch.actor = :'actor';
+INSERT INTO jobwatch.identity_review_decisions(id,review_id,board_key,decision,checked_at,evidence_url,wording)
+SELECT :'decision_id'::uuid,r.review_id,r.board_key,:'decision',:'checked_at'::timestamptz,:'evidence_url',:'wording'
+FROM jobwatch.board_identity_reviews r
+WHERE r.review_id=:'review_id'::bigint AND r.board_key=:'board_key' AND r.attempt_id=:'expected_attempt_id'::bigint
+  AND r.is_open AND :'decision' IN ('confirm','reject') AND :'checked_at'::timestamptz <= clock_timestamp()
+ON CONFLICT(id) DO NOTHING
+RETURNING id;
+SELECT count(*)=1 AS ok FROM jobwatch.identity_review_decisions WHERE id=:'decision_id'::uuid
+  AND (review_id,board_key,decision,checked_at,evidence_url,wording,actor)
+    IS NOT DISTINCT FROM (:'review_id'::bigint,:'board_key',:'decision',:'checked_at'::timestamptz,:'evidence_url',
+      :'wording',:'actor') \gset
+\if :ok
+COMMIT;
+\else
+ROLLBACK;
+DO $$ BEGIN RAISE EXCEPTION 'Owner write not confirmed: reread expected state'; END $$;
+\endif
+SELECT id,review_id,board_key,decision,checked_at,evidence_url,wording,actor,recorded_at
+  FROM jobwatch.identity_review_decisions WHERE id=:'decision_id'::uuid;
+-- END decide_board_identity

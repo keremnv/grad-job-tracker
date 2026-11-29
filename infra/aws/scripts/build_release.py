@@ -23,6 +23,7 @@ PATHS = ('src', 'pyproject.toml', 'infra/aws/scripts', 'infra/aws/systemd', 'inf
          'sql/postgresql/lead_deadline_access.sql','sql/postgresql/posting_deadline_access.sql',
          'sql/postgresql/calendar_selection_access.sql','sql/postgresql/discovery_access.sql',
          'sql/postgresql/directory_discovery_access.sql','sql/postgresql/discovery_fidelity_access.sql',
+         'sql/postgresql/identity_verification_access.sql',
          'sql/postgresql/calendar_deadlines.sql','infra/aws/integrations')
 
 

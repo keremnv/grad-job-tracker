@@ -1,6 +1,6 @@
 # M2 — Retryable, official-careers-page-anchored identity verification (proposed design)
 
-**Status:** proposal for owner review. Nothing has been implemented. Date: 29 November 2026.
+**Status:** approved by the owner with decisions (29 Nov 2026) and implemented on branch `feat/m2-identity-verification`, **not deployed**. See `M2_IDENTITY_VERIFICATION_IMPLEMENTATION_REPORT.md` for what was built, deviations from this proposal, and shadow-run results.
 **Inputs:**
 
 - Read-only production SQL at 17:50 UTC.

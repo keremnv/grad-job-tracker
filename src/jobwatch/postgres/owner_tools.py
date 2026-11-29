@@ -30,6 +30,9 @@ RECIPES = ('create_application','link_application','update_stage','set_followup'
 CALENDAR = 'select_calendar_deadlines'
 EVIDENCE_RECIPES = ('record_lead','link_lead','correct_lead_deadline','verify_posting_deadline')
 COOKBOOK_ONLY = ('set_calendar_selection',)  # Reachable only through the reviewed batch.
+# Reviewed, flat cookbook recipes that are NOT exposed as MCP tools yet (eventual Actions MCP exposure
+# needs its own approval). statements() parses them so psycopg clients and tests use the same SQL.
+REVIEW_ONLY = ('decide_board_identity',)
 SELECTION_LOCK = "SELECT pg_advisory_xact_lock(hashtextextended('jobwatch.calendar-selection',0))"
 REJECTED_STATES = ('22','23','P0')  # Evidence the database refused, unlike timeouts/faults.
 STAGES = ('bookmarked','preparing','applied','assessment','interview','offer','rejected','withdrawn')
@@ -47,7 +50,7 @@ def cookbook():
 
 
 def statements(name):
-    if name not in RECIPES+COOKBOOK_ONLY:
+    if name not in RECIPES+COOKBOOK_ONLY+REVIEW_ONLY:
         raise OwnerError('invalid_recipe')
     book = cookbook()
     body = book.split('-- BEGIN '+name+'\n',1)[1].split('-- END '+name,1)[0]

@@ -12,7 +12,8 @@
 | Unit | Schedule / Mode | Role / Purpose |
 |---|---|---|
 | `jobwatch-collect.timer` | Daily `06:15 UTC` (`±5m`) | Monitored ATS collection + post-collection `admit_corroborated_vacancies()` |
-| `jobwatch-discover-probe.timer` | 3× daily `03:30, 11:30, 19:30 UTC` (`±5m`) | Bounded ATS discovery (`100` boards/window backfill; auto-reduces to `20`/window when unprobed `< 500` and `< 5%`) |
+| `jobwatch-discover-probe.timer` | 3× daily `03:30, 11:30, 19:30 UTC` (`±5m`) | Bounded ATS discovery (`100` boards/window backfill; auto-reduces to `20`/window when unprobed `< 500` and `< 5%`; from M2 it no longer verifies identity inline) |
+| `jobwatch-identity-verify.timer` (M2) | Daily `04:20 UTC` (`±5m`) | Bounded identity verification and watchlist board discovery (collector role; `40` attempts, `200` requests, `24 MiB`, `4` pages / depth `2` per site). Appends `identity_attempts`; never activates, pauses or touches vacancies. Shadow: `python -m jobwatch.postgres.identity_verification --dry-run --details` |
 | `jobwatch-discover-refresh.timer` | Weekly Sunday `04:00 UTC` | Directory refresh (`greenhouse`, `ashby`, `lever`) |
 | `jobwatch-auto-activate.timer` | Daily `04:50 UTC` | Bounded auto-stage → validate → activate (`cap: 3/run`, `60` boards, `6,000` listed postings; failed candidates retried at most 3 times and never block the cap; rejection reasons stored in `discovered_boards.activation_reasons`) |
 | `jobwatch-auto-deactivation-report.timer` | Daily `05:30 UTC` (`±5m`) | **Read-only** deactivation report (collector role, READ ONLY session; never pauses). Pausing is the explicit owner command `python -m jobwatch.postgres.auto_activation --phase deactivate --apply` |
@@ -129,6 +130,7 @@ FROM jobwatch.discovered_boards;\""
 | `grad-jobwatch-operation-failure` ALARM | Inspect `journalctl -u jobwatch-collect.service -u jobwatch-discover-probe.service -u jobwatch-auto-stage.service -n 50`. Remember single-board HTTP failures are isolated per source and do not corrupt other boards. |
 | `grad-jobwatch-cpu-credit-balance` ALARM | Temporarily stop `jobwatch-discover-probe.timer` (`systemctl disable --now jobwatch-discover-probe.timer`) until CPU credits recover; core collection and MCP reads continue unaffected. |
 | Unexpected `AccessDenied` on AWS APIs | Check project spend limit status in **AWS Settings → Billing** (`settings.aws.com`). |
+| Identity verification backlog or 429s (M2) | `journalctl -u jobwatch-identity-verify.service -n 5` shows `budget_exhausted`, `queue_remaining`, `outcomes`, `cooldowns_set`. Cooldowns live in `jobwatch.identity_host_cooldowns`; history in `jobwatch.research_identity_attempts`. Open owner reviews: `SELECT * FROM jobwatch.board_identity_reviews WHERE is_open`; decide with cookbook recipe `decide_board_identity`. |
 | Discovery rate-limiting (`rate_limited_429`) | Automatic halt-on-429 protects providers; check `journalctl -u jobwatch-discover-probe.service`. If persistent for one provider, increase `--delay` in `run_operation.py`. |
 | Unwanted agent submissions | Revoke `jobwatch-tunnel@evidence.service` immediately (Section 2). Uncorroborated submissions never enter monitored feeds, deadlines, or calendars. |
 

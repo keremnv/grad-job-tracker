@@ -119,12 +119,7 @@ def evaluate_board_eligibility(
         reasons.append("insufficient_priority_vacancies")
 
     if policy.require_verified_official_identity:
-        if board.get("identity_status") != "verified_official_link":
-            reasons.append("identity_not_verified_official")
-        if not feeds.public_url(board.get("careers_url") or ""):
-            reasons.append("missing_verified_careers_url")
-        if not (board.get("identity_evidence") or "").strip():
-            reasons.append("missing_identity_evidence")
+        reasons.extend(identity_gate_reasons(board))
 
     custom_hosts = int(board.get("custom_host_urls") or 0)
     if custom_hosts > 0:
@@ -142,6 +137,94 @@ def evaluate_board_eligibility(
         reasons.append("fleet_posting_cap_reached")
 
     return len(reasons) == 0, reasons
+
+
+AUTO_IDENTITY_TIERS = ("bidirectional", "owner_anchor")
+VERIFIED_IDENTITY_STATUSES = ("verified_official_link", "verified_owner_anchor")
+
+
+def effective_identity(board: dict) -> str:
+    """'automatic' (strong automatic evidence), 'owner_confirmed', 'owner_rejected' or 'none'.
+
+    Only bidirectional or owner-anchored evidence is automatic-activation grade. An owner decision on the
+    latest (non-superseded) review overrides: a rejection blocks even strong evidence; a confirmation is
+    the explicit exception path for ambiguous boards. One-directional (`ats_declared`), escalated,
+    exhausted or unchecked identities never qualify.
+    """
+    status = board.get("identity_status")
+    tier = board.get("identity_tier") or "none"
+    if tier == "none" and status == "verified_official_link":
+        tier = "bidirectional"  # legacy bidirectional check (pre-0016 writer or probe-inline verification)
+    decision = board.get("identity_owner_decision")
+    if decision == "reject":
+        return "owner_rejected"
+    if status in VERIFIED_IDENTITY_STATUSES and tier in AUTO_IDENTITY_TIERS:
+        return "automatic"
+    if decision == "confirm":
+        return "owner_confirmed"
+    return "none"
+
+
+def identity_gate_reasons(board: dict) -> list[str]:
+    reasons: list[str] = []
+    eff = effective_identity(board)
+    status = board.get("identity_status")
+    if eff == "owner_rejected":
+        reasons.append("identity_owner_rejected")
+    elif eff == "none":
+        if board.get("identity_review_open"):
+            reasons.append("identity_review_open")
+        if status == "escalated":
+            reasons.append("identity_escalated")
+        elif status == "exhausted":
+            reasons.append("identity_exhausted")
+        elif status == "hosted_link_only":
+            reasons.append("identity_weak_ats_declared")
+        elif board.get("identity_next_attempt_at") is not None:
+            reasons.append("identity_retry_pending")
+        reasons.append("identity_not_verified_official")
+    careers = board.get("careers_url") or ""
+    if eff == "owner_confirmed" and not feeds.public_url(careers):
+        careers = board.get("identity_owner_evidence_url") or ""
+    if not feeds.public_url(careers):
+        reasons.append("missing_verified_careers_url")
+    if eff != "owner_confirmed" and not (board.get("identity_evidence") or "").strip():
+        reasons.append("missing_identity_evidence")
+    return reasons
+
+
+def _registrable(url: str) -> str:
+    from urllib.parse import urlsplit
+    from jobwatch.discovery.identity import board_ref_from_url, registrable_domain
+    if not isinstance(url, str) or not url.startswith("https://") or board_ref_from_url(url):
+        return ""
+    try:
+        return registrable_domain(urlsplit(url).hostname or "")
+    except ValueError:
+        return ""
+
+
+def stage_employer(conn, board: dict) -> tuple[int | None, str | None, str | None]:
+    """Resolve the employer for a staged board by verified identity, never by name alone.
+
+    Returns (employer_id, slug_to_create, deferral_reason).
+    """
+    if board.get("employer_id"):
+        return int(board["employer_id"]), None, None
+    domain = (board.get("identity_domain") or _registrable(board.get("careers_url") or "")
+              or _registrable(board.get("identity_owner_evidence_url") or ""))
+    employers = conn.execute("SELECT id, slug, careers_url FROM jobwatch.employers").fetchall()
+    if domain:
+        ids = {e["id"] for e in employers if _registrable(e["careers_url"] or "") == domain}
+        if len(ids) == 1:
+            return ids.pop(), None, None
+        if len(ids) > 1:
+            return None, None, "employer_domain_ambiguous"
+    company = (board.get("company_hint") or board["board"]).strip()
+    slug = _slugify(company, board["board"])
+    if any(e["slug"] == slug for e in employers):
+        return None, None, "employer_slug_collision"
+    return None, slug, None
 
 
 def _fleet_counts(conn) -> tuple[int, int]:
@@ -222,7 +305,7 @@ def stage_auto_candidates(
         pending_staged = len(states["pending"])
 
         candidates = owner_conn.execute(
-            "SELECT * FROM jobwatch.discovered_boards "
+            "SELECT * FROM jobwatch.research_discovered_boards "
             "WHERE source_id IS NULL AND probe_status = 'active_uk_relevant' "
             "ORDER BY priority_vacancies DESC, review_vacancies DESC, board_key"
         ).fetchall()
@@ -253,6 +336,11 @@ def stage_auto_candidates(
                 fleet_listed_postings=projected_listed,
                 policy=policy,
             )
+            emp_id = create_slug = None
+            if ok:
+                emp_id, create_slug, emp_reason = stage_employer(owner_conn, board)
+                if emp_reason:
+                    ok, reasons = False, [emp_reason]
             if ok and staged_this_run + pending_staged >= policy.max_activations_per_run:
                 ok, reasons = False, ["per_run_activation_cap_reached"]
             decisions.append((reasons, board["board_key"]))
@@ -264,15 +352,12 @@ def stage_auto_candidates(
                 with owner_conn.transaction():
                     owner_conn.execute("SELECT set_config('jobwatch.actor', %s, true)", (policy.actor,))
                     company = (board["company_hint"] or board["board"]).strip()
-                    base_slug = _slugify(company, board["board"])
-                    emp = owner_conn.execute("SELECT id FROM jobwatch.employers WHERE slug=%s", (base_slug,)).fetchone()
-                    if emp:
-                        emp_id = emp["id"]
-                    else:
+                    careers = board["careers_url"] if feeds.public_url(board["careers_url"] or "") else (board.get("identity_owner_evidence_url") or "")
+                    if emp_id is None:
                         emp_id = owner_conn.execute(
                             "INSERT INTO jobwatch.employers(slug, name, careers_url, watch_status) "
                             "VALUES (%s, %s, %s, 'listed_in_feed') RETURNING id",
-                            (base_slug, company, board["careers_url"] or board["official_website"] or None),
+                            (create_slug, company, careers or board["official_website"] or None),
                         ).fetchone()["id"]
                     src = owner_conn.execute(
                         "SELECT id FROM jobwatch.sources WHERE provider=%s AND lower(board)=lower(%s)",
@@ -287,14 +372,16 @@ def stage_auto_candidates(
                             "VALUES (%s,%s,%s,%s,'candidate',%s,%s,%s,%s,%s) RETURNING id",
                             (
                                 board["provider"], board["board"], board["region"], emp_id,
-                                board["careers_url"], board["identity_checked_at"] or at,
-                                policy.actor, board["identity_evidence"],
+                                careers, board["identity_checked_at"] or at,
+                                policy.actor, board["identity_evidence"] or
+                                f"Owner-confirmed identity (review {board.get('identity_review_id')}): {careers}",
                                 AUTO_DISCOVERY_PREFIX + ",".join(board["directory_sources"]),
                             ),
                         ).fetchone()["id"]
                     owner_conn.execute(
-                        "UPDATE jobwatch.discovered_boards SET source_id=%s WHERE board_key=%s",
-                        (sid, board["board_key"]),
+                        "UPDATE jobwatch.discovered_boards SET source_id=%s, employer_id=coalesce(employer_id, %s) "
+                        "WHERE board_key=%s",
+                        (sid, emp_id, board["board_key"]),
                     )
                 report["staged"].append({"board_key": board["board_key"], "source_id": sid})
             staged_this_run += 1
@@ -433,6 +520,13 @@ def activate_validated_candidates(
                             "UPDATE jobwatch.sources SET endpoint_checked_at=%s, status='monitored' WHERE id=%s",
                             (r["fetched_at"], r["id"]),
                         )
+                with owner_conn.transaction():
+                    owner_conn.execute("SELECT set_config('jobwatch.actor', %s, true)", (policy.actor,))
+                    owner_conn.execute(
+                        "UPDATE jobwatch.employers SET watch_status='listed_in_feed' "
+                        "WHERE id=(SELECT employer_id FROM jobwatch.sources WHERE id=%s) AND watch_status='unverified'",
+                        (r["id"],),
+                    )
             activations += 1
             fleet_monitored += 1
             fleet_listed += vac

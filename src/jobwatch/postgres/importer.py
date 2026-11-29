@@ -42,7 +42,8 @@ def check_migrations(conn):
     tables={r['relname'] for r in conn.execute("SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='jobwatch' AND c.relkind IN ('r','p')")}
     if tables != {*TABLES,'owner_audit','schema_migrations','embedding_chunks','calendar_selections',
                   'discovery_candidates','discovery_candidate_snapshots','discovered_boards',
-                  'agent_evidence_budgets','agent_evidence_observations','agent_evidence_corroborations'}:
+                  'agent_evidence_budgets','agent_evidence_observations','agent_evidence_corroborations',
+                  'identity_attempts','identity_host_cooldowns','identity_reviews','identity_review_decisions'}:
         raise ImportProblem('Unexpected tables in jobwatch schema; refusing import/reconciliation')
 
 

@@ -10,7 +10,7 @@ import time
 
 
 OPERATIONS = ('collect', 'backup', 'discover-refresh', 'discover-probe', 'auto-stage', 'auto-validate', 'auto-activate',
-              'auto-deactivation-report')
+              'auto-deactivation-report', 'identity-verify')
 # Internal reason/status codes only (never provider text): lowercase identifiers.
 CODE = re.compile(r'[a-z][a-z0-9_]{0,63}')
 
@@ -61,7 +61,7 @@ def run(operation, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=su
                    '--no-refresh', '--providers', 'greenhouse,ashby,lever',
                    '--scheduler', 'prioritized', '--exploration-ratio', '0.90',
                    '--max-boards', '100', '--max-requests', '220', '--max-bytes', '33554432',
-                   '--verify-limit', '15', '--delay', '0.35',
+                   '--verify-limit', '0', '--delay', '0.35',
                    '--auto-steady-state', '--steady-state-max-boards', '20',
                    '--steady-state-exploration-ratio', '0.40']
     elif operation == 'auto-stage':
@@ -73,6 +73,10 @@ def run(operation, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=su
     elif operation == 'auto-deactivation-report':
         # Read-only by construction: never `--apply`; the phase itself refuses --apply.
         command = [sys.executable, '-m', 'jobwatch.postgres.auto_activation', '--phase', 'deactivation-report']
+    elif operation == 'identity-verify':
+        # Bounded M2 verifier: 40 attempts, 200 requests, 24 MiB per run; never activates or pauses anything.
+        command = [sys.executable, '-m', 'jobwatch.postgres.identity_verification',
+                   '--max-attempts', '40', '--max-requests', '200', '--max-bytes', '25165824', '--max-scans', '30']
     else:
         raise ValueError(f'Unsupported operation: {operation!r}')
     started = time.monotonic()
@@ -127,6 +131,32 @@ def run(operation, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=su
                     str(prov): {k: v for k, v in stats.items() if k in ('total', 'inserted', 'updated', 'already_registered', 'unknown_boards', 'skipped_invalid') and isinstance(v, int)}
                     for prov, stats in dirs.items() if isinstance(stats, dict)
                 }
+        except (ValueError, TypeError):
+            summary['summary_available'] = False
+    elif operation == 'identity-verify':
+        try:
+            data = json.loads(result.stdout)
+            for field in ('attempts', 'boards_verified', 'scans', 'watchlist_boards_found', 'watchlist_boards_created',
+                          'watchlist_boards_flagged', 'reviews_opened', 'employers_linked', 'cooldowns_set',
+                          'rate_limit_events', 'requests_made', 'bytes_read'):
+                value = data.get(field)
+                if isinstance(value, int) and not isinstance(value, bool):
+                    summary[field] = value
+            for field in ('outcomes', 'reasons', 'tiers', 'methods', 'queue', 'queue_remaining'):
+                counts = _code_counts(data.get(field))
+                if counts is not None:
+                    summary[field] = counts
+            scan = data.get('scan_outcomes')
+            if isinstance(scan, dict):
+                summary['scan_outcomes'] = {k: v for k, v in scan.items() if isinstance(k, str)
+                                            and re.fullmatch(r'[a-z_]{1,32}:[a-z0-9_]{1,64}', k) and isinstance(v, int)}
+            exhausted = data.get('budget_exhausted')
+            if exhausted in (None, 'max_requests', 'max_bytes', 'max_attempts'):
+                summary['budget_exhausted'] = exhausted
+            if isinstance(data.get('locked_by_concurrent_run'), bool):
+                summary['locked_by_concurrent_run'] = data['locked_by_concurrent_run']
+            if isinstance(data.get('dry_run'), bool):
+                summary['dry_run'] = data['dry_run']
         except (ValueError, TypeError):
             summary['summary_available'] = False
     elif operation in ('auto-stage', 'auto-validate', 'auto-activate', 'auto-deactivation-report'):
