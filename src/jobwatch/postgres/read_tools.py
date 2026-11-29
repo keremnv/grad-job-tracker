@@ -206,7 +206,7 @@ class ReadTools:
                 result['note'] = 'Pass table=<name> for full indexes, constraints, and view SQL definitions.'
             return result
 
-    def search(self, query, method='fts_symbol', history=False, include_not_seen=False, limit=20, lexical_method='fts_symbol',
+    def search(self, query, method='bm25_prefiltered', history=False, include_not_seen=False, limit=20, lexical_method='bm25_prefiltered',
                scope='postings'):
         integer(limit, 1, MAX_ROWS)
         if type(history) is not bool or type(include_not_seen) is not bool:
