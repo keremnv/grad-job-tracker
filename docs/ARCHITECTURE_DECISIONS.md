@@ -46,7 +46,13 @@ This records design intent alongside [the operating principles](ARCHITECTURE_PRI
 
 **D7.7 · Revision.** Preserve conflicting claims and corrections. Record what supersedes what and why. Recency alone cannot resolve a conflict. Reinterpreting unchanged evidence must not create a fictitious employer change.
 
-**D7.8 · Open.** Which dependencies must be explicit to identify affected assertions when evidence, identity links, models or ontology definitions change?
+**D7.8 · Transformation dependencies (Level 2 agreed).** Bind transformation inputs, outputs and relevant reference data to explicit ontology identifiers. Validate those references and derive a graph of potential dependencies for impact analysis. Keep the graph distinct from the evidence and versions actually used by an execution. A missing declaration can hide an affected computation. Fall back to broader review where coverage is uncertain.
+
+Prefer ordinary Python and existing open tooling. Keep any project-specific binding small and replaceable. The object generator, binding convention and graph library remain open. D5 remains undecided.
+
+**Level 3 · Explicit follow-up.** Reuse the declarations for execution planning, automatic capture of run provenance and selective recomputation. Preserve stable identifiers for transformations, versions and evidence so replay can distinguish historical outputs from later runs. Before relying on selective recomputation, compare it with full recomputation, including cases where a new rule recognises a previously missed value.
+
+**Proposed Level 2 test.** Change a qualification taxonomy and check that qualification extraction and its downstream filters are flagged while an independent deadline parser is unaffected. Remove a referenced field and require validation to fail. A change to the shared description should flag both extractors.
 
 **D7.9 · Uncertainty.** Distinguish missing evidence, incomplete collection, uncertain identity, ambiguous interpretation, conflicting claims and uncertain timing. Keep these distinctions available to agents.
 
