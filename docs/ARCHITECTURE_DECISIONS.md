@@ -67,3 +67,25 @@ Support three separate questions.
 **Acceptance case.** Compare 30 daily sightings of one unchanged advert with sightings on days 1 and 30 and failed checks in between. The histories must remain distinguishable. For each source and scheduled window, distinguish positive sightings, absence from a complete in-scope absence-safe enumeration, inadequate coverage and no check. A sighting counts during a partial run. Missing historical receipts alone cannot establish that no check occurred. Repeated sightings establish visibility, not independent corroboration or continuous availability.
 
 **Implementation remains open.** Prefer reusing immutable content and preserving run membership, scope and coverage losslessly. Compare simple per-run references against compression only after measuring storage, write volume and reconstruction cost. Accept additional implementation complexity where it buys verifiable replay. Do not assume historical data can be backfilled.
+
+## Apache projects by implementation phase
+
+Working shortlist, 19 December 2026. The first pass covers a small end-to-end example. These candidates are replaceable. Defer standalone metadata tooling, Lucene and Solr. Keep the project's own provenance requirements in scope.
+
+| First pass | Intended use | What to demonstrate |
+| --- | --- | --- |
+| D · Ossie | Describe a small domain model | Resolve a transformation's field references against it and reject invalid references. Keep the compiler choice open. |
+| C/D · Hamilton | Represent Python transformation dependencies | Pass the D7.8 change-impact test. Check the mapping between Python parameters and semantic identifiers. |
+| B · Tika | Acquire text from a real recruitment document outside the ATS feed | Retain the original and recover the cited passage reliably. Keep structured ATS parsers. |
+| F/G · Arrow and Parquet | Export a fixed evaluation corpus with PyArrow | Run competing extractors against the same versioned inputs without querying live data. |
+| C · UIMA (bounded comparison) | Test typed, span-based annotations on that same document | Compare evidence fidelity and integration cost with a simple Python representation before choosing a runtime. |
+
+Use Nutch's revisit scheduling as a design reference for A. Start with PostgreSQL relationships and recursive SQL for persisted lineage. Keep the transformation graph distinct from actual evidence lineage. Evaluate the existing retrieval stack under E.
+
+### Later candidates and reasons to revisit
+
+- **A/B/C** — Nutch or StormCrawler for larger crawl frontiers, PDFBox for layout or coordinates, OpenNLP for an additional extraction baseline. Revisit NiFi, Camel or Hop if integration workflows become difficult to maintain.
+- **D** — Try AGE on a derived graph if recurring path questions are difficult to express or slow in SQL. Compare correctness, readability, query time and refresh costs. Consider Jena for formal RDF validation, TinkerPop for graph portability and Calcite for query compilation.
+- **D/F** — Atlas and Gravitino for cross-system metadata management. Revisit alongside Level 3 only if needed. Level 3 itself remains a separate priority.
+- **E** — Lucene or Solr for independent retrieval comparison after establishing a baseline.
+- **F/G** — Airflow for workflow coordination, Iceberg or DataFusion for growing analytical datasets, Superset for dashboards and DataSketches for approximate aggregates. Kafka, Avro, Beam, Flink and Spark require a concrete event or scale requirement.
