@@ -50,6 +50,14 @@ This records design intent alongside [the operating principles](ARCHITECTURE_PRI
 
 **D7.9 · Uncertainty.** Distinguish missing evidence, incomplete collection, uncertain identity, ambiguous interpretation, conflicting claims and uncertain timing. Keep these distinctions available to agents.
 
-**D7.10 · Open.** Which historical questions must survive compression? Test the following candidate before choosing tables or retention rules.
+**D7.10 · Historical replay (agreed).** For any cutoff within retained coverage, reconstruct the evidence and persisted conclusions available to Graduate Job Watch at that time. Use recording history to exclude later arrivals, corrections and identity decisions, even if their effective dates precede the cutoff. Preserve enough ordering information to resolve changes at the supported precision. Report historical gaps explicitly.
 
-Compare 30 daily sightings of one unchanged advert with sightings on days 1 and 30 and failed checks in between. Both histories have identical first and last sightings and content. Can an agent recover, for any day and source, whether the listing was seen, absent from a complete in-scope enumeration, unobserved because coverage was inadequate, or never checked? A positive sighting still counts during a partial run. Repeated sightings establish visibility, not independent corroboration of the advert's claims. Historical gaps must remain explicit.
+Support three separate questions.
+
+1. What had we observed and what conclusions were current then, including advertised deadlines and the evidence behind them?
+2. Given what we know now, what can we establish about that period? Distinguish subsequent discoveries from earlier observations. Identify coverage gaps and bound estimates of missed opportunities only where evidence permits.
+3. What would today's extractor produce from the evidence available then? Keep replay results separate from historical decisions. This requires preserving original outputs, not reproducing arbitrary model executions or ephemeral agent conversations.
+
+**Acceptance case.** Compare 30 daily sightings of one unchanged advert with sightings on days 1 and 30 and failed checks in between. The histories must remain distinguishable. For each source and scheduled window, distinguish positive sightings, absence from a complete in-scope absence-safe enumeration, inadequate coverage and no check. A sighting counts during a partial run. Missing historical receipts alone cannot establish that no check occurred. Repeated sightings establish visibility, not independent corroboration or continuous availability.
+
+**Implementation remains open.** Prefer reusing immutable content and preserving run membership, scope and coverage losslessly. Compare simple per-run references against compression only after measuring storage, write volume and reconstruction cost. Accept additional implementation complexity where it buys verifiable replay. Do not assume historical data can be backfilled.
