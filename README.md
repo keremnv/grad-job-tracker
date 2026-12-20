@@ -204,8 +204,7 @@ ANN/rerankers and sophisticated autonomous actions are deferred.
 
 ## Quickstart
 
-Python **3.11+**. Repository access is required: this is private source, not a
-public release. For daily reports, searches and application tracking, follow the
+Python **3.11+**. The source is public; there is no packaged release. For daily reports, searches and application tracking, follow the
 short [user guide](docs/USER_GUIDE.md). It uses authenticated SSM and restricted
 owner SQL; there is no public database or web application.
 For local development, these commands make no employer requests:
@@ -247,5 +246,3 @@ hosted database, migrates production or starts collection automatically.
 | [AWS-only backup policy](docs/AWS_BACKUP_POLICY.md) | Twice-daily schedule, retention, missing-run alerts, costs and restore procedure |
 | [AWS infrastructure](infra/aws/README.md) | Terraform protections, SSM, deployment and backup/restore procedures |
 
-This repository includes operational and private data. A recruiter-facing README
-does not make the full repository safe to publish or change its visibility.
