@@ -69,10 +69,10 @@ GPU pinned runs 10, GPU fixed runs 10, repeats 3+3, CPU 10+10
 
 ### Same-seed GPU repeats (determinism)
 
-  pinned run-frozen-41  hits identical=False last_loss identical=False encoder=n/a first=None repeat={'1': 38, '3': 202, '5': 260, '10': 342, '50': 474}
+  pinned run-frozen-41  hits identical=True last_loss identical=True encoder=n/a
   pinned run-hard-41    hits identical=True last_loss identical=True encoder=identical
   pinned run-sc-41      hits identical=True last_loss identical=True encoder=identical
-  fixed  run-frozen-41  hits identical=False last_loss identical=False encoder=n/a first=None repeat={'1': 38, '3': 202, '5': 260, '10': 342, '50': 474}
+  fixed  run-frozen-41  hits identical=True last_loss identical=True encoder=n/a
   fixed  run-hard-41    hits identical=True last_loss identical=True encoder=identical
   fixed  run-sc-41      hits identical=True last_loss identical=True encoder=identical
 
