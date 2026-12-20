@@ -183,6 +183,8 @@ Small fixtures establish correctness and expose trade-offs. Broader performance 
 
 ## Core integration checkpoint
 
+[C7 integrated replay](c7/README.md) verified scoped updates against full replay at nine cutoffs. Keep PostgreSQL and Hamilton for the next slice. Test heading scope before promoting extracted deadlines automatically.
+
 [C6 knowledge maintenance](c6/README.md) starts with PostgreSQL for durable history and publication, Apache Hamilton for Python dependencies and scoped recomputation in application code.
 
 [C4 compilation audit](c4/README.md) compares three PostgreSQL schema variants, exercises C3 writes and identifies publication checks for C6.
