@@ -26,7 +26,7 @@ This records design intent alongside [the operating principles](ARCHITECTURE_PRI
 - **D3.2** Collect broadly. Persist a semantic field when it materially improves filtering, retrieval, joining or historical comparison. Preserve the evidence for questions left to the querying agent.
 - **D3.3** Maintain competency questions that specify what the model should answer, including when the answer must remain unknown.
 - **D4** Decide separately whether something has its own identity, needs persistence and can be matched across sources. Ask whether it changes independently, is shared, needs history or provenance, or supports a recurring query. Weigh matching feasibility and maintenance cost against a field or relationship.
-- **D5** Defer direct compilation versus a LinkML intermediary. Test preservation of the constructs we actually use and require explicit diagnostics for unsupported semantics.
+- **D5** Prefer existing ohi → LinkML → PostgreSQL generation for verified structural constructs. See the [D5 probe](D5_GENERATION_PROBE.md). Defer custom compiler development. Test preservation of the constructs we actually use and require explicit diagnostics for unsupported semantics.
 - **D6** Resolve identities conservatively. Preserve uncertain matches and the evidence behind accepted links. A listing and a recruitment opportunity can have different lifecycles.
 - **D7** Evidence and history decisions follow below.
 - **D8** Evolve incrementally around existing identifiers and data. Assess costs and benefits explicitly before considering a substantial rewrite. Migration mechanics remain open.
@@ -70,7 +70,7 @@ This records design intent alongside [the operating principles](ARCHITECTURE_PRI
 
 **D7.8 · Transformation dependencies (Level 2 agreed).** Bind transformation inputs, outputs and relevant reference data to explicit ontology identifiers. Validate those references and derive a graph of potential dependencies for impact analysis. Keep the graph distinct from the evidence and versions actually used by an execution. A missing declaration can hide an affected computation. Fall back to broader review where coverage is uncertain.
 
-Prefer ordinary Python and existing open tooling. Keep any project-specific binding small and replaceable. The object generator, binding convention and graph library remain open. D5 compilation mechanics remain undecided.
+Prefer ordinary Python and existing open tooling. Keep any project-specific binding small and replaceable. The object generator, binding convention and graph library remain open. D5 uses existing generators first, with fidelity checks.
 
 **Level 3 · Explicit follow-up.** Reuse the declarations for execution planning, automatic capture of run provenance and selective recomputation. Preserve stable identifiers for transformations, versions and evidence so replay can distinguish historical outputs from later runs. Before relying on selective recomputation, compare it with full recomputation, including cases where a new rule recognises a previously missed value.
 
@@ -96,7 +96,7 @@ Support three separate questions.
 
 **D5 · Formal mappings first (Option 4).** Keep the UIMA document type system and Ossie domain ontology separately defined. Make the mappings explicit, versioned and validated. Declare input annotations and features, target concepts and relationships, interpretation steps and evidence references. A mention alone must never establish a requirement. For example, a preferred 2:1 and a required 2:1 can share the same classification code while producing different claims.
 
-**Evolution.** Consider generating shared definitions where repeated changes demonstrate equivalent semantics. Revisit a unified ontology after observing how both models evolve. Judge the extent of Ossie adoption by semantic fit and what we want the ontology to govern. Tool maturity informs implementation effort. The compiler route and mapping implementation remain open.
+**Evolution.** Consider generating shared definitions where repeated changes demonstrate equivalent semantics. Revisit a unified ontology after observing how both models evolve. Judge the extent of Ossie adoption by semantic fit and what we want the ontology to govern. Tool maturity informs implementation effort. The generator route is provisional. Mapping implementation remains open.
 
 **Evaluation.** Consider INCEpTION for inspecting automatic outputs and preparing reference examples. Evaluate extraction and evidence alignment. Human reviewer performance is outside scope.
 
@@ -106,7 +106,7 @@ Working shortlist, 19 December 2026. The first pass covers a small end-to-end ex
 
 | First pass | Intended use | What to demonstrate |
 | --- | --- | --- |
-| D · Ossie | Describe a small domain model | Resolve a transformation's field references against it and reject invalid references. Keep the compiler choice open. |
+| D · Ossie | Describe a small domain model | Resolve a transformation's field references against it and reject invalid references. Verify generation with ohi and LinkML. |
 | C/D · Hamilton | Represent Python transformation dependencies | Pass the D7.8 change-impact test. Check the mapping between Python parameters and semantic identifiers. |
 | B · HTML and text | Process structured feeds and employer pages using representative stored examples | Verify section boundaries, decoding and citations across plain text, HTML and escaped HTML. |
 | F/G · Arrow and Parquet | Export a fixed evaluation corpus with PyArrow | Run competing extractors against the same versioned inputs without querying live data. |
