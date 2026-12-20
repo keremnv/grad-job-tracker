@@ -2,6 +2,23 @@
 
 Working proposal, 20 December 2026 · [C2 inputs](../c2/ANNOTATION_SCOPE.md) · [C1 targets](../c1/recruitment.ossie.yaml) · [Contracts](contracts.py) · [Checks](check.py)
 
+## Agreed product direction · 20 December 2026
+
+After two weeks unattended, a user should be able to discover potentially relevant opportunities, see material changes and deadlines, and inspect likely eligibility constraints with their evidence. Personal recommendations and final fit judgments belong to the investigating agent.
+
+### Working implementation boundary
+
+Compute a property continuously when delaying it until the next conversation could cause a missed opportunity, a missed change or an unreliable standing filter. Preserve enough context to investigate all other questions later.
+
+- Maintain listing versions, attributable observations, explicit location and timing information, and evidence for stated requirements and preferences. Distinguish first observation from actual opening. Feed absence alone cannot establish closure.
+- Surface uncertain matches for investigation. A conditional pathway, missing field or ambiguous qualification must not silently exclude a listing. When a relevant section changes and interpretation fails, expose the changed passage and mark its meaning unresolved.
+- Give agents stable version references, contextual passages including headings and adjacent alternatives, source locators, timestamps and a way to compare versions. An agent can use these to develop a retrospective analysis. A general on-demand transformation service is outside the initial scope.
+- Promote an agent-developed interpretation into continuous processing when it supports a recurring need and passes the same evidence, regression and replay checks as existing transformations.
+
+### Acceptance scenario
+
+Replay two weeks of observations with no interactive agent. Include a newly seen role, a moved deadline, a requirement softened to a preference, an alternative eligibility pathway and a listing missing from a feed. Check the resulting change summary against the source versions, including omissions and false exclusions. Then give an agent a previously unmodelled question and verify it can recover the relevant historical passages without refetching. This is a proposed test.
+
 ## Decision under test
 
 Keep the document model and domain ontology separately designed. For each mapping declare the accepted cue and target kinds, destination fields, vocabulary mapping, revision and computational dependencies. Implement the interpretation in ordinary Python. Check compatibility when building the graph. Each execution returns candidates and unresolved mentions with shared context. Publication requires a separate decision.
@@ -49,4 +66,4 @@ For a retained run, generate the C2 fixtures with binding.py --retained instead 
 
 1. Connect projected spans to SourceBlock and immutable document versions. Verify that the same quote in two sections resolves to the right occurrence after serialisation.
 2. Compare the bound path with direct interpretation on identical held-out documents. Include inherited headings, alternative routes and early closure clauses. Measure correct scope, unsupported claims, false exclusions, abstentions and cost.
-3. Decide whether month-based search justifies a structured C1 field. Compare the resulting constraints against generated PostgreSQL in C4. Keep correction and supersession history outside the mapper.
+3. Preserve reduced date precision (e.g. 2027-06) and derive search bounds as needed. Compare the resulting constraints against generated PostgreSQL in C4. Keep correction and supersession history outside the mapper.
