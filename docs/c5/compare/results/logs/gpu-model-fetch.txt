@@ -1,0 +1,4 @@
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files:  89%|████████▉ | 8/9 [00:00<00:00, 20.87it/s]Fetching 9 files: 100%|██████████| 9/9 [00:02<00:00,  4.04it/s]
+bge-small 5c38ec7c405ec4b44b94cc5a9bb96e735b38267a verified 9 files
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files:  89%|████████▉ | 8/9 [00:00<00:00, 26.80it/s]Fetching 9 files: 100%|██████████| 9/9 [00:01<00:00,  7.80it/s]
+minilm-l6 1110a243fdf4706b3f48f1d95db1a4f5529b4d41 verified 9 files

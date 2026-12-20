@@ -1,0 +1,13 @@
+bge-small frozen 41 hits@10/loss by step {'0': (356, 0)} 171.2s
+bge-small sc_rand 41 hits@10/loss by step {'32': (402, 0.5752)} 366.2s
+bge-small sc_rand 42 hits@10/loss by step {'32': (397, 0.2754)} 263.4s
+bge-small sc_rand 43 hits@10/loss by step {'32': (403, 0.3926)} 267.2s
+bge-small hard 41 hits@10/loss by step {'32': (407, 0.4814)} 241.5s
+bge-small hard 42 hits@10/loss by step {'32': (402, 0.3641)} 265.5s
+bge-small hard 43 hits@10/loss by step {'32': (408, 0.5199)} 266.9s
+bge-small sc 41 hits@10/loss by step {'32': (402, 0.1965)} 294.9s
+bge-small sc 42 hits@10/loss by step {'32': (396, 0.1349)} 245.4s
+bge-small sc 43 hits@10/loss by step {'32': (405, 0.1862)} 161.1s
+bge-small dropout 41 hits@10/loss by step {'32': (387, 0.0237)} 124.7s
+bge-small dropout 42 hits@10/loss by step {'32': (385, 0.0216)} 122.7s
+bge-small dropout 43 hits@10/loss by step {'32': (386, 0.018)} 122.0s

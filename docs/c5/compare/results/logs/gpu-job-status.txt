@@ -1,0 +1,8 @@
+2026-12-20T21:45:52Z start
+2026-12-20T21:45:52Z bundle verified
+2026-12-20T21:46:17Z environment recorded: 3.12.10 2.8.0+cu129 4.57.3 Tesla T4
+2026-12-20T21:46:22Z models fetch exit=0
+2026-12-20T21:57:13Z minilm seeds 41-43 exit=0 seconds=651
+2026-12-20T22:17:51Z bge-small seeds 41-43 exit=0 seconds=1238
+2026-12-20T22:25:09Z minilm seeds 44-45 exit=0 seconds=438
+2026-12-20T22:25:09Z done

@@ -1,0 +1,450 @@
+
+### test
+| System | Runs | @1 | @3 | @5 | @10 | @50 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| exact_norm | 1 | 9 | 28 | 28 | 29 | 29 |
+| trigram | 1 | 43 | 221 | 274 | 366 | 484 |
+| word_dice_norm | 1 | 44 | 214 | 275 | 361 | 488 |
+| bm25 | 1 | 33 | 188 | 243 | 315 | 433 |
+| bm25_norm | 1 | 45 | 236 | 294 | 374 | 490 |
+| fusion | 1 | 31 | 214 | 261 | 337 | 467 |
+| fusion_norm | 1 | 46 | 231 | 285 | 370 | 492 |
+| minilm-l6 frozen | 1 | 38 | 202 | 260 | 342 | 474 |
+| minilm-l6 frozen, 128 tokens | 1 | 38 | 201 | 260 | 342 | 475 |
+| minilm-l12 frozen | 1 | 37 | 195 | 261 | 343 | 473 |
+| minilm-l12 frozen, 128 tokens | 1 | 37 | 194 | 259 | 341 | 473 |
+| bge-small frozen | 1 | 39 | 201 | 276 | 356 | 481 |
+| bge-small frozen, 128 tokens | 1 | 39 | 200 | 275 | 356 | 482 |
+| e5-small frozen | 1 | 43 | 224 | 292 | 379 | 487 |
+| e5-small frozen, 128 tokens | 1 | 43 | 224 | 291 | 380 | 487 |
+| gte-small frozen | 1 | 44 | 218 | 287 | 362 | 484 |
+| gte-small frozen, 128 tokens | 1 | 44 | 219 | 288 | 361 | 484 |
+| mpnet-base frozen | 1 | 36 | 171 | 243 | 332 | 468 |
+| mpnet-base frozen, 128 tokens | 1 | 36 | 170 | 242 | 330 | 467 |
+| bge-base frozen | 1 | 43 | 211 | 271 | 349 | 486 |
+| bge-base frozen, 128 tokens | 1 | 43 | 210 | 271 | 350 | 486 |
+| text-embedding-3-large frozen | 1 | 47 | 239 | 310 | 400 | 492 |
+| voyage-4-large frozen | 1 | 47 | 261 | 319 | 418 | 491 |
+| embed-v4 frozen | 1 | 51 | 251 | 322 | 400 | 494 |
+| gemini-embedding-2 frozen | 1 | 52 | 273 | 349 | 414 | 498 |
+| MiniLM dropout, 32 updates | 3 | 39.7 ±0.6 | 212.7 ±3.1 | 270.7 ±3.8 | 358.7 ±4 | 481 ±1 |
+| MiniLM sc, 32 updates | 3 | 46.7 ±1.2 | 243.7 ±0.6 | 312.7 ±3.1 | 389.3 ±1.2 | 491.3 ±2.1 |
+| MiniLM hard, 32 updates | 3 | 45.7 ±0.6 | 247.3 ±2.5 | 320.7 ±1.2 | 399.7 ±2.5 | 490.7 ±0.6 |
+| gpu-minilm dropout, 32 updates | 5 | 40.4 ±1.8 | 210.8 ±2.9 | 271.6 ±3.4 | 360.4 ±7.5 | 480.6 ±4.4 |
+| gpu-minilm dropout, 64 updates | 5 | 38.4 ±1.7 | 211.8 ±4.7 | 271.8 ±3.5 | 352.8 ±4.8 | 470.8 ±3.3 |
+| gpu-minilm dropout, 128 updates | 5 | 36.2 ±2.2 | 195.6 ±6.5 | 250.8 ±6.1 | 321 ±9.8 | 452.2 ±7.9 |
+| gpu-minilm dropout, 256 updates | 5 | 34 ±2.5 | 182.8 ±10.5 | 235.2 ±14 | 302.4 ±20 | 427.8 ±17.9 |
+| gpu-minilm dropout, 512 updates | 5 | 32.6 ±3.8 | 174.2 ±12.6 | 225 ±19.3 | 290 ±23.1 | 415.4 ±31.4 |
+| gpu-minilm frozen, 0 updates | 2 | 38 ±0 | 202 ±0 | 260 ±0 | 342 ±0 | 474 ±0 |
+| gpu-minilm hard, 32 updates | 5 | 46.4 ±1.1 | 251.2 ±2.6 | 320.6 ±2.4 | 401.4 ±5.8 | 489.8 ±1.1 |
+| gpu-minilm hard, 64 updates | 5 | 42.6 ±1.5 | 251.6 ±4.2 | 324.2 ±2.8 | 406.6 ±4.3 | 492.2 ±1.9 |
+| gpu-minilm hard, 128 updates | 5 | 44.4 ±0.9 | 254.6 ±1.5 | 326.4 ±4.4 | 412.8 ±2.4 | 491.6 ±1.8 |
+| gpu-minilm hard, 256 updates | 5 | 44 ±0.7 | 250.8 ±3.8 | 325.4 ±4 | 414.6 ±3.2 | 491.2 ±1.6 |
+| gpu-minilm hard, 512 updates | 5 | 45.4 ±1.7 | 251.8 ±1.6 | 325.8 ±1.3 | 416.2 ±4.7 | 490 ±1.2 |
+| gpu-minilm sc, 32 updates | 5 | 46.6 ±0.5 | 242 ±4 | 311 ±0.7 | 394 ±5.1 | 491.2 ±1.8 |
+| gpu-minilm sc, 64 updates | 5 | 44.8 ±0.8 | 246 ±2.3 | 318.8 ±0.8 | 400.8 ±4.2 | 493.8 ±1.1 |
+| gpu-minilm sc, 128 updates | 5 | 44.8 ±1.1 | 244 ±3.5 | 318.4 ±2.7 | 404.6 ±2.7 | 492.2 ±1.3 |
+| gpu-minilm sc, 256 updates | 5 | 44.6 ±1.8 | 248 ±6 | 323 ±8.3 | 410.8 ±5.2 | 492.4 ±1.1 |
+| gpu-minilm sc, 512 updates | 5 | 45.2 ±1.1 | 246.4 ±2.6 | 319.2 ±5.6 | 415 ±1.9 | 492.2 ±1.6 |
+| gpu-minilm sc_rand, 32 updates | 5 | 46.6 ±0.5 | 244.2 ±3.6 | 315 ±2.8 | 393.8 ±5.5 | 491.6 ±1.8 |
+| gpu-minilm sc_rand, 64 updates | 5 | 44.4 ±1.5 | 248.4 ±3.8 | 319.8 ±2.9 | 405.2 ±4 | 493.6 ±1.3 |
+| gpu-minilm sc_rand, 128 updates | 5 | 43.4 ±1.1 | 252.2 ±3.1 | 322 ±3.5 | 409 ±2 | 493 ±1 |
+| gpu-minilm sc_rand, 256 updates | 5 | 45.2 ±0.8 | 252 ±6.4 | 320.6 ±4.3 | 409.6 ±3.3 | 493 ±1 |
+| gpu-minilm sc_rand, 512 updates | 5 | 45.2 ±1.3 | 250.2 ±1.3 | 321.6 ±1.1 | 417.8 ±3.3 | 491.2 ±0.4 |
+| gpu-bge dropout, 32 updates | 3 | 47 ±1 | 242 ±2.6 | 301.7 ±0.6 | 383.3 ±4 | 490 ±1 |
+| gpu-bge dropout, 64 updates | 3 | 45.7 ±2.1 | 244 ±3.6 | 300.7 ±0.6 | 381.7 ±4 | 488 ±2.6 |
+| gpu-bge dropout, 128 updates | 3 | 42 ±2 | 225.7 ±1.2 | 282 ±1 | 361 ±7.8 | 469 ±2 |
+| gpu-bge dropout, 256 updates | 3 | 40 ±3.6 | 209.3 ±9 | 265.7 ±13.1 | 338 ±10.1 | 454 ±10.8 |
+| gpu-bge dropout, 512 updates | 3 | 39.3 ±3.8 | 202 ±11.4 | 258 ±18.4 | 325 ±20.2 | 443.7 ±17.2 |
+| gpu-bge frozen, 0 updates | 1 | 39 | 201 | 276 | 356 | 481 |
+| gpu-bge hard, 32 updates | 3 | 46.7 ±0.6 | 249 ±0 | 319 ±3 | 403.3 ±1.2 | 488.7 ±0.6 |
+| gpu-bge hard, 64 updates | 3 | 46.7 ±1.5 | 256 ±4.4 | 324.7 ±3.8 | 405.7 ±4.7 | 489.3 ±0.6 |
+| gpu-bge hard, 128 updates | 3 | 47.3 ±1.2 | 256 ±4 | 326.3 ±1.5 | 407.7 ±1.5 | 490.3 ±1.5 |
+| gpu-bge hard, 256 updates | 3 | 47.7 ±2.1 | 256.7 ±6.4 | 329 ±2.6 | 418.3 ±3.5 | 493.3 ±1.5 |
+| gpu-bge hard, 512 updates | 3 | 47.3 ±2.3 | 261.7 ±4.5 | 328 ±1.7 | 423.3 ±2.5 | 492.3 ±1.2 |
+| gpu-bge sc, 32 updates | 3 | 46.3 ±2.1 | 250.7 ±3.8 | 314.7 ±2.5 | 400.7 ±4 | 488.7 ±0.6 |
+| gpu-bge sc, 64 updates | 3 | 45.7 ±0.6 | 250 ±4.4 | 322 ±1 | 399.7 ±1.5 | 488.7 ±0.6 |
+| gpu-bge sc, 128 updates | 3 | 48.3 ±0.6 | 252.3 ±1.5 | 322.3 ±4 | 406 ±3 | 490.7 ±2.1 |
+| gpu-bge sc, 256 updates | 3 | 46.7 ±2.9 | 253.7 ±1.5 | 328.3 ±3.5 | 409.7 ±3.1 | 492.7 ±0.6 |
+| gpu-bge sc, 512 updates | 3 | 48.7 ±0.6 | 252.3 ±8.3 | 326.7 ±7.2 | 412.3 ±1.5 | 493.3 ±0.6 |
+| gpu-bge sc_rand, 32 updates | 3 | 47.3 ±1.5 | 251.3 ±2.1 | 314.3 ±3.5 | 400 ±4.6 | 488.7 ±0.6 |
+| gpu-bge sc_rand, 64 updates | 3 | 45 ±1 | 254.3 ±3.5 | 320.7 ±1.5 | 402 ±4.6 | 489.3 ±0.6 |
+| gpu-bge sc_rand, 128 updates | 3 | 47.3 ±1.5 | 253.3 ±1.5 | 324.7 ±4.9 | 406.7 ±1.5 | 491 ±1 |
+| gpu-bge sc_rand, 256 updates | 3 | 47 ±1 | 254.7 ±4.2 | 328.7 ±3.1 | 415 ±1 | 493.7 ±0.6 |
+| gpu-bge sc_rand, 512 updates | 3 | 47.3 ±0.6 | 253.7 ±3.5 | 328.3 ±5.1 | 419.3 ±4.5 | 494 ±0 |
+| cpu-bge dropout, 32 updates | 3 | 46.7 ±0.6 | 242 ±3.6 | 301.3 ±1.5 | 386 ±1 | 491.7 ±0.6 |
+| cpu-bge frozen, 0 updates | 1 | 39 | 201 | 276 | 356 | 481 |
+| cpu-bge hard, 32 updates | 3 | 46 ±0 | 250 ±1.7 | 316.3 ±4.2 | 405.7 ±3.2 | 488.3 ±0.6 |
+| cpu-bge sc, 32 updates | 3 | 47 ±1 | 251 ±2.6 | 314 ±1.7 | 401 ±4.6 | 489 ±0 |
+| cpu-bge sc_rand, 32 updates | 3 | 45.3 ±1.2 | 251.3 ±4 | 314.3 ±5.7 | 400.7 ±3.2 | 489 ±0 |
+
+### neutral
+| System | Runs | @1 | @3 | @5 | @10 | @50 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| exact_norm | 1 | 27 | 28 | 28 | 29 | 29 |
+| trigram | 1 | 169 | 247 | 291 | 371 | 484 |
+| word_dice_norm | 1 | 170 | 252 | 303 | 373 | 488 |
+| bm25 | 1 | 138 | 216 | 258 | 325 | 434 |
+| bm25_norm | 1 | 183 | 265 | 318 | 386 | 491 |
+| fusion | 1 | 142 | 235 | 275 | 344 | 468 |
+| fusion_norm | 1 | 169 | 261 | 308 | 382 | 492 |
+| minilm-l6 frozen | 1 | 154 | 226 | 280 | 349 | 475 |
+| minilm-l6 frozen, 128 tokens | 1 | 154 | 225 | 279 | 349 | 475 |
+| minilm-l12 frozen | 1 | 148 | 228 | 282 | 348 | 473 |
+| minilm-l12 frozen, 128 tokens | 1 | 147 | 227 | 281 | 348 | 473 |
+| bge-small frozen | 1 | 154 | 246 | 295 | 368 | 481 |
+| bge-small frozen, 128 tokens | 1 | 154 | 245 | 294 | 370 | 482 |
+| e5-small frozen | 1 | 175 | 258 | 317 | 386 | 487 |
+| e5-small frozen, 128 tokens | 1 | 175 | 259 | 315 | 387 | 487 |
+| gte-small frozen | 1 | 164 | 253 | 305 | 371 | 485 |
+| gte-small frozen, 128 tokens | 1 | 164 | 252 | 305 | 370 | 485 |
+| mpnet-base frozen | 1 | 129 | 216 | 256 | 342 | 469 |
+| mpnet-base frozen, 128 tokens | 1 | 129 | 215 | 255 | 339 | 469 |
+| bge-base frozen | 1 | 173 | 246 | 290 | 361 | 486 |
+| bge-base frozen, 128 tokens | 1 | 171 | 246 | 291 | 361 | 486 |
+| text-embedding-3-large frozen | 1 | 187 | 270 | 333 | 412 | 493 |
+| voyage-4-large frozen | 1 | 205 | 287 | 344 | 425 | 492 |
+| embed-v4 frozen | 1 | 196 | 285 | 346 | 406 | 494 |
+| gemini-embedding-2 frozen | 1 | 210 | 306 | 363 | 424 | 498 |
+| MiniLM dropout, 32 updates | 3 | 170.3 ±2.3 | 243 ±1.7 | 293.3 ±2.9 | 368 ±8.2 | 481.3 ±1.2 |
+| MiniLM sc, 32 updates | 3 | 189.3 ±4.7 | 279.7 ±2.9 | 333.3 ±1.5 | 398 ±3 | 491.3 ±2.1 |
+| MiniLM hard, 32 updates | 3 | 193 ±3.6 | 285.7 ±4 | 341.7 ±2.5 | 406 ±2 | 490.7 ±0.6 |
+| gpu-minilm dropout, 32 updates | 5 | 171.4 ±5 | 241 ±2 | 294.4 ±5 | 370 ±7.7 | 481.2 ±4 |
+| gpu-minilm dropout, 64 updates | 5 | 165.2 ±6.3 | 242 ±4.8 | 291.4 ±4.3 | 359 ±3.5 | 471.4 ±3 |
+| gpu-minilm dropout, 128 updates | 5 | 150.4 ±4.5 | 224.4 ±5.4 | 269.6 ±7.4 | 327.4 ±11.2 | 453.2 ±7.5 |
+| gpu-minilm dropout, 256 updates | 5 | 138.6 ±13.3 | 211 ±15.2 | 252.6 ±18.1 | 310.2 ±20.3 | 428.8 ±18.1 |
+| gpu-minilm dropout, 512 updates | 5 | 131.2 ±11.9 | 202 ±18.3 | 241.6 ±20 | 298.2 ±24 | 417 ±32.2 |
+| gpu-minilm frozen, 0 updates | 2 | 154 ±0 | 226 ±0 | 280 ±0 | 349 ±0 | 475 ±0 |
+| gpu-minilm hard, 32 updates | 5 | 194.2 ±2.2 | 284 ±2.3 | 342.8 ±2.8 | 407.2 ±5.4 | 490.2 ±0.8 |
+| gpu-minilm hard, 64 updates | 5 | 190.6 ±4.3 | 286.8 ±5.5 | 348 ±2.9 | 414.4 ±6.2 | 492.2 ±1.9 |
+| gpu-minilm hard, 128 updates | 5 | 195.8 ±1.3 | 292 ±2.7 | 348.4 ±1.5 | 419.8 ±2.5 | 491.6 ±1.8 |
+| gpu-minilm hard, 256 updates | 5 | 195.2 ±4.8 | 289.8 ±4.3 | 351.2 ±4 | 422.4 ±4.5 | 491.2 ±1.6 |
+| gpu-minilm hard, 512 updates | 5 | 193.2 ±2.4 | 289.6 ±3.8 | 351 ±3.8 | 425 ±5 | 490.6 ±0.9 |
+| gpu-minilm sc, 32 updates | 5 | 188.4 ±5.3 | 278.2 ±1.9 | 332.6 ±1.5 | 400.6 ±4 | 491.6 ±1.3 |
+| gpu-minilm sc, 64 updates | 5 | 188.2 ±5 | 281.8 ±2.5 | 341 ±1.4 | 407.2 ±3.7 | 494 ±1.2 |
+| gpu-minilm sc, 128 updates | 5 | 190.6 ±2.9 | 284.6 ±4 | 341.6 ±3.2 | 412.4 ±2.7 | 492.4 ±0.9 |
+| gpu-minilm sc, 256 updates | 5 | 192.6 ±6.1 | 285 ±6.6 | 345.4 ±5 | 417.6 ±4.4 | 492.8 ±1.6 |
+| gpu-minilm sc, 512 updates | 5 | 193.4 ±4.6 | 283.4 ±3 | 342 ±5.2 | 424.2 ±3 | 492.6 ±1.7 |
+| gpu-minilm sc_rand, 32 updates | 5 | 190.8 ±3.4 | 278.4 ±3.2 | 335.2 ±5.2 | 401.2 ±5 | 491.8 ±1.6 |
+| gpu-minilm sc_rand, 64 updates | 5 | 190.4 ±5.7 | 284.8 ±4.6 | 343.2 ±3.9 | 410.2 ±5.1 | 493.6 ±1.3 |
+| gpu-minilm sc_rand, 128 updates | 5 | 190.6 ±4.2 | 289.8 ±4.7 | 343 ±2.4 | 417.4 ±1.1 | 493 ±1 |
+| gpu-minilm sc_rand, 256 updates | 5 | 195.4 ±3.6 | 288.4 ±3.8 | 344.2 ±2.6 | 419 ±1.9 | 493 ±1 |
+| gpu-minilm sc_rand, 512 updates | 5 | 195 ±3.2 | 288.8 ±3.7 | 346 ±4.8 | 425.6 ±3.8 | 491.8 ±0.8 |
+| gpu-bge dropout, 32 updates | 3 | 194 ±2 | 265 ±2 | 320 ±2.6 | 394.7 ±3.5 | 492 ±0 |
+| gpu-bge dropout, 64 updates | 3 | 193 ±5.2 | 269.7 ±1.5 | 322.3 ±3.5 | 389.3 ±4.5 | 488.7 ±2.1 |
+| gpu-bge dropout, 128 updates | 3 | 174.7 ±3.1 | 255.3 ±2.1 | 303.7 ±2.1 | 371 ±2.6 | 469.7 ±2.5 |
+| gpu-bge dropout, 256 updates | 3 | 159.3 ±9.8 | 240 ±12.3 | 282.3 ±16.3 | 345.7 ±12 | 454.3 ±10.3 |
+| gpu-bge dropout, 512 updates | 3 | 149.7 ±10.2 | 232 ±15.6 | 272 ±18.2 | 334 ±24 | 444 ±16.6 |
+| gpu-bge frozen, 0 updates | 1 | 154 | 246 | 295 | 368 | 481 |
+| gpu-bge hard, 32 updates | 3 | 197.3 ±4.2 | 284.3 ±2.3 | 342.3 ±1.5 | 409.7 ±0.6 | 488.7 ±0.6 |
+| gpu-bge hard, 64 updates | 3 | 196.3 ±5.8 | 289.7 ±5.7 | 346.3 ±4.2 | 413.7 ±3.8 | 489.3 ±0.6 |
+| gpu-bge hard, 128 updates | 3 | 197.7 ±4 | 286.3 ±0.6 | 351 ±3 | 417.3 ±1.2 | 490.3 ±1.5 |
+| gpu-bge hard, 256 updates | 3 | 195.7 ±4.7 | 291 ±1.7 | 356.3 ±1.5 | 428.3 ±2.9 | 493.3 ±1.5 |
+| gpu-bge hard, 512 updates | 3 | 196.7 ±6.5 | 293.7 ±3.5 | 354 ±4.4 | 433.3 ±2.5 | 492.3 ±1.2 |
+| gpu-bge sc, 32 updates | 3 | 193 ±1.7 | 278.7 ±2.1 | 336.7 ±1.5 | 408 ±5.3 | 488.7 ±0.6 |
+| gpu-bge sc, 64 updates | 3 | 194 ±2.6 | 283.3 ±6 | 345 ±3.6 | 411.3 ±0.6 | 488.7 ±0.6 |
+| gpu-bge sc, 128 updates | 3 | 198.3 ±2.5 | 286.7 ±1.2 | 346.7 ±4.9 | 416.3 ±4.5 | 490.7 ±2.1 |
+| gpu-bge sc, 256 updates | 3 | 197.3 ±5.9 | 288.7 ±1.2 | 354 ±1 | 420.7 ±1.5 | 492.7 ±0.6 |
+| gpu-bge sc, 512 updates | 3 | 190.7 ±3.8 | 289.3 ±3.5 | 345.7 ±5.5 | 423.3 ±2.9 | 493.7 ±0.6 |
+| gpu-bge sc_rand, 32 updates | 3 | 197.3 ±2.3 | 284.3 ±3.2 | 336.3 ±5 | 408.3 ±6.4 | 489 ±0 |
+| gpu-bge sc_rand, 64 updates | 3 | 194.7 ±8.3 | 286.7 ±4 | 342.3 ±1.2 | 411 ±2.6 | 489.3 ±0.6 |
+| gpu-bge sc_rand, 128 updates | 3 | 199 ±1.7 | 285.3 ±3.1 | 352 ±2.6 | 417.7 ±2.1 | 491 ±1 |
+| gpu-bge sc_rand, 256 updates | 3 | 196 ±1 | 285.3 ±7.1 | 352.7 ±2.1 | 426 ±1 | 493.7 ±0.6 |
+| gpu-bge sc_rand, 512 updates | 3 | 189.7 ±1.5 | 282 ±2.6 | 352 ±6.6 | 427 ±6.1 | 494.3 ±0.6 |
+| cpu-bge dropout, 32 updates | 3 | 195.3 ±2.1 | 267 ±4 | 319.7 ±1.2 | 395.3 ±3.2 | 493 ±1 |
+| cpu-bge frozen, 0 updates | 1 | 154 | 246 | 295 | 368 | 481 |
+| cpu-bge hard, 32 updates | 3 | 197.7 ±2.1 | 284 ±1.7 | 340.7 ±3.5 | 412 ±2.6 | 488.7 ±0.6 |
+| cpu-bge sc, 32 updates | 3 | 194.7 ±0.6 | 281 ±2.6 | 335.3 ±0.6 | 409.3 ±4.7 | 489 ±0 |
+| cpu-bge sc_rand, 32 updates | 3 | 193.3 ±3.1 | 282.7 ±2.3 | 337.7 ±3.2 | 409.3 ±3.1 | 489 ±0 |
+
+### dev (untrained only)
+  exact_norm                               {1: 58.0, 3: 91.0, 5: 102.0, 10: 104.0, 50: 104.0}
+  trigram                                  {1: 424.0, 3: 956.0, 5: 1202.0, 10: 1416.0, 50: 1618.0}
+  word_dice_norm                           {1: 390.0, 3: 952.0, 5: 1222.0, 10: 1438.0, 50: 1614.0}
+  bm25                                     {1: 395.0, 3: 892.0, 5: 1129.0, 10: 1327.0, 50: 1563.0}
+  bm25_norm                                {1: 428.0, 3: 1016.0, 5: 1272.0, 10: 1481.0, 50: 1617.0}
+  fusion                                   {1: 422.0, 3: 932.0, 5: 1180.0, 10: 1402.0, 50: 1610.0}
+  fusion_norm                              {1: 421.0, 3: 989.0, 5: 1260.0, 10: 1463.0, 50: 1620.0}
+  minilm-l6 frozen                         {1: 407.0, 3: 905.0, 5: 1136.0, 10: 1371.0, 50: 1607.0}
+  minilm-l6 frozen, 128 tokens             {1: 406.0, 3: 907.0, 5: 1136.0, 10: 1370.0, 50: 1606.0}
+  minilm-l12 frozen                        {1: 388.0, 3: 888.0, 5: 1119.0, 10: 1361.0, 50: 1605.0}
+  minilm-l12 frozen, 128 tokens            {1: 385.0, 3: 887.0, 5: 1119.0, 10: 1362.0, 50: 1605.0}
+  bge-small frozen                         {1: 431.0, 3: 952.0, 5: 1182.0, 10: 1398.0, 50: 1611.0}
+  bge-small frozen, 128 tokens             {1: 433.0, 3: 947.0, 5: 1180.0, 10: 1396.0, 50: 1610.0}
+  e5-small frozen                          {1: 451.0, 3: 999.0, 5: 1244.0, 10: 1455.0, 50: 1620.0}
+  e5-small frozen, 128 tokens              {1: 453.0, 3: 1000.0, 5: 1243.0, 10: 1455.0, 50: 1618.0}
+  gte-small frozen                         {1: 429.0, 3: 963.0, 5: 1197.0, 10: 1411.0, 50: 1615.0}
+  gte-small frozen, 128 tokens             {1: 428.0, 3: 962.0, 5: 1196.0, 10: 1411.0, 50: 1615.0}
+  mpnet-base frozen                        {1: 375.0, 3: 861.0, 5: 1100.0, 10: 1329.0, 50: 1593.0}
+  mpnet-base frozen, 128 tokens            {1: 378.0, 3: 859.0, 5: 1100.0, 10: 1328.0, 50: 1593.0}
+  bge-base frozen                          {1: 418.0, 3: 965.0, 5: 1186.0, 10: 1408.0, 50: 1611.0}
+  bge-base frozen, 128 tokens              {1: 413.0, 3: 959.0, 5: 1182.0, 10: 1406.0, 50: 1611.0}
+  text-embedding-3-large frozen            {1: 460.0, 3: 1040.0, 5: 1285.0, 10: 1490.0, 50: 1620.0}
+  voyage-4-large frozen                    {1: 518.0, 3: 1108.0, 5: 1336.0, 10: 1511.0, 50: 1621.0}
+  embed-v4 frozen                          {1: 510.0, 3: 1089.0, 5: 1326.0, 10: 1483.0, 50: 1622.0}
+  gemini-embedding-2 frozen                {1: 532.0, 3: 1117.0, 5: 1355.0, 10: 1522.0, 50: 1625.0}
+
+selection: {'rule': 'highest development copy-neutral hits@10 (then @5)', 'lexical': 'bm25_norm', 'frozen_open': 'frozen:e5-small', 'hosted': 'hosted:google__gemini-embedding-2'}
+
+### learning curves (benchmark metric mean hits; sd over seeds)
+  gpu-minilm:dropout:32        seeds [41, 42, 43, 44, 45]: @1 40.4±1.8  @3 210.8±2.9  @5 271.6±3.4  @10 360.4±7.5  @50 480.6±4.4
+  gpu-minilm:dropout:64        seeds [41, 42, 43, 44, 45]: @1 38.4±1.7  @3 211.8±4.7  @5 271.8±3.5  @10 352.8±4.8  @50 470.8±3.3
+  gpu-minilm:dropout:128       seeds [41, 42, 43, 44, 45]: @1 36.2±2.2  @3 195.6±6.5  @5 250.8±6.1  @10 321±9.8  @50 452.2±7.9
+  gpu-minilm:dropout:256       seeds [41, 42, 43, 44, 45]: @1 34±2.5  @3 182.8±10.5  @5 235.2±14  @10 302.4±20  @50 427.8±17.9
+  gpu-minilm:dropout:512       seeds [41, 42, 43, 44, 45]: @1 32.6±3.8  @3 174.2±12.6  @5 225±19.3  @10 290±23.1  @50 415.4±31.4
+  gpu-minilm:frozen:0          seeds [41, 44]: @1 38±0  @3 202±0  @5 260±0  @10 342±0  @50 474±0
+  gpu-minilm:hard:32           seeds [41, 42, 43, 44, 45]: @1 46.4±1.1  @3 251.2±2.6  @5 320.6±2.4  @10 401.4±5.8  @50 489.8±1.1
+  gpu-minilm:hard:64           seeds [41, 42, 43, 44, 45]: @1 42.6±1.5  @3 251.6±4.2  @5 324.2±2.8  @10 406.6±4.3  @50 492.2±1.9
+  gpu-minilm:hard:128          seeds [41, 42, 43, 44, 45]: @1 44.4±0.9  @3 254.6±1.5  @5 326.4±4.4  @10 412.8±2.4  @50 491.6±1.8
+  gpu-minilm:hard:256          seeds [41, 42, 43, 44, 45]: @1 44±0.7  @3 250.8±3.8  @5 325.4±4  @10 414.6±3.2  @50 491.2±1.6
+  gpu-minilm:hard:512          seeds [41, 42, 43, 44, 45]: @1 45.4±1.7  @3 251.8±1.6  @5 325.8±1.3  @10 416.2±4.7  @50 490±1.2
+  gpu-minilm:sc:32             seeds [41, 42, 43, 44, 45]: @1 46.6±0.5  @3 242±4  @5 311±0.7  @10 394±5.1  @50 491.2±1.8
+  gpu-minilm:sc:64             seeds [41, 42, 43, 44, 45]: @1 44.8±0.8  @3 246±2.3  @5 318.8±0.8  @10 400.8±4.2  @50 493.8±1.1
+  gpu-minilm:sc:128            seeds [41, 42, 43, 44, 45]: @1 44.8±1.1  @3 244±3.5  @5 318.4±2.7  @10 404.6±2.7  @50 492.2±1.3
+  gpu-minilm:sc:256            seeds [41, 42, 43, 44, 45]: @1 44.6±1.8  @3 248±6  @5 323±8.3  @10 410.8±5.2  @50 492.4±1.1
+  gpu-minilm:sc:512            seeds [41, 42, 43, 44, 45]: @1 45.2±1.1  @3 246.4±2.6  @5 319.2±5.6  @10 415±1.9  @50 492.2±1.6
+  gpu-minilm:sc_rand:32        seeds [41, 42, 43, 44, 45]: @1 46.6±0.5  @3 244.2±3.6  @5 315±2.8  @10 393.8±5.5  @50 491.6±1.8
+  gpu-minilm:sc_rand:64        seeds [41, 42, 43, 44, 45]: @1 44.4±1.5  @3 248.4±3.8  @5 319.8±2.9  @10 405.2±4  @50 493.6±1.3
+  gpu-minilm:sc_rand:128       seeds [41, 42, 43, 44, 45]: @1 43.4±1.1  @3 252.2±3.1  @5 322±3.5  @10 409±2  @50 493±1
+  gpu-minilm:sc_rand:256       seeds [41, 42, 43, 44, 45]: @1 45.2±0.8  @3 252±6.4  @5 320.6±4.3  @10 409.6±3.3  @50 493±1
+  gpu-minilm:sc_rand:512       seeds [41, 42, 43, 44, 45]: @1 45.2±1.3  @3 250.2±1.3  @5 321.6±1.1  @10 417.8±3.3  @50 491.2±0.4
+  gpu-bge:dropout:32           seeds [41, 42, 43]: @1 47±1  @3 242±2.6  @5 301.7±0.6  @10 383.3±4  @50 490±1
+  gpu-bge:dropout:64           seeds [41, 42, 43]: @1 45.7±2.1  @3 244±3.6  @5 300.7±0.6  @10 381.7±4  @50 488±2.6
+  gpu-bge:dropout:128          seeds [41, 42, 43]: @1 42±2  @3 225.7±1.2  @5 282±1  @10 361±7.8  @50 469±2
+  gpu-bge:dropout:256          seeds [41, 42, 43]: @1 40±3.6  @3 209.3±9  @5 265.7±13.1  @10 338±10.1  @50 454±10.8
+  gpu-bge:dropout:512          seeds [41, 42, 43]: @1 39.3±3.8  @3 202±11.4  @5 258±18.4  @10 325±20.2  @50 443.7±17.2
+  gpu-bge:frozen:0             seeds [41]: @1 39  @3 201  @5 276  @10 356  @50 481
+  gpu-bge:hard:32              seeds [41, 42, 43]: @1 46.7±0.6  @3 249±0  @5 319±3  @10 403.3±1.2  @50 488.7±0.6
+  gpu-bge:hard:64              seeds [41, 42, 43]: @1 46.7±1.5  @3 256±4.4  @5 324.7±3.8  @10 405.7±4.7  @50 489.3±0.6
+  gpu-bge:hard:128             seeds [41, 42, 43]: @1 47.3±1.2  @3 256±4  @5 326.3±1.5  @10 407.7±1.5  @50 490.3±1.5
+  gpu-bge:hard:256             seeds [41, 42, 43]: @1 47.7±2.1  @3 256.7±6.4  @5 329±2.6  @10 418.3±3.5  @50 493.3±1.5
+  gpu-bge:hard:512             seeds [41, 42, 43]: @1 47.3±2.3  @3 261.7±4.5  @5 328±1.7  @10 423.3±2.5  @50 492.3±1.2
+  gpu-bge:sc:32                seeds [41, 42, 43]: @1 46.3±2.1  @3 250.7±3.8  @5 314.7±2.5  @10 400.7±4  @50 488.7±0.6
+  gpu-bge:sc:64                seeds [41, 42, 43]: @1 45.7±0.6  @3 250±4.4  @5 322±1  @10 399.7±1.5  @50 488.7±0.6
+  gpu-bge:sc:128               seeds [41, 42, 43]: @1 48.3±0.6  @3 252.3±1.5  @5 322.3±4  @10 406±3  @50 490.7±2.1
+  gpu-bge:sc:256               seeds [41, 42, 43]: @1 46.7±2.9  @3 253.7±1.5  @5 328.3±3.5  @10 409.7±3.1  @50 492.7±0.6
+  gpu-bge:sc:512               seeds [41, 42, 43]: @1 48.7±0.6  @3 252.3±8.3  @5 326.7±7.2  @10 412.3±1.5  @50 493.3±0.6
+  gpu-bge:sc_rand:32           seeds [41, 42, 43]: @1 47.3±1.5  @3 251.3±2.1  @5 314.3±3.5  @10 400±4.6  @50 488.7±0.6
+  gpu-bge:sc_rand:64           seeds [41, 42, 43]: @1 45±1  @3 254.3±3.5  @5 320.7±1.5  @10 402±4.6  @50 489.3±0.6
+  gpu-bge:sc_rand:128          seeds [41, 42, 43]: @1 47.3±1.5  @3 253.3±1.5  @5 324.7±4.9  @10 406.7±1.5  @50 491±1
+  gpu-bge:sc_rand:256          seeds [41, 42, 43]: @1 47±1  @3 254.7±4.2  @5 328.7±3.1  @10 415±1  @50 493.7±0.6
+  gpu-bge:sc_rand:512          seeds [41, 42, 43]: @1 47.3±0.6  @3 253.7±3.5  @5 328.3±5.1  @10 419.3±4.5  @50 494±0
+  cpu-bge:dropout:32           seeds [41, 42, 43]: @1 46.7±0.6  @3 242±3.6  @5 301.3±1.5  @10 386±1  @50 491.7±0.6
+  cpu-bge:frozen:0             seeds [41]: @1 39  @3 201  @5 276  @10 356  @50 481
+  cpu-bge:hard:32              seeds [41, 42, 43]: @1 46±0  @3 250±1.7  @5 316.3±4.2  @10 405.7±3.2  @50 488.3±0.6
+  cpu-bge:sc:32                seeds [41, 42, 43]: @1 47±1  @3 251±2.6  @5 314±1.7  @10 401±4.6  @50 489±0
+  cpu-bge:sc_rand:32           seeds [41, 42, 43]: @1 45.3±1.2  @3 251.3±4  @5 314.3±5.7  @10 400.7±3.2  @50 489±0
+
+### paired (benchmark metric, k=5/10)
+  bm25_norm vs frozen:minilm-l6 @5: 68/34 p=0.00099
+  bm25_norm vs frozen:minilm-l6 @10: 57/25 p=0.00053
+  frozen:e5-small vs frozen:minilm-l6 @5: 48/16 p=7.7e-05
+  frozen:e5-small vs frozen:minilm-l6 @10: 49/12 p=2e-06
+  minilm:sc:32 vs bm25_norm @5: 69/48 p=0.064
+  minilm:sc:32 vs bm25_norm @10: 53/41 p=0.26
+  minilm:hard:32 vs bm25_norm @5: 71/44 p=0.015
+  minilm:hard:32 vs bm25_norm @10: 63/37 p=0.012
+  minilm:dropout:32 vs frozen:minilm-l6 @5: 55/40 p=0.15
+  minilm:dropout:32 vs frozen:minilm-l6 @10: 46/32 p=0.14
+  minilm:hard:32 vs minilm:sc:32 @5: 27/10 p=0.0076
+  minilm:hard:32 vs minilm:sc:32 @10: 29/9 p=0.0017
+  hosted:google__gemini-embedding-2 vs minilm:hard:32 @5: 71/39 p=0.0029
+  hosted:google__gemini-embedding-2 vs minilm:hard:32 @10: 57/40 p=0.1
+  hosted:google__gemini-embedding-2 vs bm25_norm @5: 83/28 p=1.7e-07
+  hosted:google__gemini-embedding-2 vs bm25_norm @10: 67/27 p=4.5e-05
+  gpu-minilm:hard:32 vs gpu-minilm:sc:32 @5: 45/18 p=0.0009
+  gpu-minilm:hard:32 vs gpu-minilm:sc:32 @10: 35/17 p=0.018
+  gpu-minilm:sc_rand:32 vs gpu-minilm:sc:32 @5: 27/11 p=0.014
+  gpu-minilm:sc_rand:32 vs gpu-minilm:sc:32 @10: 19/19 p=1
+  gpu-minilm:hard:32 vs gpu-minilm:sc_rand:32 @5: 39/16 p=0.0027
+  gpu-minilm:hard:32 vs gpu-minilm:sc_rand:32 @10: 35/13 p=0.0021
+  gpu-minilm:sc:32 vs gpu-minilm:frozen:0 @5: 84/25 p=1.2e-08
+  gpu-minilm:sc:32 vs gpu-minilm:frozen:0 @10: 78/15 p=1.9e-11
+  gpu-minilm:dropout:32 vs gpu-minilm:frozen:0 @5: 57/41 p=0.13
+  gpu-minilm:dropout:32 vs gpu-minilm:frozen:0 @10: 54/37 p=0.093
+  gpu-minilm:hard:64 vs gpu-minilm:sc:64 @5: 35/25 p=0.25
+  gpu-minilm:hard:64 vs gpu-minilm:sc:64 @10: 34/16 p=0.015
+  gpu-minilm:sc_rand:64 vs gpu-minilm:sc:64 @5: 22/17 p=0.52
+  gpu-minilm:sc_rand:64 vs gpu-minilm:sc:64 @10: 26/12 p=0.034
+  gpu-minilm:hard:64 vs gpu-minilm:sc_rand:64 @5: 30/22 p=0.33
+  gpu-minilm:hard:64 vs gpu-minilm:sc_rand:64 @10: 27/24 p=0.78
+  gpu-minilm:sc:64 vs gpu-minilm:frozen:0 @5: 95/25 p=8.4e-11
+  gpu-minilm:sc:64 vs gpu-minilm:frozen:0 @10: 83/17 p=1.3e-11
+  gpu-minilm:dropout:64 vs gpu-minilm:frozen:0 @5: 70/50 p=0.082
+  gpu-minilm:dropout:64 vs gpu-minilm:frozen:0 @10: 56/50 p=0.63
+  gpu-minilm:hard:128 vs gpu-minilm:sc:128 @5: 44/23 p=0.014
+  gpu-minilm:hard:128 vs gpu-minilm:sc:128 @10: 35/12 p=0.0011
+  gpu-minilm:sc_rand:128 vs gpu-minilm:sc:128 @5: 31/17 p=0.059
+  gpu-minilm:sc_rand:128 vs gpu-minilm:sc:128 @10: 31/19 p=0.12
+  gpu-minilm:hard:128 vs gpu-minilm:sc_rand:128 @5: 35/23 p=0.15
+  gpu-minilm:hard:128 vs gpu-minilm:sc_rand:128 @10: 28/18 p=0.18
+  gpu-minilm:sc:128 vs gpu-minilm:frozen:0 @5: 99/25 p=1.3e-11
+  gpu-minilm:sc:128 vs gpu-minilm:frozen:0 @10: 89/18 p=1.8e-12
+  gpu-minilm:dropout:128 vs gpu-minilm:frozen:0 @5: 64/78 p=0.28
+  gpu-minilm:dropout:128 vs gpu-minilm:frozen:0 @10: 47/75 p=0.014
+  gpu-minilm:hard:256 vs gpu-minilm:sc:256 @5: 45/31 p=0.14
+  gpu-minilm:hard:256 vs gpu-minilm:sc:256 @10: 30/23 p=0.41
+  gpu-minilm:sc_rand:256 vs gpu-minilm:sc:256 @5: 23/32 p=0.28
+  gpu-minilm:sc_rand:256 vs gpu-minilm:sc:256 @10: 18/20 p=0.87
+  gpu-minilm:hard:256 vs gpu-minilm:sc_rand:256 @5: 41/27 p=0.11
+  gpu-minilm:hard:256 vs gpu-minilm:sc_rand:256 @10: 36/20 p=0.044
+  gpu-minilm:sc:256 vs gpu-minilm:frozen:0 @5: 105/25 p=7.4e-13
+  gpu-minilm:sc:256 vs gpu-minilm:frozen:0 @10: 94/14 p=1e-15
+  gpu-minilm:dropout:256 vs gpu-minilm:frozen:0 @5: 67/102 p=0.0087
+  gpu-minilm:dropout:256 vs gpu-minilm:frozen:0 @10: 54/108 p=2.7e-05
+  gpu-minilm:hard:512 vs gpu-minilm:sc:512 @5: 56/40 p=0.13
+  gpu-minilm:hard:512 vs gpu-minilm:sc:512 @10: 29/29 p=1
+  gpu-minilm:sc_rand:512 vs gpu-minilm:sc:512 @5: 39/37 p=0.91
+  gpu-minilm:sc_rand:512 vs gpu-minilm:sc:512 @10: 32/19 p=0.092
+  gpu-minilm:hard:512 vs gpu-minilm:sc_rand:512 @5: 46/36 p=0.32
+  gpu-minilm:hard:512 vs gpu-minilm:sc_rand:512 @10: 29/35 p=0.53
+  gpu-minilm:sc:512 vs gpu-minilm:frozen:0 @5: 112/35 p=1.4e-10
+  gpu-minilm:sc:512 vs gpu-minilm:frozen:0 @10: 104/18 p=6.8e-16
+  gpu-minilm:dropout:512 vs gpu-minilm:frozen:0 @5: 64/109 p=0.00077
+  gpu-minilm:dropout:512 vs gpu-minilm:frozen:0 @10: 48/131 p=4.3e-10
+  gpu-minilm:sc:512 vs gpu-minilm:sc:32 @5: 68/50 p=0.12
+  gpu-minilm:sc:512 vs gpu-minilm:sc:32 @10: 62/25 p=9.1e-05
+  gpu-minilm:sc:128 vs gpu-minilm:sc:32 @5: 46/25 p=0.017
+  gpu-minilm:sc:128 vs gpu-minilm:sc:32 @10: 41/17 p=0.0022
+  gpu-minilm:hard:512 vs gpu-minilm:hard:32 @5: 68/58 p=0.42
+  gpu-minilm:hard:512 vs gpu-minilm:hard:32 @10: 57/41 p=0.13
+  gpu-minilm:hard:128 vs gpu-minilm:hard:32 @5: 43/32 p=0.25
+  gpu-minilm:hard:128 vs gpu-minilm:hard:32 @10: 40/17 p=0.0032
+  gpu-minilm:sc_rand:512 vs gpu-minilm:sc_rand:32 @5: 69/50 p=0.099
+  gpu-minilm:sc_rand:512 vs gpu-minilm:sc_rand:32 @10: 70/31 p=0.00013
+  gpu-minilm:sc_rand:128 vs gpu-minilm:sc_rand:32 @5: 46/28 p=0.047
+  gpu-minilm:sc_rand:128 vs gpu-minilm:sc_rand:32 @10: 51/19 p=0.00017
+  gpu-minilm:dropout:512 vs gpu-minilm:dropout:32 @5: 33/118 p=2e-12
+  gpu-minilm:dropout:512 vs gpu-minilm:dropout:32 @10: 24/155 p=1.2e-24
+  gpu-minilm:dropout:128 vs gpu-minilm:dropout:32 @5: 35/78 p=6.4e-05
+  gpu-minilm:dropout:128 vs gpu-minilm:dropout:32 @10: 20/94 p=1.2e-12
+  gpu-bge:hard:32 vs gpu-bge:sc:32 @5: 20/15 p=0.5
+  gpu-bge:hard:32 vs gpu-bge:sc:32 @10: 14/9 p=0.4
+  gpu-bge:sc_rand:32 vs gpu-bge:sc:32 @5: 13/13 p=1
+  gpu-bge:sc_rand:32 vs gpu-bge:sc:32 @10: 10/12 p=0.83
+  gpu-bge:hard:32 vs gpu-bge:sc_rand:32 @5: 19/11 p=0.2
+  gpu-bge:hard:32 vs gpu-bge:sc_rand:32 @10: 16/9 p=0.23
+  gpu-bge:sc:32 vs gpu-bge:frozen:0 @5: 68/28 p=5.5e-05
+  gpu-bge:sc:32 vs gpu-bge:frozen:0 @10: 63/13 p=5e-09
+  gpu-bge:dropout:32 vs gpu-bge:frozen:0 @5: 55/25 p=0.0011
+  gpu-bge:dropout:32 vs gpu-bge:frozen:0 @10: 51/21 p=0.00053
+  gpu-bge:hard:64 vs gpu-bge:sc:64 @5: 21/15 p=0.41
+  gpu-bge:hard:64 vs gpu-bge:sc:64 @10: 20/7 p=0.019
+  gpu-bge:sc_rand:64 vs gpu-bge:sc:64 @5: 11/13 p=0.84
+  gpu-bge:sc_rand:64 vs gpu-bge:sc:64 @10: 14/9 p=0.4
+  gpu-bge:hard:64 vs gpu-bge:sc_rand:64 @5: 19/10 p=0.14
+  gpu-bge:hard:64 vs gpu-bge:sc_rand:64 @10: 17/6 p=0.035
+  gpu-bge:sc:64 vs gpu-bge:frozen:0 @5: 73/25 p=1.3e-06
+  gpu-bge:sc:64 vs gpu-bge:frozen:0 @10: 63/12 p=1.7e-09
+  gpu-bge:dropout:64 vs gpu-bge:frozen:0 @5: 57/29 p=0.0034
+  gpu-bge:dropout:64 vs gpu-bge:frozen:0 @10: 52/25 p=0.0028
+  gpu-bge:hard:128 vs gpu-bge:sc:128 @5: 27/22 p=0.57
+  gpu-bge:hard:128 vs gpu-bge:sc:128 @10: 15/12 p=0.7
+  gpu-bge:sc_rand:128 vs gpu-bge:sc:128 @5: 21/17 p=0.63
+  gpu-bge:sc_rand:128 vs gpu-bge:sc:128 @10: 11/12 p=1
+  gpu-bge:hard:128 vs gpu-bge:sc_rand:128 @5: 26/23 p=0.78
+  gpu-bge:hard:128 vs gpu-bge:sc_rand:128 @10: 12/8 p=0.5
+  gpu-bge:sc:128 vs gpu-bge:frozen:0 @5: 79/29 p=1.6e-06
+  gpu-bge:sc:128 vs gpu-bge:frozen:0 @10: 71/17 p=5.2e-09
+  gpu-bge:dropout:128 vs gpu-bge:frozen:0 @5: 56/53 p=0.85
+  gpu-bge:dropout:128 vs gpu-bge:frozen:0 @10: 47/46 p=1
+  gpu-bge:hard:256 vs gpu-bge:sc:256 @5: 24/24 p=1
+  gpu-bge:hard:256 vs gpu-bge:sc:256 @10: 29/9 p=0.0017
+  gpu-bge:sc_rand:256 vs gpu-bge:sc:256 @5: 22/22 p=1
+  gpu-bge:sc_rand:256 vs gpu-bge:sc:256 @10: 21/6 p=0.0059
+  gpu-bge:hard:256 vs gpu-bge:sc_rand:256 @5: 23/24 p=1
+  gpu-bge:hard:256 vs gpu-bge:sc_rand:256 @10: 18/12 p=0.36
+  gpu-bge:sc:256 vs gpu-bge:frozen:0 @5: 88/28 p=2.1e-08
+  gpu-bge:sc:256 vs gpu-bge:frozen:0 @10: 76/16 p=1.6e-10
+  gpu-bge:dropout:256 vs gpu-bge:frozen:0 @5: 58/72 p=0.25
+  gpu-bge:dropout:256 vs gpu-bge:frozen:0 @10: 46/70 p=0.032
+  gpu-bge:hard:512 vs gpu-bge:sc:512 @5: 39/33 p=0.56
+  gpu-bge:hard:512 vs gpu-bge:sc:512 @10: 37/13 p=0.00094
+  gpu-bge:sc_rand:512 vs gpu-bge:sc:512 @5: 31/28 p=0.79
+  gpu-bge:sc_rand:512 vs gpu-bge:sc:512 @10: 28/11 p=0.0095
+  gpu-bge:hard:512 vs gpu-bge:sc_rand:512 @5: 31/31 p=1
+  gpu-bge:hard:512 vs gpu-bge:sc_rand:512 @10: 21/16 p=0.51
+  gpu-bge:sc:512 vs gpu-bge:frozen:0 @5: 91/36 p=1.1e-06
+  gpu-bge:sc:512 vs gpu-bge:frozen:0 @10: 85/20 p=1e-10
+  gpu-bge:dropout:512 vs gpu-bge:frozen:0 @5: 54/82 p=0.02
+  gpu-bge:dropout:512 vs gpu-bge:frozen:0 @10: 46/95 p=4.5e-05
+  gpu-bge:sc:512 vs gpu-bge:sc:32 @5: 54/37 p=0.093
+  gpu-bge:sc:512 vs gpu-bge:sc:32 @10: 47/34 p=0.18
+  gpu-bge:sc:128 vs gpu-bge:sc:32 @5: 38/28 p=0.27
+  gpu-bge:sc:128 vs gpu-bge:sc:32 @10: 29/23 p=0.49
+  gpu-bge:hard:512 vs gpu-bge:hard:32 @5: 56/43 p=0.23
+  gpu-bge:hard:512 vs gpu-bge:hard:32 @10: 53/27 p=0.0049
+  gpu-bge:hard:128 vs gpu-bge:hard:32 @5: 39/28 p=0.22
+  gpu-bge:hard:128 vs gpu-bge:hard:32 @10: 27/21 p=0.47
+  gpu-bge:sc_rand:512 vs gpu-bge:sc_rand:32 @5: 56/42 p=0.19
+  gpu-bge:sc_rand:512 vs gpu-bge:sc_rand:32 @10: 54/28 p=0.0054
+  gpu-bge:sc_rand:128 vs gpu-bge:sc_rand:32 @5: 39/21 p=0.027
+  gpu-bge:sc_rand:128 vs gpu-bge:sc_rand:32 @10: 30/21 p=0.26
+  gpu-bge:dropout:512 vs gpu-bge:dropout:32 @5: 23/90 p=1.5e-10
+  gpu-bge:dropout:512 vs gpu-bge:dropout:32 @10: 20/107 p=1.5e-15
+  gpu-bge:dropout:128 vs gpu-bge:dropout:32 @5: 20/50 p=0.00044
+  gpu-bge:dropout:128 vs gpu-bge:dropout:32 @10: 15/49 p=2.4e-05
+  cpu-bge:hard:32 vs cpu-bge:sc:32 @5: 22/17 p=0.52
+  cpu-bge:hard:32 vs cpu-bge:sc:32 @10: 16/9 p=0.23
+  cpu-bge:sc_rand:32 vs cpu-bge:sc:32 @5: 13/10 p=0.68
+  cpu-bge:sc_rand:32 vs cpu-bge:sc:32 @10: 7/7 p=1
+  cpu-bge:hard:32 vs cpu-bge:sc_rand:32 @5: 17/14 p=0.72
+  cpu-bge:hard:32 vs cpu-bge:sc_rand:32 @10: 16/7 p=0.093
+  cpu-bge:sc:32 vs cpu-bge:frozen:0 @5: 65/26 p=5.3e-05
+  cpu-bge:sc:32 vs cpu-bge:frozen:0 @10: 64/12 p=1e-09
+  cpu-bge:dropout:32 vs cpu-bge:frozen:0 @5: 57/27 p=0.0014
+  cpu-bge:dropout:32 vs cpu-bge:frozen:0 @10: 51/17 p=4.5e-05
+  gpu-bge:hard:32 vs gpu-minilm:hard:32 @5: 41/46 p=0.67
+  gpu-bge:hard:32 vs gpu-minilm:hard:32 @10: 40/40 p=1
+  gpu-bge:hard:512 vs gpu-minilm:hard:512 @5: 66/65 p=1
+  gpu-bge:hard:512 vs gpu-minilm:hard:512 @10: 57/32 p=0.011
+  gpu-minilm:hard:512 vs bm25_norm @5: 96/56 p=0.0015
+  gpu-minilm:hard:512 vs bm25_norm @10: 75/39 p=0.00096
+  gpu-minilm:sc:512 vs bm25_norm @5: 92/56 p=0.0039
+  gpu-minilm:sc:512 vs bm25_norm @10: 77/36 p=0.00014
+  hosted:google__gemini-embedding-2 vs gpu-minilm:hard:512 @5: 91/61 p=0.018
+  hosted:google__gemini-embedding-2 vs gpu-minilm:hard:512 @10: 62/52 p=0.4
+  hosted:google__gemini-embedding-2 vs gpu-bge:hard:512 @5: 74/54 p=0.093
+  hosted:google__gemini-embedding-2 vs gpu-bge:hard:512 @10: 48/54 p=0.62
+
+### fusion
+  bm25_norm + MiniLM hard: test {1: 44.0, 3: 241.3, 5: 318.3, 10: 390.7, 50: 495.0} neutral {1: 176.3, 3: 287.7, 5: 340.3, 10: 400.3, 50: 495.3} ci10 (373.33333333333337, 408.67499999999995)
+     vs bm25_norm @5 48/20 p=0.00091; @10 39/17 p=0.0046
+     vs minilm:hard:32 @5 40/35 p=0.64; @10 32/35 p=0.81
+  bm25_norm + frozen:e5-small: test {1: 44.0, 3: 236.0, 5: 299.0, 10: 373.0, 50: 493.0} neutral {1: 169.0, 3: 269.0, 5: 321.0, 10: 385.0, 50: 493.0} ci10 (354.0, 392.0)
+     vs bm25_norm @5 23/18 p=0.53; @10 19/20 p=1
+     vs frozen:e5-small @5 27/20 p=0.38; @10 18/24 p=0.44
+  bm25_norm + hosted:google__gemini-embedding-2: test {1: 49.0, 3: 260.0, 5: 330.0, 10: 409.0, 50: 496.0} neutral {1: 188.0, 3: 295.0, 5: 341.0, 10: 414.0, 50: 497.0} ci10 (392.0, 425.0)
+     vs bm25_norm @5 49/13 p=4.8e-06; @10 41/6 p=1.8e-07
+     vs hosted:google__gemini-embedding-2 @5 16/35 p=0.011; @10 24/29 p=0.58
+  hosted:google__gemini-embedding-2 + MiniLM hard: test {1: 45.3, 3: 255.0, 5: 333.0, 10: 415.7, 50: 498.0} neutral {1: 193.3, 3: 301.0, 5: 352.3, 10: 423.0, 50: 498.3} ci10 (400.3333333333333, 430.66666666666663)
+     vs hosted:google__gemini-embedding-2 @5 22/40 p=0.03; @10 28/27 p=1
+     vs minilm:hard:32 @5 48/25 p=0.0095; @10 43/18 p=0.0019
+
+### union with ties
+  bm25_norm + MiniLM hard cap 1: hits 72.0 mean candidates 1.21; parts at k=1: {'bm25_norm': 45.0, 'minilm:hard:32': 45.7}
+  bm25_norm + MiniLM hard cap 3: hits 304.7 mean candidates 4.24; parts at k=4: {'bm25_norm': 268.0, 'minilm:hard:32': 287.7}
+  bm25_norm + MiniLM hard cap 5: hits 368.3 mean candidates 6.93; parts at k=7: {'bm25_norm': 334.0, 'minilm:hard:32': 357.3}
+  bm25_norm + MiniLM hard cap 10: hits 435.3 mean candidates 13.82; parts at k=14: {'bm25_norm': 411.0, 'minilm:hard:32': 426.7}
+  bm25_norm + frozen:e5-small cap 1: hits 73.0 mean candidates 1.21; parts at k=1: {'bm25_norm': 45.0, 'frozen:e5-small': 43.0}
+  bm25_norm + frozen:e5-small cap 3: hits 282.0 mean candidates 4.11; parts at k=4: {'bm25_norm': 268.0, 'frozen:e5-small': 263.0}
+  bm25_norm + frozen:e5-small cap 5: hits 347.0 mean candidates 6.69; parts at k=7: {'bm25_norm': 334.0, 'frozen:e5-small': 334.0}
+  bm25_norm + frozen:e5-small cap 10: hits 419.0 mean candidates 13.18; parts at k=13: {'bm25_norm': 402.0, 'frozen:e5-small': 403.0}
+  bm25_norm + hosted:google__gemini-embedding-2 cap 1: hits 77.0 mean candidates 1.21; parts at k=1: {'bm25_norm': 45.0, 'hosted:google__gemini-embedding-2': 52.0}
+  bm25_norm + hosted:google__gemini-embedding-2 cap 3: hits 323.0 mean candidates 4.35; parts at k=4: {'bm25_norm': 268.0, 'hosted:google__gemini-embedding-2': 311.0}
+  bm25_norm + hosted:google__gemini-embedding-2 cap 5: hits 382.0 mean candidates 7.01; parts at k=7: {'bm25_norm': 334.0, 'hosted:google__gemini-embedding-2': 373.0}
+  bm25_norm + hosted:google__gemini-embedding-2 cap 10: hits 446.0 mean candidates 13.81; parts at k=14: {'bm25_norm': 411.0, 'hosted:google__gemini-embedding-2': 441.0}
+  hosted:google__gemini-embedding-2 + MiniLM hard cap 1: hits 70.3 mean candidates 1.16; parts at k=1: {'hosted:google__gemini-embedding-2': 52.0, 'minilm:hard:32': 45.7}
+  hosted:google__gemini-embedding-2 + MiniLM hard cap 3: hits 314.7 mean candidates 4.06; parts at k=4: {'hosted:google__gemini-embedding-2': 311.0, 'minilm:hard:32': 287.7}
+  hosted:google__gemini-embedding-2 + MiniLM hard cap 5: hits 384.7 mean candidates 6.76; parts at k=7: {'hosted:google__gemini-embedding-2': 373.0, 'minilm:hard:32': 357.3}
+  hosted:google__gemini-embedding-2 + MiniLM hard cap 10: hits 449.0 mean candidates 13.37; parts at k=13: {'hosted:google__gemini-embedding-2': 438.0, 'minilm:hard:32': 421.0}
+
+### unique finds
+  @5 bm25_norm only 36.3 | minilm:hard:32 only 63.0 | both 257.7 | neither 143.0
+  @10 bm25_norm only 29.3 | minilm:hard:32 only 55.0 | both 344.7 | neither 71.0
+  @5 bm25_norm only 28.0 | hosted:google__gemini-embedding-2 only 83.0 | both 266.0 | neither 123.0
+  @10 bm25_norm only 27.0 | hosted:google__gemini-embedding-2 only 67.0 | both 347.0 | neither 59.0
+  @5 hosted:google__gemini-embedding-2 only 61.0 | minilm:hard:32 only 32.7 | both 288.0 | neither 118.3
+  @10 hosted:google__gemini-embedding-2 only 48.3 | minilm:hard:32 only 34.0 | both 365.7 | neither 52.0
+  @5 bm25_norm only 44.0 | frozen:e5-small only 42.0 | both 250.0 | neither 164.0
+  @10 bm25_norm only 35.0 | frozen:e5-small only 40.0 | both 339.0 | neither 86.0

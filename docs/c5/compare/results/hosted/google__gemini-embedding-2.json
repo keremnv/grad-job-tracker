@@ -1,0 +1,625 @@
+{
+ "model": "google/gemini-embedding-2",
+ "texts_sha256": "cdedeb7e919eecbc8a60143c7a1647acb1bf5707ca51ae4ab9534897c0282e2e",
+ "n_texts": 4899,
+ "calls": [
+  {
+   "start": 0,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1209,
+   "cost": 0.0002418
+  },
+  {
+   "start": 64,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1261,
+   "cost": 0.0002522
+  },
+  {
+   "start": 128,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1269,
+   "cost": 0.0002538
+  },
+  {
+   "start": 192,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1343,
+   "cost": 0.0002686
+  },
+  {
+   "start": 256,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1703,
+   "cost": 0.0003406
+  },
+  {
+   "start": 320,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1250,
+   "cost": 0.00025
+  },
+  {
+   "start": 384,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1092,
+   "cost": 0.0002184
+  },
+  {
+   "start": 448,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1258,
+   "cost": 0.0002516
+  },
+  {
+   "start": 512,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1087,
+   "cost": 0.0002174
+  },
+  {
+   "start": 576,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1030,
+   "cost": 0.000206
+  },
+  {
+   "start": 640,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1311,
+   "cost": 0.0002622
+  },
+  {
+   "start": 704,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1501,
+   "cost": 0.0003002
+  },
+  {
+   "start": 768,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1482,
+   "cost": 0.0002964
+  },
+  {
+   "start": 832,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1135,
+   "cost": 0.000227
+  },
+  {
+   "start": 896,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1456,
+   "cost": 0.0002912
+  },
+  {
+   "start": 960,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1491,
+   "cost": 0.0002982
+  },
+  {
+   "start": 1024,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1286,
+   "cost": 0.0002572
+  },
+  {
+   "start": 1088,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1302,
+   "cost": 0.0002604
+  },
+  {
+   "start": 1152,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1754,
+   "cost": 0.0003508
+  },
+  {
+   "start": 1216,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1400,
+   "cost": 0.00028
+  },
+  {
+   "start": 1280,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1242,
+   "cost": 0.0002484
+  },
+  {
+   "start": 1344,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1171,
+   "cost": 0.0002342
+  },
+  {
+   "start": 1408,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1307,
+   "cost": 0.0002614
+  },
+  {
+   "start": 1472,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1296,
+   "cost": 0.0002592
+  },
+  {
+   "start": 1536,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1080,
+   "cost": 0.000216
+  },
+  {
+   "start": 1600,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1172,
+   "cost": 0.0002344
+  },
+  {
+   "start": 1664,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1150,
+   "cost": 0.00023
+  },
+  {
+   "start": 1728,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1349,
+   "cost": 0.0002698
+  },
+  {
+   "start": 1792,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1313,
+   "cost": 0.0002626
+  },
+  {
+   "start": 1856,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1014,
+   "cost": 0.0002028
+  },
+  {
+   "start": 1920,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1431,
+   "cost": 0.0002862
+  },
+  {
+   "start": 1984,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1513,
+   "cost": 0.0003026
+  },
+  {
+   "start": 2048,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1676,
+   "cost": 0.0003352
+  },
+  {
+   "start": 2112,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1104,
+   "cost": 0.0002208
+  },
+  {
+   "start": 2176,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 936,
+   "cost": 0.0001872
+  },
+  {
+   "start": 2240,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1100,
+   "cost": 0.00022
+  },
+  {
+   "start": 2304,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1176,
+   "cost": 0.0002352
+  },
+  {
+   "start": 2368,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1549,
+   "cost": 0.0003098
+  },
+  {
+   "start": 2432,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1159,
+   "cost": 0.0002318
+  },
+  {
+   "start": 2496,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1314,
+   "cost": 0.0002628
+  },
+  {
+   "start": 2560,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 972,
+   "cost": 0.0001944
+  },
+  {
+   "start": 2624,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1355,
+   "cost": 0.000271
+  },
+  {
+   "start": 2688,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1182,
+   "cost": 0.0002364
+  },
+  {
+   "start": 2752,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1609,
+   "cost": 0.0003218
+  },
+  {
+   "start": 2816,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1286,
+   "cost": 0.0002572
+  },
+  {
+   "start": 2880,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1120,
+   "cost": 0.000224
+  },
+  {
+   "start": 2944,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1191,
+   "cost": 0.0002382
+  },
+  {
+   "start": 3008,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1281,
+   "cost": 0.0002562
+  },
+  {
+   "start": 3072,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 882,
+   "cost": 0.0001764
+  },
+  {
+   "start": 3136,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 909,
+   "cost": 0.0001818
+  },
+  {
+   "start": 3200,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1110,
+   "cost": 0.000222
+  },
+  {
+   "start": 3264,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1072,
+   "cost": 0.0002144
+  },
+  {
+   "start": 3328,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1265,
+   "cost": 0.000253
+  },
+  {
+   "start": 3392,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 987,
+   "cost": 0.0001974
+  },
+  {
+   "start": 3456,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1043,
+   "cost": 0.0002086
+  },
+  {
+   "start": 3520,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1411,
+   "cost": 0.0002822
+  },
+  {
+   "start": 3584,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1299,
+   "cost": 0.0002598
+  },
+  {
+   "start": 3648,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1338,
+   "cost": 0.0002676
+  },
+  {
+   "start": 3712,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1358,
+   "cost": 0.0002716
+  },
+  {
+   "start": 3776,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1455,
+   "cost": 0.000291
+  },
+  {
+   "start": 3840,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1263,
+   "cost": 0.0002526
+  },
+  {
+   "start": 3904,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1147,
+   "cost": 0.0002294
+  },
+  {
+   "start": 3968,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 988,
+   "cost": 0.0001976
+  },
+  {
+   "start": 4032,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1072,
+   "cost": 0.0002144
+  },
+  {
+   "start": 4096,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1370,
+   "cost": 0.000274
+  },
+  {
+   "start": 4160,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1257,
+   "cost": 0.0002514
+  },
+  {
+   "start": 4224,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1494,
+   "cost": 0.0002988
+  },
+  {
+   "start": 4288,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1147,
+   "cost": 0.0002294
+  },
+  {
+   "start": 4352,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1311,
+   "cost": 0.0002622
+  },
+  {
+   "start": 4416,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1218,
+   "cost": 0.0002436
+  },
+  {
+   "start": 4480,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1226,
+   "cost": 0.0002452
+  },
+  {
+   "start": 4544,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1298,
+   "cost": 0.0002596
+  },
+  {
+   "start": 4608,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1493,
+   "cost": 0.0002986
+  },
+  {
+   "start": 4672,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1326,
+   "cost": 0.0002652
+  },
+  {
+   "start": 4736,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1269,
+   "cost": 0.0002538
+  },
+  {
+   "start": 4800,
+   "n": 64,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 1293,
+   "cost": 0.0002586
+  },
+  {
+   "start": 4864,
+   "n": 35,
+   "provider": "Google AI Studio",
+   "served_model": "gemini-embedding-2",
+   "prompt_tokens": 744,
+   "cost": 0.0001488
+  }
+ ],
+ "dims": 3072,
+ "vectors_sha256": "712dbd3db770e7a59bddc9911bffbd50d77337b368dd1d0e37c641cfad400954"
+}
