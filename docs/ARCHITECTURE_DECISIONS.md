@@ -48,7 +48,7 @@ This records design intent alongside [the operating principles](ARCHITECTURE_PRI
 
 **D7.8 · Transformation dependencies (Level 2 agreed).** Bind transformation inputs, outputs and relevant reference data to explicit ontology identifiers. Validate those references and derive a graph of potential dependencies for impact analysis. Keep the graph distinct from the evidence and versions actually used by an execution. A missing declaration can hide an affected computation. Fall back to broader review where coverage is uncertain.
 
-Prefer ordinary Python and existing open tooling. Keep any project-specific binding small and replaceable. The object generator, binding convention and graph library remain open. D5 remains undecided.
+Prefer ordinary Python and existing open tooling. Keep any project-specific binding small and replaceable. The object generator, binding convention and graph library remain open. D5 compilation mechanics remain undecided.
 
 **Level 3 · Explicit follow-up.** Reuse the declarations for execution planning, automatic capture of run provenance and selective recomputation. Preserve stable identifiers for transformations, versions and evidence so replay can distinguish historical outputs from later runs. Before relying on selective recomputation, compare it with full recomputation, including cases where a new rule recognises a previously missed value.
 
@@ -68,6 +68,16 @@ Support three separate questions.
 
 **Implementation remains open.** Prefer reusing immutable content and preserving run membership, scope and coverage losslessly. Compare simple per-run references against compression only after measuring storage, write volume and reconstruction cost. Accept additional implementation complexity where it buys verifiable replay. Do not assume historical data can be backfilled.
 
+## B/C and D5 · Working preferences, 20 December 2026
+
+**Expected inputs.** Support provider JSON, server-rendered HTML, embedded JobPosting JSON-LD and XML sitemaps for discovery. Within records, handle plain text, HTML fragments, entity-escaped fragments and ordered sections. Preserve original provider evidence, field paths and section boundaries. Keep directly supplied structured fields available alongside the text. Track any decoding and normalisation applied to the text used for annotations. Keep links as evidence. PDF, Office files, OCR and visual layout analysis are outside the first pass.
+
+**D5 · Formal mappings first (Option 4).** Keep the UIMA document type system and Ossie domain ontology separately defined. Make the mappings explicit, versioned and validated. Declare input annotations and features, target concepts and relationships, interpretation steps and evidence references. A mention alone must never establish a requirement. For example, a preferred 2:1 and a required 2:1 can share the same classification code while producing different claims.
+
+**Evolution.** Consider generating shared definitions where repeated changes demonstrate equivalent semantics. Revisit a unified ontology after observing how both models evolve. Judge the extent of Ossie adoption by semantic fit and what we want the ontology to govern. Tool maturity informs implementation effort. The compiler route and mapping implementation remain open.
+
+**Evaluation.** Consider INCEpTION for inspecting automatic outputs and preparing reference examples. Evaluate extraction and evidence alignment. Human reviewer performance is outside scope.
+
 ## Apache projects by implementation phase
 
 Working shortlist, 19 December 2026. The first pass covers a small end-to-end example. These candidates are replaceable. Defer standalone metadata tooling, Lucene and Solr. Keep the project's own provenance requirements in scope.
@@ -76,15 +86,15 @@ Working shortlist, 19 December 2026. The first pass covers a small end-to-end ex
 | --- | --- | --- |
 | D · Ossie | Describe a small domain model | Resolve a transformation's field references against it and reject invalid references. Keep the compiler choice open. |
 | C/D · Hamilton | Represent Python transformation dependencies | Pass the D7.8 change-impact test. Check the mapping between Python parameters and semantic identifiers. |
-| B · Tika | Acquire text from a real recruitment document outside the ATS feed | Retain the original and recover the cited passage reliably. Keep structured ATS parsers. |
+| B · HTML and text | Process structured feeds and employer pages using representative stored examples | Verify section boundaries, decoding and citations across plain text, HTML and escaped HTML. |
 | F/G · Arrow and Parquet | Export a fixed evaluation corpus with PyArrow | Run competing extractors against the same versioned inputs without querying live data. |
-| C · UIMA (bounded comparison) | Test typed, span-based annotations on that same document | Compare evidence fidelity and integration cost with a simple Python representation before choosing a runtime. |
+| C · UIMA (bounded comparison) | Test typed, span-based annotations on those same inputs | Compare evidence fidelity and integration cost with a simple Python representation before choosing a runtime. |
 
 Use Nutch's revisit scheduling as a design reference for A. Start with PostgreSQL relationships and recursive SQL for persisted lineage. Keep the transformation graph distinct from actual evidence lineage. Evaluate the existing retrieval stack under E.
 
 ### Later candidates and reasons to revisit
 
-- **A/B/C** — Nutch or StormCrawler for larger crawl frontiers, PDFBox for layout or coordinates, OpenNLP for an additional extraction baseline. Revisit NiFi, Camel or Hop if integration workflows become difficult to maintain.
+- **A/B/C** — Nutch or StormCrawler for larger crawl frontiers, Tika if a source requires document formats beyond web content, OpenNLP for an additional extraction baseline. Revisit NiFi, Camel or Hop if integration workflows become difficult to maintain.
 - **D** — Try AGE on a derived graph if recurring path questions are difficult to express or slow in SQL. Compare correctness, readability, query time and refresh costs. Consider Jena for formal RDF validation, TinkerPop for graph portability and Calcite for query compilation.
 - **D/F** — Atlas and Gravitino for cross-system metadata management. Revisit alongside Level 3 only if needed. Level 3 itself remains a separate priority.
 - **E** — Lucene or Solr for independent retrieval comparison after establishing a baseline.
