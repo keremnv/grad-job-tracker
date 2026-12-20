@@ -1,10 +1,10 @@
 # Graduate Job Watch
 
-Graduate Job Watch is a **small, self-hosted research and application-tracking system with a private ChatGPT interface**. It collects job postings from monitored Greenhouse, Lever and Ashby feeds into PostgreSQL to support graduate-role research, preserving source evidence and change history without treating an automated screening result as fact.
+Graduate Job Watch is a **small, self-hosted research and application-tracking system with a private ChatGPT interface**. It collects job postings from monitored Greenhouse, Lever, Ashby, Workable and Workday boards into PostgreSQL to support graduate-role research, preserving source evidence and change history without treating an automated screening result as fact.
 
-**Built with:** Python, PostgreSQL 17, SQL, two MCP services, AWS EC2, Terraform and systemd. ChatGPT provides an optional conversational interface; direct SQL and command-line workflows work independently. There is **no public web app**, and the system does not submit job applications.
+**Built with:** Python, PostgreSQL 17 (pgvector), SQL, three MCP services, AWS EC2 and S3, Terraform and systemd. ChatGPT provides an optional conversational interface; direct SQL and command-line workflows work independently. There is **no public web app**, and the system does not submit job applications.
 
-**Operational snapshot — 27 October 2026:** nine monitored ATS feeds and scheduled collection on AWS; read-only ChatGPT research and separately permissioned owner actions; private calendar subscriptions; scheduled S3 backups, monitoring and restoration tests. This is a personal-scale system, not evidence of commercial scale or long-term uptime. [Dated production evidence](docs/V1_RELEASE_REPORT.md) · [Subsequent integration release](docs/INTEGRATION_RELEASE.md) · [Daily user guide](docs/USER_GUIDE.md).
+**Current scale — 29 November 2026:** 41 monitored job boards across five ATS providers and about 3,000 listed postings, collected on a schedule on AWS. A discovery directory of 13,749 public ATS boards feeds bounded, audited auto-activation of new sources. Read-only ChatGPT research, separately permissioned owner actions, private calendar feeds, and scheduled S3 backups with monitoring and restore tests. This is a personal-scale system, not evidence of commercial scale or long-term uptime. [Dated production evidence](docs/V1_RELEASE_REPORT.md) · [Subsequent integration release](docs/INTEGRATION_RELEASE.md) · [Daily user guide](docs/USER_GUIDE.md).
 
 [Workflow](#what-a-user-can-do) · [Architecture](#architecture-at-a-glance) · [Engineering decisions](#engineering-decisions) · [Synthetic example](#a-synthetic-research-to-follow-up-workflow) · [Validation](#evidence-and-validation) · [Development](#quickstart)
 
@@ -21,21 +21,24 @@ Graduate Job Watch is a **small, self-hosted research and application-tracking s
 
 ```mermaid
 flowchart LR
-    ATS["Greenhouse · Lever · Ashby<br/>Public ATS feeds"] --> COL["Python collector<br/>validate · normalise · publish"]
+    DIR["Discovery directory<br/>13,749 public ATS boards"] -->|"verify · bounded auto-activation"| ATS
+    ATS["Greenhouse · Lever · Ashby<br/>Workable · Workday<br/>41 monitored boards"] --> COL["Python collector<br/>validate · normalise · publish"]
     COL --> PG[("PostgreSQL 17<br/>evidence · versions · owner state")]
     PG --> READ["Research MCP<br/>five read-only tools"]
     PG <-->|"Guarded, audited owner transactions"| OWNER["Owner Actions MCP<br/>prepare · commit"]
+    EVID["Evidence MCP<br/>submit public observations"] -->|"Recorded as claims, not facts"| PG
     READ <-->|"Private tunnel"| CHAT["ChatGPT"]
+    EVID <-->|"Private tunnel"| CHAT
     OWNER <-->|"Private tunnel; client approval"| CHAT
     PG --> ICS["Private minimal ICS publisher"] --> CAL["Proton Calendar"]
     PG --> BK["Versioned S3 backups<br/>monitored and restore-tested"]
 ```
 
-The two MCP servers use **different PostgreSQL roles and authority**: Research permits bounded reads; Owner Actions executes only reviewed application/triage/lead/follow-up recipes, not arbitrary SQL. Approval occurs in the ChatGPT client, while the server enforces the prepared values and current-state checks; a prepared token alone is not evidence of human approval. Access is private, not a public API. [Detailed agent authority](docs/AGENT_OWNER_TOOLS.md).
+The three MCP servers use **different PostgreSQL roles and authority**: Research permits bounded reads; Evidence records submitted public observations as claims with provenance, never as verified facts; Owner Actions executes only reviewed application/triage/lead/follow-up recipes, not arbitrary SQL. Approval occurs in the ChatGPT client, while the server enforces the prepared values and current-state checks; a prepared token alone is not evidence of human approval. Access is private, not a public API. [Detailed agent authority](docs/AGENT_OWNER_TOOLS.md).
 
 Collection, PostgreSQL, private integration services and scheduled operations run on AWS. Terraform protects infrastructure state and persistent storage; systemd schedules collection, backups, health checks and calendar publication. Model inference for optional vector retrieval is **not running on the production host**. [Infrastructure documentation](infra/aws/README.md).
 
-**Scope:** nine monitored ATS feeds, not the entire graduate job market. A listing marked `not_seen` is not necessarily closed; appearing in a feed is not a verified open application form. Decisions about personal suitability are not inferred from collection.
+**Scope:** the 41 monitored boards plus bounded discovery, not the entire graduate job market. Workday sources are collected positive-only from sitemaps and schema.org `JobPosting` data. A listing marked `not_seen` is not necessarily closed; appearing in a feed is not a verified open application form. Decisions about personal suitability are not inferred from collection.
 
 ## Engineering decisions
 
@@ -154,7 +157,7 @@ Subscription refresh is asynchronous, not guaranteed deadline alerting.
 
 ## Evidence and validation
 
-**Dated executions, not a claim that the GitHub CI runs the full matrix.**
+**Dated executions, not a claim that the GitHub CI runs the full matrix.** The release evidence below dates from the 27 October V1 launch; later coverage work is recorded in the [discovery audit](docs/DISCOVERY_COVERAGE_AUDIT_20261129.md) and [Workday registration](docs/WORKDAY_LLOYDS_REGISTRATION.md).
 
 | Evidence | What it establishes |
 |---|---|
@@ -183,7 +186,7 @@ are live; see the [integration release](docs/INTEGRATION_RELEASE.md).
 
 ## Status and roadmap
 
-| Area | Status verified 27 October 2026 |
+| Area | Status at V1, 27 October 2026 (current scale is in the summary above) |
 |---|---|
 | **Authoritative store** | AWS PostgreSQL, imported from frozen `9bbcb01` with complete reconciliation and independent real-data S3 restoration. Git observation files remain archived provenance; the old workflow is disabled and retired. |
 | **PostgreSQL development** | Migrations 0001–0004, collection/history, importer, retrieval and local MCP qualification. The Research MCP is read-only; Owner Actions has separately constrained writes. |
