@@ -2,6 +2,36 @@
 
 20 December 2026 · Discussion draft · [D7 decisions](../ARCHITECTURE_DECISIONS.md) · [C4 constraints](../c4/README.md)
 
+## Maintenance investigation · open decision
+
+[Replay SQL](replay.sql) · [Disposable runner](run.sh) · [Negative controls](controls.py)
+
+The experiment asks whether three storage strategies agree given one shared interpretation policy. It does not choose the policy or an engine. The earlier Lloyds observation study is separate. The replay uses two synthetic subjects plus 173 unchanged controls, 12 changes and 13 cutoffs including the initial state. Each single-date claim is already scoped to the same predicate. A support is a claim revision, with an origin used for counting distinct source families. The example threshold change is deliberately artificial.
+
+With PostgreSQL 16.2 binaries on the absolute PATH and an unprivileged user, run `sh run.sh` then `python controls.py` in this directory. The runner creates and removes a temporary cluster in single-user mode.
+
+| Approach | What was exercised | What remains |
+| --- | --- | --- |
+| Dynamic | Reconstruct from the event ledger at each recording cutoff | Archive or reproduce old policy implementations when logic changes |
+| Full refresh | Replace a native materialized view after every event and copy it to a separate snapshot table for comparison | Refresh scheduling, stale reads and snapshot retention |
+| Scoped recomputation | Re-evaluate affected subjects and append changed resolution rows including reasons and policy | Complete detection of affected subjects and concurrent publication |
+
+All three agreed at every cutoff. Full snapshots after the twelve changes contained 2,100 rows in total. The scoped path wrote 187 revisions after initialisation. Eleven local changes required twelve subject updates and one global policy change touched all 175. These are logical row counts. The example may still scan the full ledger internally. No latency, disk usage or throughput conclusion follows.
+
+The controls deliberately miss a new contradiction, omit the former subject of a moved claim, ignore a policy change and count correlated copies as independent. They fail at steps 4, 5, 8 and 9 respectively. An empty invalidation set must stay empty. Treating it as a request for a full rebuild hid the first fault in an earlier test harness.
+
+### What the experiment leaves open
+
+- A new objection did not contribute to the earlier answer. Track the query scope as well as positive supports. Moving a linked claim affects both subjects. Policy and clock changes need their own triggers.
+- A support can disappear while the date stays constant. A changed explanation can warrant a new recorded revision without a new user alert.
+- This is bounded recomputation, not tuple-level delta evaluation. The latest operation per claim models a linear chain only. No independent writers, recursive proofs, effective-time ranges, production C1 joins, model replay or external effects were tested.
+- Historical publication and retrospective interpretation are distinct questions. A stored output can preserve what was shown even if the code is later unavailable. A cache alone cannot establish publication.
+- Compare the three paths under representative read and change volumes, delayed evidence, identity splits, time passage and interrupted workers before selecting a storage policy.
+
+### Reading
+
+[Doyle on truth maintenance](https://dspace.mit.edu/entities/publication/5377b306-4ecc-4687-b1f5-78cbb4a0543a) · [Drools logical insertion](https://docs.drools.org/latest/drools-docs/drools/rule-engine/index.html) · [Counting and rederivation](https://www.cs.umd.edu/projects/hermes/publications/abstracts/mvi.html) · [PostgreSQL refresh](https://www.postgresql.org/docs/current/sql-refreshmaterializedview.html) · [pg_ivm](https://github.com/sraoss/pg_ivm) · [DBSP](https://arxiv.org/abs/2203.16684) · [Hamilton caching](https://hamilton.apache.org/concepts/caching/)
+
 ## Proposed rule
 
 For each question, expose the best supported answer, its precision, competing evidence and any reason to investigate. Compute operational actions separately. A reminder can err early without inventing an employer cutoff. Preserve unresolved listings in searches and surface them in monitoring.
