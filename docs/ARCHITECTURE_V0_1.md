@@ -183,6 +183,8 @@ Small fixtures establish correctness and expose trade-offs. Broader performance 
 
 ## Core integration checkpoint
 
+[C3 mapping contracts and executable checks](c3/README.md) connect C2 bindings to provisional C1 qualification and timing claims.
+
 Treat steps 2 and 3 as one design exercise from immutable evidence through retrieval. Work Python-first with Cassis. The [CAS and revision experiment](CORE_CAS_PROBE.md) established basic Python representation and Java batch interchange. It leaves extraction quality, native DKPro components and deployment costs open. Add Java stages where comparison justifies them.
 
 Keep the current search path cheap. Record assertion, execution, input version, evidence locator and supersession links at publication. Use these links for corrections, historical reads and audit. Follow detailed lineage on demand. A definition graph answers what may be affected, while actual evidence links identify recorded uses. Neither by itself establishes what a changed rule would newly recognise.
