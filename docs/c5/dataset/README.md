@@ -67,7 +67,7 @@ Branch exp/c5-benchmark-fixes, based on c9b00b4. Found while preparing the GPU h
 4. GPU numerics. There were no determinism or TF32 controls. Runs now request deterministic algorithms with warnings only, set CUBLAS_WORKSPACE_CONFIG on CUDA, disable cuDNN autotuning and TF32, and record these settings.
 5. Provenance and cost. The launcher checked only CUDA. See the handoff above. Each metrics.json also records synchronised model load, training and evaluation seconds, allocator peaks per phase, environment and the encoder digest. Model files come from a fixed Hugging Face commit instead of main. The same digests decide acceptance.
 
-CPU regression, torch 2.8.0+cpu, Python 3.12.14, transformers 4.57.3, numpy 2.5.5: frozen, all sc and all dropout encoders are byte-identical to the pinned code, with identical hits. Only hard changes.
+CPU regression, torch 2.8.0+cpu, Python 3.12.14, transformers 4.57.3, numpy 2.5.5: frozen, all sc and all dropout encoders are byte-identical to the pinned code, with identical hits. Only hard changes. The same holds on a Tesla T4 with torch 2.8.0+cu129, and same-seed GPU repeats are byte-identical under both versions.
 
 | Paired hard − sc | @1 | @3 | @5 | @10 | @50 |
 | --- | ---: | ---: | ---: | ---: | ---: |

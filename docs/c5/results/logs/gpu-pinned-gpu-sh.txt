@@ -1,0 +1,47 @@
+2.8.0+cu129 4.57.3 Tesla T4
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.251s
+
+OK
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'frozen', 'seed': 41, 'device': 'cuda', 'torch': '2.8.0+cu129', 'steps': 32, 'hits': {1: 38, 3: 202, 5: 260, 10: 342, 50: 474}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'sc', 'seed': 41, 'device': 'cuda', 'torch': '2.8.0+cu129', 'steps': 32, 'last_loss': 0.157171368598938, 'hits': {1: 47, 3: 245, 5: 311, 10: 395, 50: 493}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'sc', 'seed': 42, 'device': 'cuda', 'torch': '2.8.0+cu129', 'steps': 32, 'last_loss': 0.10445061326026917, 'hits': {1: 46, 3: 235, 5: 311, 10: 389, 50: 490}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'sc', 'seed': 43, 'device': 'cuda', 'torch': '2.8.0+cu129', 'steps': 32, 'last_loss': 0.10891610383987427, 'hits': {1: 47, 3: 244, 5: 312, 10: 390, 50: 489}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'hard', 'seed': 41, 'device': 'cuda', 'torch': '2.8.0+cu129', 'steps': 32, 'last_loss': 0.4002494215965271, 'hits': {1: 47, 3: 249, 5: 316, 10: 400, 50: 491}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'hard', 'seed': 42, 'device': 'cuda', 'torch': '2.8.0+cu129', 'steps': 32, 'last_loss': 0.21450042724609375, 'hits': {1: 46, 3: 247, 5: 324, 10: 403, 50: 493}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'hard', 'seed': 43, 'device': 'cuda', 'torch': '2.8.0+cu129', 'steps': 32, 'last_loss': 0.4526551365852356, 'hits': {1: 46, 3: 246, 5: 319, 10: 402, 50: 492}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'dropout', 'seed': 41, 'device': 'cuda', 'torch': '2.8.0+cu129', 'steps': 32, 'last_loss': 0.0067444974556565285, 'hits': {1: 39, 3: 210, 5: 270, 10: 354, 50: 478}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'dropout', 'seed': 42, 'device': 'cuda', 'torch': '2.8.0+cu129', 'steps': 32, 'last_loss': 0.005131239537149668, 'hits': {1: 38, 3: 206, 5: 272, 10: 358, 50: 474}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'dropout', 'seed': 43, 'device': 'cuda', 'torch': '2.8.0+cu129', 'steps': 32, 'last_loss': 0.0029338791500777006, 'hits': {1: 42, 3: 212, 5: 271, 10: 356, 50: 483}}
+frozen 1 0.076 0.076 0.076
+frozen 3 0.404 0.404 0.404
+frozen 5 0.52 0.52 0.52
+frozen 10 0.684 0.684 0.684
+frozen 50 0.948 0.948 0.948
+sc 1 0.09333333333333334 0.092 0.094
+sc 3 0.48266666666666663 0.47 0.49
+sc 5 0.6226666666666667 0.622 0.624
+sc 10 0.7826666666666667 0.778 0.79
+sc 50 0.9813333333333333 0.978 0.986
+hard 1 0.09266666666666666 0.092 0.094
+hard 3 0.49466666666666664 0.492 0.498
+hard 5 0.6393333333333333 0.632 0.648
+hard 10 0.8033333333333333 0.8 0.806
+hard 50 0.984 0.982 0.986
+dropout 1 0.07933333333333334 0.076 0.084
+dropout 3 0.41866666666666663 0.412 0.424
+dropout 5 0.542 0.54 0.544
+dropout 10 0.712 0.708 0.716
+dropout 50 0.9566666666666667 0.948 0.966

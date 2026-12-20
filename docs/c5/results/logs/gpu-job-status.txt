@@ -1,0 +1,15 @@
+2026-12-20T19:35:24Z start
+2026-12-20T19:35:24Z bundle verified
+2026-12-20T19:35:49Z environment recorded: 3.12.10 2.8.0+cu129 4.57.3 Tesla T4
+2026-12-20T19:37:52Z pinned gpu.sh exit=0 wall_seconds=122.7
+2026-12-20T19:40:00Z fixed gpu.sh exit=0 wall_seconds=127.5
+2026-12-20T19:40:09Z pinned-repeat frozen-41 exit=0
+2026-12-20T19:40:20Z pinned-repeat sc-41 exit=0
+2026-12-20T19:40:32Z pinned-repeat hard-41 exit=0
+2026-12-20T19:40:41Z fixed-repeat frozen-41 exit=0
+2026-12-20T19:40:52Z fixed-repeat sc-41 exit=0
+2026-12-20T19:41:05Z fixed-repeat hard-41 exit=0
+2026-12-20T19:41:29Z pinned ranks exit=0
+2026-12-20T19:41:54Z fixed ranks exit=0
+1.6G	/opt/ml/model
+2026-12-20T19:42:05Z done

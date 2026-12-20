@@ -1,0 +1,117 @@
+GPU pinned runs 10, GPU fixed runs 10, repeats 3+3, CPU 10+10
+
+### GPU · pinned commit
+
+| Arm | @1 | @3 | @5 | @10 | @50 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| frozen | 38 | 202 | 260 | 342 | 474 |
+| sc | 46.7 (46–47, sd 0.6) | 241.3 (235–245, sd 5.5) | 311.3 (311–312, sd 0.6) | 391.3 (389–395, sd 3.2) | 490.7 (489–493, sd 2.1) |
+| hard | 46.3 (46–47, sd 0.6) | 247.3 (246–249, sd 1.5) | 319.7 (316–324, sd 4.0) | 401.7 (400–403, sd 1.5) | 492.0 (491–493, sd 1.0) |
+| dropout | 39.7 (38–42, sd 2.1) | 209.3 (206–212, sd 3.1) | 271.0 (270–272, sd 1.0) | 356.0 (354–358, sd 2.0) | 478.3 (474–483, sd 4.5) |
+
+| Run | @1 | @3 | @5 | @10 | @50 | Last loss |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| frozen | 38 | 202 | 260 | 342 | 474 | – |
+| sc 41 | 47 | 245 | 311 | 395 | 493 | 0.1572 |
+| sc 42 | 46 | 235 | 311 | 389 | 490 | 0.1045 |
+| sc 43 | 47 | 244 | 312 | 390 | 489 | 0.1089 |
+| hard 41 | 47 | 249 | 316 | 400 | 491 | 0.4002 |
+| hard 42 | 46 | 247 | 324 | 403 | 493 | 0.2145 |
+| hard 43 | 46 | 246 | 319 | 402 | 492 | 0.4527 |
+| dropout 41 | 39 | 210 | 270 | 354 | 478 | 0.0067 |
+| dropout 42 | 38 | 206 | 272 | 358 | 474 | 0.0051 |
+| dropout 43 | 42 | 212 | 271 | 356 | 483 | 0.0029 |
+
+### GPU · fixed branch
+
+| Arm | @1 | @3 | @5 | @10 | @50 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| frozen | 38 | 202 | 260 | 342 | 474 |
+| sc | 46.7 (46–47, sd 0.6) | 241.3 (235–245, sd 5.5) | 311.3 (311–312, sd 0.6) | 391.3 (389–395, sd 3.2) | 490.7 (489–493, sd 2.1) |
+| hard | 46.3 (45–48, sd 1.5) | 250.0 (248–253, sd 2.6) | 319.0 (318–320, sd 1.0) | 399.3 (396–401, sd 2.9) | 489.7 (488–491, sd 1.5) |
+| dropout | 39.7 (38–42, sd 2.1) | 209.3 (206–212, sd 3.1) | 271.0 (270–272, sd 1.0) | 356.0 (354–358, sd 2.0) | 478.3 (474–483, sd 4.5) |
+
+| Run | @1 | @3 | @5 | @10 | @50 | Last loss |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| frozen | 38 | 202 | 260 | 342 | 474 | – |
+| sc 41 | 47 | 245 | 311 | 395 | 493 | 0.1572 |
+| sc 42 | 46 | 235 | 311 | 389 | 490 | 0.1045 |
+| sc 43 | 47 | 244 | 312 | 390 | 489 | 0.1089 |
+| hard 41 | 48 | 249 | 320 | 401 | 491 | 0.3251 |
+| hard 42 | 45 | 253 | 319 | 396 | 490 | 0.3540 |
+| hard 43 | 46 | 248 | 318 | 401 | 488 | 0.5349 |
+| dropout 41 | 39 | 210 | 270 | 354 | 478 | 0.0067 |
+| dropout 42 | 38 | 206 | 272 | 358 | 474 | 0.0051 |
+| dropout 43 | 42 | 212 | 271 | 356 | 483 | 0.0029 |
+
+### GPU minus CPU, same code and seed
+
+  pinned run-frozen       @1=+0  @3=+0  @5=+0  @10=+0  @50=+0  loss gpu=None cpu=None
+  pinned run-sc-41        @1=+1  @3=+2  @5=+1  @10=+5  @50=+1  loss gpu=0.157171368598938 cpu=0.1468925178050995
+  pinned run-sc-42        @1=+0  @3=-9  @5=-1  @10=+1  @50=-3  loss gpu=0.10445061326026917 cpu=0.06927803158760071
+  pinned run-sc-43        @1=-1  @3=+0  @5=-4  @10=+0  @50=+0  loss gpu=0.10891610383987427 cpu=0.10971693694591522
+  pinned run-hard-41      @1=+0  @3=-1  @5=-4  @10=-1  @50=+0  loss gpu=0.4002494215965271 cpu=0.3661607503890991
+  pinned run-hard-42      @1=-1  @3=+0  @5=+0  @10=+3  @50=+1  loss gpu=0.21450042724609375 cpu=0.25370630621910095
+  pinned run-hard-43      @1=+0  @3=-1  @5=+0  @10=-4  @50=+1  loss gpu=0.4526551365852356 cpu=0.43732205033302307
+  pinned run-dropout-41   @1=+0  @3=+0  @5=+2  @10=-1  @50=-4  loss gpu=0.0067444974556565285 cpu=0.007319122552871704
+  pinned run-dropout-42   @1=-2  @3=-6  @5=-3  @10=+0  @50=-6  loss gpu=0.005131239537149668 cpu=0.005289715249091387
+  pinned run-dropout-43   @1=+2  @3=-4  @5=+2  @10=-7  @50=+2  loss gpu=0.0029338791500777006 cpu=0.0035908124409615993
+  fixed  run-frozen       @1=+0  @3=+0  @5=+0  @10=+0  @50=+0  loss gpu=None cpu=None
+  fixed  run-sc-41        @1=+1  @3=+2  @5=+1  @10=+5  @50=+1  loss gpu=0.157171368598938 cpu=0.1468925178050995
+  fixed  run-sc-42        @1=+0  @3=-9  @5=-1  @10=+1  @50=-3  loss gpu=0.10445061326026917 cpu=0.06927803158760071
+  fixed  run-sc-43        @1=-1  @3=+0  @5=-4  @10=+0  @50=+0  loss gpu=0.10891610383987427 cpu=0.10971693694591522
+  fixed  run-hard-41      @1=+2  @3=+2  @5=+0  @10=+4  @50=+0  loss gpu=0.3250555098056793 cpu=0.3354564309120178
+  fixed  run-hard-42      @1=-1  @3=+3  @5=-3  @10=-4  @50=-1  loss gpu=0.3539998531341553 cpu=0.31110134720802307
+  fixed  run-hard-43      @1=+1  @3=+3  @5=-2  @10=-1  @50=-2  loss gpu=0.534876823425293 cpu=0.4762153625488281
+  fixed  run-dropout-41   @1=+0  @3=+0  @5=+2  @10=-1  @50=-4  loss gpu=0.0067444974556565285 cpu=0.007319122552871704
+  fixed  run-dropout-42   @1=-2  @3=-6  @5=-3  @10=+0  @50=-6  loss gpu=0.005131239537149668 cpu=0.005289715249091387
+  fixed  run-dropout-43   @1=+2  @3=-4  @5=+2  @10=-7  @50=+2  loss gpu=0.0029338791500777006 cpu=0.0035908124409615993
+
+### Same-seed GPU repeats (determinism)
+
+  pinned run-frozen-41  hits identical=False last_loss identical=False encoder=n/a first=None repeat={'1': 38, '3': 202, '5': 260, '10': 342, '50': 474}
+  pinned run-hard-41    hits identical=True last_loss identical=True encoder=identical
+  pinned run-sc-41      hits identical=True last_loss identical=True encoder=identical
+  fixed  run-frozen-41  hits identical=False last_loss identical=False encoder=n/a first=None repeat={'1': 38, '3': 202, '5': 260, '10': 342, '50': 474}
+  fixed  run-hard-41    hits identical=True last_loss identical=True encoder=identical
+  fixed  run-sc-41      hits identical=True last_loss identical=True encoder=identical
+
+### Rank recomputation on GPU
+
+  pinned: 10/10 runs reproduce metrics.json
+  fixed: 10/10 runs reproduce metrics.json
+
+### Paired per-query tests on GPU ranks (seed-averaged; exact sign test)
+
+  pinned hard vs sc: @1 2/3 p=1; @3 32/21 p=0.17; @5 35/19 p=0.04; @10 33/17 p=0.033; @50 8/6 p=0.79
+  pinned sc vs frozen: @1 12/3 p=0.035; @3 78/26 p=3.3e-07; @5 80/23 p=1.5e-08; @10 71/15 p=7.1e-10; @50 21/6 p=0.0059
+  pinned hard vs frozen: @1 12/4 p=0.077; @3 76/26 p=7.4e-07; @5 89/22 p=9.6e-11; @10 81/15 p=4e-12; @50 23/6 p=0.0023
+  pinned dropout vs frozen: @1 10/8 p=0.81; @3 47/36 p=0.27; @5 52/39 p=0.21; @10 47/36 p=0.27; @50 14/16 p=0.86
+  fixed  hard vs sc: @1 3/3 p=1; @3 32/16 p=0.029; @5 32/15 p=0.019; @10 30/12 p=0.0079; @50 5/7 p=0.77
+  fixed  sc vs frozen: @1 12/3 p=0.035; @3 78/26 p=3.3e-07; @5 80/23 p=1.5e-08; @10 71/15 p=7.1e-10; @50 21/6 p=0.0059
+  fixed  hard vs frozen: @1 14/3 p=0.013; @3 80/26 p=1.4e-07; @5 89/23 p=2.4e-10; @10 80/14 p=2.1e-12; @50 21/7 p=0.013
+  fixed  dropout vs frozen: @1 10/8 p=0.81; @3 47/36 p=0.27; @5 52/39 p=0.21; @10 47/36 p=0.27; @50 14/16 p=0.86
+
+### Runtime and memory (GPU)
+
+  pinned frozen   train_s – eval_s 1.92 (1.92–1.92) process_s 7.84 (7.84–7.84) train_peak_alloc_MiB 153.27 (153.27–153.27) eval_peak_alloc_MiB 153.27 (153.27–153.27) peak_reserved_MiB 218.00 (218.00–218.00)
+  pinned sc       train_s 2.44 (2.42–2.45) eval_s 1.69 (1.68–1.70) process_s 10.08 (10.07–10.09) train_peak_alloc_MiB 825.12 (824.36–825.65) eval_peak_alloc_MiB 420.46 (420.31–420.53) peak_reserved_MiB 920.00 (918.00–922.00)
+  pinned hard     train_s 3.33 (3.29–3.35) eval_s 1.69 (1.69–1.69) process_s 10.95 (10.90–10.98) train_peak_alloc_MiB 1056.60 (1054.35–1060.71) eval_peak_alloc_MiB 421.71 (419.28–423.60) peak_reserved_MiB 1139.33 (1138.00–1140.00)
+  pinned dropout  train_s 2.43 (2.42–2.43) eval_s 1.69 (1.68–1.69) process_s 10.05 (10.04–10.06) train_peak_alloc_MiB 824.30 (823.73–825.40) eval_peak_alloc_MiB 419.88 (419.23–420.53) peak_reserved_MiB 918.67 (918.00–920.00)
+  fixed  frozen   train_s – eval_s 1.97 (1.97–1.97) process_s 7.76 (7.76–7.76) train_peak_alloc_MiB 118.65 (118.65–118.65) eval_peak_alloc_MiB 118.65 (118.65–118.65) peak_reserved_MiB 212.00 (212.00–212.00)
+  fixed  sc       train_s 2.58 (2.57–2.60) eval_s 1.72 (1.71–1.72) process_s 10.53 (10.50–10.55) train_peak_alloc_MiB 409.10 (408.99–409.31) eval_peak_alloc_MiB 409.10 (408.99–409.31) peak_reserved_MiB 962.67 (962.00–964.00)
+  fixed  hard     train_s 3.47 (3.46–3.49) eval_s 1.72 (1.72–1.72) process_s 11.44 (11.43–11.45) train_peak_alloc_MiB 409.91 (409.04–410.72) eval_peak_alloc_MiB 409.91 (409.04–410.72) peak_reserved_MiB 1190.67 (1184.00–1202.00)
+  fixed  dropout  train_s 2.56 (2.55–2.57) eval_s 1.72 (1.72–1.73) process_s 10.56 (10.51–10.62) train_peak_alloc_MiB 408.99 (408.99–408.99) eval_peak_alloc_MiB 408.99 (408.99–408.99) peak_reserved_MiB 964.67 (964.00–966.00)
+    self-reported run-dropout-41: timing={'model_load_seconds': 0.194, 'train_seconds': 2.548, 'eval_seconds': 1.712} peaks_MiB={'load': 86.7, 'train': 870.2, 'eval': 467.7}
+    self-reported run-dropout-42: timing={'model_load_seconds': 0.195, 'train_seconds': 2.561, 'eval_seconds': 1.713} peaks_MiB={'load': 86.7, 'train': 871.6, 'eval': 467.0}
+    self-reported run-dropout-43: timing={'model_load_seconds': 0.19, 'train_seconds': 2.567, 'eval_seconds': 1.723} peaks_MiB={'load': 86.7, 'train': 870.7, 'eval': 467.0}
+    self-reported run-frozen: timing={'model_load_seconds': 0.189, 'eval_seconds': 1.96} peaks_MiB={'load': 86.7, 'eval': 177.6}
+    self-reported run-hard-41: timing={'model_load_seconds': 0.193, 'train_seconds': 3.467, 'eval_seconds': 1.713} peaks_MiB={'load': 86.7, 'train': 1100.8, 'eval': 468.7}
+    self-reported run-hard-42: timing={'model_load_seconds': 0.197, 'train_seconds': 3.463, 'eval_seconds': 1.714} peaks_MiB={'load': 86.7, 'train': 1103.9, 'eval': 467.3}
+    self-reported run-hard-43: timing={'model_load_seconds': 0.189, 'train_seconds': 3.488, 'eval_seconds': 1.711} peaks_MiB={'load': 86.7, 'train': 1101.6, 'eval': 468.0}
+    self-reported run-sc-41: timing={'model_load_seconds': 0.193, 'train_seconds': 2.598, 'eval_seconds': 1.716} peaks_MiB={'load': 86.7, 'train': 870.2, 'eval': 467.0}
+    self-reported run-sc-42: timing={'model_load_seconds': 0.195, 'train_seconds': 2.571, 'eval_seconds': 1.707} peaks_MiB={'load': 86.7, 'train': 869.5, 'eval': 468.2}
+    self-reported run-sc-43: timing={'model_load_seconds': 0.193, 'train_seconds': 2.582, 'eval_seconds': 1.702} peaks_MiB={'load': 86.7, 'train': 870.8, 'eval': 467.0}
+  pinned: nvidia-smi samples 489, peak device memory used 1279 MiB of 15360 MiB, peak utilisation 98%
+  fixed: nvidia-smi samples 495, peak device memory used 1389 MiB of 15360 MiB, peak utilisation 98%
+
