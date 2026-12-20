@@ -144,3 +144,14 @@ The [dataset README](../dataset/README.md#experimental-corrections) lists the co
 - Dropout self-supervision is not significant at any cutoff. Its loss falls near 0.005 within 32 updates.
 - The GPU changes no conclusion. The suite runs in about 2 minutes on a T4 and 12 on a laptop CPU. Peak allocation is about 1.1 GB, and 1.4 GB on the device, so any CUDA GPU with 2 GB or more suffices.
 - These public results show the training code works. The small learned gains in the [private continuity pilot](../learn/README.md) more probably reflect that task's data than a training defect. That supports keeping the classical union as the default there.
+
+## Continued work
+
+Branch exp/c5-system-comparison continues from this one. Its additions:
+
+- **compare/README.md:**
+  - lexical, frozen open and frozen hosted systems
+  - a random-candidates control
+  - learning curves to 512 updates
+  - a second encoder
+- **HANDOFF-20261220.md:** the session's decisions, findings and open items.
