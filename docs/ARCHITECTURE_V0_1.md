@@ -183,6 +183,8 @@ Small fixtures establish correctness and expose trade-offs. Broader performance 
 
 ## Core integration checkpoint
 
+[C8 extraction evaluation and coverage audit](c8/README.md) supports preserving date precision and explicit recruitment policies. Next compare deterministic discovery queues and investigate incomplete collection. Validate whole documents before enabling automatic publication.
+
 [C7 integrated replay](c7/README.md) verified scoped updates against full replay at nine cutoffs. Keep PostgreSQL and Hamilton for the next slice. Test heading scope before promoting extracted deadlines automatically.
 
 [C6 knowledge maintenance](c6/README.md) starts with PostgreSQL for durable history and publication, Apache Hamilton for Python dependencies and scoped recomputation in application code.
