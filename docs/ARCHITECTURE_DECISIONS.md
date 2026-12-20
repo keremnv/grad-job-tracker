@@ -32,6 +32,10 @@ This records design intent alongside [the operating principles](ARCHITECTURE_PRI
 - **D8** Evolve incrementally around existing identifiers and data. Assess costs and benefits explicitly before considering a substantial rewrite. Migration mechanics remain open.
 - **D9** Decide later which agent interfaces should be generated or checked against the ontology.
 
+### D5 · Maintained PostgreSQL supplements
+
+Keep Ossie → ohi → LinkML → generated DDL plus a separately reviewed [custom SQL layer](c1/supplements.sql). The [C1 register](c1/README.md) tracks regression cases, generated losses, project-specific constraints and retirement criteria. Hybrid property storage and listing-version subjects remain working hypotheses pending real counterexamples. Preserve the alternatives there.
+
 ## D3 · Deriving information requirements (20 December 2026)
 
 **Agreed principle.** The domain ontology determines which knowledge Graduate Job Watch intends to represent. Formal transformation dependencies determine the intermediate information needed to produce that knowledge. Evidence preservation and agent access independently determine what else must remain available. Aim for coverage of current needs and extend the ontology as we discover new questions and counterexamples. Preserve historical interpretations when definitions change.
