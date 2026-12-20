@@ -64,7 +64,7 @@ For the Palantir example, keep the engineering-background wording and heading. D
 
 ## Choices to revisit with real cases
 
-**Property storage.** Hybrid is the leading hypothesis. Store source-faithful title, advertised URL and application URL directly on ListingVersion. Their identity and history follow the immutable version. Retain field locators or a deterministic route to the source. If parsing changes, preserve the original version and version the corrected projection. A source field is not a verification of current availability.
+**Property storage.** Hybrid is the working default after the [eight-question property review](PROPERTY_DECISIONS.md). The [C2 experiment](../c2/README.md) tests the first structural inputs. Store source-faithful title, advertised URL and application URL directly on ListingVersion. Their identity and history follow the immutable version. Retain field locators or a deterministic route to the source. If parsing changes, preserve the original version and version the corrected projection. A source field is not a verification of current availability.
 
 - Direct properties can also be typed rows, such as a list of qualification requirements owned by a version. This saves joins. Independent correction, disputed scope, differing evidence or historical interpretation then need explicit field-level history or versioned snapshots.
 - Typed assertions carry separate identity, evidence, recording order and revisions. Prefer them when a conclusion can change independently of the source. Return simple current projections to readers in either model.
