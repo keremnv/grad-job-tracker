@@ -1,6 +1,6 @@
 # C5 · System comparison on the public benchmark
 
-20 December 2026 · [Benchmark](../dataset/README.md) · [Earlier results](../results/README.md) · [Analysis](results/analysis.json) · [Logs](results/logs/)
+20 December 2026 · [Session handoff](../HANDOFF-20261220.md) · [Benchmark](../dataset/README.md) · [Earlier results](../results/README.md) · [Analysis](results/analysis.json) · [Logs](results/logs/)
 
 This compares retrieval systems on WDC-B Small: seven lexical systems, seven open encoders and four hosted embedding models used frozen, and four fine-tuning arms on two encoders, including a new control, with learning curves. Every system uses the benchmark's 500 test queries, its 5,000 candidates and its scoring with adverse ties. Only public data was used, and no setting was chosen from the test results.
 

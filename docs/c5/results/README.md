@@ -1,6 +1,6 @@
 # C5 · Public benchmark results
 
-20 December 2026 · [Benchmark and handoff](../dataset/README.md) · [System comparison](../compare/README.md) · [GPU runs](gpu-runs.json) · [CPU runs](cpu-runs.json) · [Data audit](data-audit.json) · [Logs](logs/) · [Tools](tools/)
+20 December 2026 · [Benchmark and handoff](../dataset/README.md) · [System comparison](../compare/README.md) · [Session handoff](../HANDOFF-20261220.md) · [GPU runs](gpu-runs.json) · [CPU runs](cpu-runs.json) · [Data audit](data-audit.json) · [Logs](logs/) · [Tools](tools/)
 
 The handoff from c9b00b4 ran unchanged through gpu.sh on one NVIDIA T4. It also ran on CPU through a mirror that differs only in `--device cpu` and the omitted CUDA assertion. The experimental branch with corrections ran both ways. No weights, private data or recruitment records are included. Exploratory results, not to be tuned against.
 
