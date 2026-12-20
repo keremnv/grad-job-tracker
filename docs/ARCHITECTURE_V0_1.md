@@ -179,6 +179,12 @@ A deliberately narrow scenario exercises the full architecture, including discov
 
 Small fixtures establish correctness and expose trade-offs. Broader performance or CV claims need a representative held-out set, explicit baseline, denominators and reproducible results. Keep a useful architectural experiment even if the simpler implementation wins deployment.
 
+## Core integration checkpoint
+
+Treat steps 2 and 3 as one design exercise from immutable evidence through retrieval. Work Python-first with Cassis. The [CAS and revision experiment](CORE_CAS_PROBE.md) established basic Python representation and Java batch interchange. It leaves extraction quality, native DKPro components and deployment costs open. Add Java stages where comparison justifies them.
+
+Keep the current search path cheap. Record assertion, execution, input version, evidence locator and supersession links at publication. Use these links for corrections, historical reads and audit. Follow detailed lineage on demand. A definition graph answers what may be affected, while actual evidence links identify recorded uses. Neither by itself establishes what a changed rule would newly recognise.
+
 ## Roadmap from this baseline
 
 1. **Consolidation — this document.** Use the domain proposals above as working defaults. D3 scope and D4 identity rules are sufficient to start the experiment.
