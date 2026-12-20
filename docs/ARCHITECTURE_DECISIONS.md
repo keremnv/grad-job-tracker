@@ -34,7 +34,7 @@ This records design intent alongside [the operating principles](ARCHITECTURE_PRI
 
 ### D5 · Maintained PostgreSQL supplements
 
-Keep Ossie → ohi → LinkML → generated DDL plus a separately reviewed [custom SQL layer](c1/supplements.sql). The [C1 register](c1/README.md) tracks regression cases, generated losses, project-specific constraints and retirement criteria. Hybrid property storage and listing-version subjects remain working hypotheses pending real counterexamples. Preserve the alternatives there.
+Keep Ossie → ohi → LinkML → generated DDL plus a separately reviewed [custom SQL layer](c1/supplements.sql). The [C1 register](c1/README.md) tracks regression cases, generated losses, project-specific constraints and retirement criteria. Use [hybrid property storage](c1/PROPERTY_DECISIONS.md) as the working default. Ask whether our understanding could change on unchanged evidence, then identify the smallest meaningful unit requiring independent revision. Keep listing-version subjects provisional. The [C2 experiment](c2/README.md) tests how to preserve interpretation context. Preserve the alternatives there.
 
 ## D3 · Deriving information requirements (20 December 2026)
 
