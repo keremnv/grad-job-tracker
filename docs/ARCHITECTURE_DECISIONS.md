@@ -30,6 +30,26 @@ This records design intent alongside [the operating principles](ARCHITECTURE_PRI
 - **D8** Evolve incrementally around existing identifiers and data. Assess costs and benefits explicitly before considering a substantial rewrite. Migration mechanics remain open.
 - **D9** Decide later which agent interfaces should be generated or checked against the ontology.
 
+## D3 · Deriving information requirements (20 December 2026)
+
+**Agreed principle.** The domain ontology determines which knowledge Graduate Job Watch intends to represent. Formal transformation dependencies determine the intermediate information needed to produce that knowledge. Evidence preservation and agent access independently determine what else must remain available. Aim for coverage of current needs and extend the ontology as we discover new questions and counterexamples. Preserve historical interpretations when definitions change.
+
+**Proposed method.** For each question specify the answer, what would make it unknown, and what evidence could change it. Work backwards from selected outputs through versioned mappings to required source fields and document context. A dependency graph is only as complete as those declarations. Test suspected omissions by removing or changing one input. An unsupported answer must remain unknown. Keep evidence that agents may need even if it has no dedicated extraction target.
+
+### Listing competency questions · first draft for discussion
+
+| ID | Question | What the answer must distinguish | Evidence or test |
+| --- | --- | --- | --- |
+| L1 | Which listings target 2027 graduates? | Explicit cohort, graduation window, start date and suitability inference | A 2027 start alone cannot establish who may apply. |
+| L2 | Does this advert require a degree or a particular grade? | Required, preferred, conditional, alternative, explicit absence and unknown | Move identical wording between preferred and mandatory headings. Keep experience alternatives attached to their clause. |
+| L3 | Can the role be based in Manchester? | Offered work location, possible placement, office mention, remote constraints | A company office alone is insufficient. Retain conflicting structured fields and prose. |
+| L4 | When could I apply? | Stated opening, first observation, fixed deadline, rolling policy, early closure and current verification | No date extracted and explicit rolling recruitment must remain distinguishable. |
+| L5 | Did this listing reopen? | Reappearance, confirmed reopening, new listing for a related opportunity and coverage gaps | Require evidence of closure and renewed acceptance for a reopening claim. Preserve the identity basis. |
+| L6 | What compensation is advertised? | Base, bonus, currency, period, location, external estimates and unknown | A signing bonus must not become annual salary. |
+| L7 | What does the work involve? | Cited responsibilities and query-time interpretation | An agent should be able to compare applied AI work without a stored subjective fit score. |
+
+**First proposed test for L2.** In the retained Palantir Lever posting 15844944-fb69-4b57-9531-e988650b20c6, version fe42f68d-a0d9-425b-980b-3dc023d664eb, preserve each list heading alongside its ordered items and original field paths. Check that changing a heading can change modality without changing the recognised subject. An engineering background does not on its own establish a degree requirement. Compare with an explicit threshold and an experience alternative.
+
 ## D7 · Evidence and history
 
 **D7.1 · Historical authority.** Keep comprehensive, authoritative history of what Graduate Job Watch observed. Reconstruct real-world events selectively, with evidence and scope for revision. For example, a listing missing from a complete feed on 6 November and visible on 18 November establishes a change in visibility. Whether applications reopened remains unknown.
