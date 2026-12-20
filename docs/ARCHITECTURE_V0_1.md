@@ -183,6 +183,8 @@ Small fixtures establish correctness and expose trade-offs. Broader performance 
 
 ## Core integration checkpoint
 
+[C4 compilation audit](c4/README.md) compares three PostgreSQL schema variants, exercises C3 writes and identifies publication checks for C6.
+
 [C3 mapping contracts and executable checks](c3/README.md) connect C2 bindings to provisional C1 qualification and timing claims.
 
 Treat steps 2 and 3 as one design exercise from immutable evidence through retrieval. Work Python-first with Cassis. The [CAS and revision experiment](CORE_CAS_PROBE.md) established basic Python representation and Java batch interchange. It leaves extraction quality, native DKPro components and deployment costs open. Add Java stages where comparison justifies them.
