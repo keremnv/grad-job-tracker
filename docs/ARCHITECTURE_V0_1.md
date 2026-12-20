@@ -57,6 +57,8 @@ F covers storage, execution and operations across the diagram. PostgreSQL remain
 
 ## Domain model
 
+[C1 review draft and PostgreSQL checks](c1/README.md) · [Ossie definitions](c1/recruitment.ossie.yaml). Start here for the executable model and remaining publication constraints.
+
 ### D3 and D4 · What has its own identity?
 
 Give something an identity when it changes independently, is referenced from multiple places, has its own evidence or history, or supports an important recurring question. Check that it can be identified reliably and that a field or relationship would lose useful information. A domain type need not become a table, a persisted object or a filter.
