@@ -62,6 +62,24 @@ For the Palantir example, keep the engineering-background wording and heading. D
 - Conditions and branch scope are currently text plus evidence. If a question requires mechanical comparison across several locations and pathways, introduce typed scope links before using them for exclusion. Avoid treating unknown as false.
 - No applicant or owner records, subjective rankings, detailed recruitment campaigns, visual document modelling or full eligibility language. Observation is a logical projection from run receipts. Retain the real coverage, execution and authorisation machinery.
 
+## Choices to revisit with real cases
+
+**Property storage.** Hybrid is the leading hypothesis. Store source-faithful title, advertised URL and application URL directly on ListingVersion. Their identity and history follow the immutable version. Retain field locators or a deterministic route to the source. If parsing changes, preserve the original version and version the corrected projection. A source field is not a verification of current availability.
+
+- Direct properties can also be typed rows, such as a list of qualification requirements owned by a version. This saves joins. Independent correction, disputed scope, differing evidence or historical interpretation then need explicit field-level history or versioned snapshots.
+- Typed assertions carry separate identity, evidence, recording order and revisions. Prefer them when a conclusion can change independently of the source. Return simple current projections to readers in either model.
+- Universal assertions remain an alternative if even source fields repeatedly need their own revision or dispute history. Compare storage, reads and correction complexity against hybrid on the same examples.
+
+**Subject scope.** Keep Assertion.about → ListingVersion for the experiment. Do not manufacture a listing for an employer announcement. Preserve the document and defer the unattached interpretation. Revisit when a real programme announcement or cross-listing rule cannot be represented or answers a recurring question incorrectly.
+
+| Candidate | Advantage | Cost or test |
+| --- | --- | --- |
+| Typed subject links to listing version, opportunity, programme or employer | Concrete foreign keys and explicit alternatives | Enforce exactly one primary subject. Adding a new kind changes the schema. |
+| Shared subject identity with typed subtypes | One reference and uniform history queries | Enforce subtype integrity and distinguish subject identity from document evidence. |
+| Separate assertion families by subject | Different validity and evidence rules per family | Check for duplicated revision logic and harder cross-subject queries. |
+
+Use a programme announcement before any vacancy, a later advert with a location exception, and an unchanged advert reinterpreted after a parser fix as comparison cases. Preserve both the earlier answer and the corrected answer. Do not silently apply a programme rule to every listing.
+
 ## Generation experiment
 
 Validated against Apache's [Ossie JSON Schema](https://github.com/apache/ossie/blob/main/ontology/ontology.json), Git blob 36f17b5d9627df40f09c93ddf331b7e489ad5874. The spec version is 0.3.0.dev0. Validation checks document shape. ohi reported no omitted constructs in this fixture. Its separate schema report returned 176 MissingRecommendedSlot warnings and one NoTreeRootClass warning. The model is relational and has no single document root. The absence of import warnings does not establish fidelity.
@@ -93,7 +111,7 @@ with ohi_linkml.load_ossie(s,schema_id='https://example.org/gjw/c1') as m:
     print(m.report)
 ```
 
-Run `python validate.py`, then `gen-sqltables --dialect postgresql schema.yaml > core.sql`. Load core.sql once in the disposable database. Run the checks below, apply the overlay on the still-empty tables, then repeat the checks. The test rolls back its fixture. The overlay modifies the generated schema and assumes no existing data.
+Run `python validate.py`, then `gen-sqltables --dialect postgresql schema.yaml > core.sql`. Load core.sql once in the disposable database. Run the checks below, apply [supplements.sql](supplements.sql) on the still-empty tables, then repeat the checks. The test rolls back its fixture. The overlay modifies the generated schema and assumes no existing data.
 
 ### Checks
 
@@ -140,25 +158,45 @@ SELECT count(*) AS details_for_b FROM "QualificationClaim" WHERE assertion='b';
 ROLLBACK;
 ```
 
-### Experimental overlay
+### PostgreSQL correction register · C1 v0.1
+
+Maintain [supplements.sql](supplements.sql) as the custom layer. Keep generated DDL disposable. The SQL targets empty experiment tables only. Existing production rows require a separately reviewed migration and known timestamp semantics.
+
+| ID | Origin | Change and regression case |
+| --- | --- | --- |
+| C1-S01 | Observed generation loss | Preserve absolute instants with timestamptz. Compare equivalent UTC and offset timestamps. Original wording and zone remain separate evidence. |
+| C1-S02 | Observed generation loss | Restore OneToOne uniqueness per detail table. A second qualification detail for one assertion must fail. Exclusivity across different tables remains open. |
+| C1-S03 | Domain safeguard | Exactly one identity target. Test a claim with no target. |
+| C1-S04 | Replay safeguard | Unique bigint record order. Test a duplicated order. Allocation under concurrency remains open. |
+| C1-S05 | Observation safeguard | A sighting requires a version and scoped absence requires a coverage reference. Test both missing references. A reference alone cannot establish complete coverage. |
+
+For every ontology or generator change, regenerate from scratch and check the original DDL and supplemented DDL separately. Record the versions, affected invariant, counterexample and result. Retire a correction only when the unchanged test passes without it. Preserve its ID and rationale in history. A separate semantic gap from the [D5 probe](../D5_GENERATION_PROBE.md) is the loss of derived_by. Require an explicit implementation or reject that construct before publication.
+
+**Additional regression checks.** Insert the following before ROLLBACK in the supplemented run only. All four bad writes were rejected in a fresh PostgreSQL 16.2 run. These fixtures exercise selected cases, not every table.
 
 ```sql
--- Empty, isolated C1 experiment schema only. Run before inserting any data.
--- All absolute instants must enter with explicit UTC offsets. Retain the original wording.
-ALTER TABLE "Execution" ALTER executed_at TYPE timestamptz;
-ALTER TABLE "Observation" ALTER observed_at TYPE timestamptz, ALTER recorded_at TYPE timestamptz;
-ALTER TABLE "Assertion" ALTER recorded_at TYPE timestamptz, ALTER effective_from TYPE timestamptz, ALTER effective_until TYPE timestamptz;
-ALTER TABLE "TimingClaim" ALTER instant TYPE timestamptz;
-ALTER TABLE "IdentityClaim" ADD UNIQUE (assertion);
-ALTER TABLE "ProgrammeMembershipClaim" ADD UNIQUE (assertion);
-ALTER TABLE "RoleClaim" ADD UNIQUE (assertion);
-ALTER TABLE "QualificationClaim" ADD UNIQUE (assertion);
-ALTER TABLE "ConditionClaim" ADD UNIQUE (assertion);
-ALTER TABLE "LocationClaim" ADD UNIQUE (assertion);
-ALTER TABLE "TimingClaim" ADD UNIQUE (assertion);
-ALTER TABLE "CompensationClaim" ADD UNIQUE (assertion);
-ALTER TABLE "IdentityClaim" ADD CHECK (num_nonnulls(employer, opportunity, programme) = 1);
-ALTER TABLE "Assertion" ALTER record_order TYPE bigint, ADD UNIQUE (record_order);
-ALTER TABLE "Observation" ADD CHECK ((outcome='seen') = (seen_version IS NOT NULL)),
-  ADD CHECK (outcome <> 'absent_in_scope' OR coverage_ref IS NOT NULL);
+DO $$
+BEGIN
+  BEGIN
+    INSERT INTO "IdentityClaim" VALUES ('bad','a','candidate');
+    RAISE EXCEPTION 'S03 accepted no identity target';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    UPDATE "Assertion" SET record_order=1 WHERE assertion_id='b';
+    RAISE EXCEPTION 'S04 accepted duplicate recording order';
+  EXCEPTION WHEN unique_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO "Observation" (observation_id,listing,window_ref,outcome,recorded_at) VALUES ('bad','l','w','seen',now());
+    RAISE EXCEPTION 'S05 accepted a sighting without a version';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO "Observation" (observation_id,listing,window_ref,outcome,recorded_at) VALUES ('bad','l','w','absent_in_scope',now());
+    RAISE EXCEPTION 'S05 accepted absence without coverage';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+END $$;
+SELECT 'guards passed' AS status;
 ```
