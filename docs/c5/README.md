@@ -24,3 +24,24 @@ Record the relation, both versions, retrieval reasons, source locators, model an
 Construct a labelled set independently of the candidate generator. Include known cross-source links, multiple cities sharing text, separate annual intakes, provider migrations, generic links, title changes and ambiguous reposts. Reserve employers and later dates for evaluation. Measure candidate recall per relation, comparison volume and marginal contribution by route. Compare rules alone and rules plus Jev on identical candidates, tracking false merges, precision, recall, abstention, calibration, cost and latency. Also measure missed opportunities end to end. Add Splink if structured comparisons warrant a probabilistic baseline.
 
 Start with shadow scoring. Keep every listing visible. Do not send owner records or private annotations to a model. The initial read-only SQL sizing pass measures pair counts only. No model results or production publication are claimed.
+
+## Candidate generation replay · 20 December 2026
+
+Exploratory same-key continuity proxy. Use [replay.sql](replay.sql) and run `python replay.py histories.json terms.json` on local exports. The SQL is a reference scorer, expensive for large blocks. Run in batches on a snapshot. No posting records are included. The two queries were run in pages against live read-only data for this experiment.
+
+Of 4,309 posting keys and 10,969 versions, 153 keys across 23 companies had a normalised title change. Use the first change per key. Compare against the most recent strictly earlier version per key within the same company name, including historical records. This yielded 52,932 comparisons. Score without using the posting key. A hit retrieves the previous key. The key is a continuity proxy and may itself have been reused.
+
+| Method | Hits | Pairs forwarded |
+| --- | ---: | ---: |
+| Exact substantial description fingerprint, uncapped | 87 | 109 |
+| Title trigram Jaccard, top 5 | 121 | 764 |
+| Title trigrams + 0.25 times location trigrams + 2 for same fingerprint, top 5 | 144 | 765 |
+| Sørensen–Dice overlap of PostgreSQL search_tsv term sets, top 5 | 147 | 765 |
+| Union, top 1 per route with ties | 145 | 186 |
+| Union, top 3 per route with ties | 151 | 693 |
+| Union, top 5 per route with ties | 151 | 1,190 |
+| Union, top 10 per route with ties | 151 | 2,419 |
+
+Here the union combines the weighted trigram and indexed-term routes. Deduplicate per query. Exclude zero scores. The script also prints title BM25 and reciprocal rank fusion baselines. For single-route ties it reports worst, expected under random tie-breaking, best and pair volume. All top-five values above agree across tie treatments. The fingerprint uses 16 hex characters from MD5 over descriptions longer than 300 characters, for comparison only.
+
+Prefer top 3 plus top 3 as a provisional replay baseline. Keep identifiers and independent cross-company retrieval in the wider design. Evaluate cross-source links separately. Titles changed by construction, locations remained identical in 142 cases, and 42 queries came from one employer. Both misses need a review for possible role replacement. No model inference, cross-source recall, held-out validation or production throughput is claimed. Test indexed retrieval against this exhaustive baseline before relying on it.
