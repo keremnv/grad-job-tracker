@@ -1,6 +1,8 @@
 # Graduate Job Watch architecture decisions
 
-19 December 2026 · Working register
+19–20 December 2026 · Working register
+
+Start with [Architecture v0.1](ARCHITECTURE_V0_1.md) for the consolidated design, proposed domain model and first integrated demonstration. This register preserves the decisions behind it.
 
 This records design intent alongside [the operating principles](ARCHITECTURE_PRINCIPLES.md). It does not change production policy, describe a completed migration or authorise implementation. D7 is agreed in direction except where marked open. The other entries preserve the working positions and questions we need to revisit.
 
