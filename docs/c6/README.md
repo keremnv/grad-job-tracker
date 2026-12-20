@@ -1,8 +1,12 @@
 # C6 · Current knowledge and conflicting dates
 
-20 December 2026 · Discussion draft · [D7 decisions](../ARCHITECTURE_DECISIONS.md) · [C4 constraints](../c4/README.md)
+20 December 2026 · Stack accepted · deadline policy draft · [D7 decisions](../ARCHITECTURE_DECISIONS.md) · [C4 constraints](../c4/README.md)
 
-## Maintenance investigation · open decision
+## First implementation · PostgreSQL and Apache Hamilton
+
+See the [C6 decision and review criteria](../ARCHITECTURE_DECISIONS.md). Start with scoped recomputation and retain full recomputation as a correctness check. Persist decisions needed for historical replay and calculate simple read-time values on demand. The deadline policy below remains illustrative.
+
+## Maintenance investigation
 
 [Replay SQL](replay.sql) · [Disposable runner](run.sh) · [Negative controls](controls.py)
 
@@ -26,7 +30,7 @@ The controls deliberately miss a new contradiction, omit the former subject of a
 - A support can disappear while the date stays constant. A changed explanation can warrant a new recorded revision without a new user alert.
 - This is bounded recomputation, not tuple-level delta evaluation. The latest operation per claim models a linear chain only. No independent writers, recursive proofs, effective-time ranges, production C1 joins, model replay or external effects were tested.
 - Historical publication and retrospective interpretation are distinct questions. A stored output can preserve what was shown even if the code is later unavailable. A cache alone cannot establish publication.
-- Compare the three paths under representative read and change volumes, delayed evidence, identity splits, time passage and interrupted workers before selecting a storage policy.
+- Compare the three paths under representative read and change volumes, delayed evidence, identity splits, time passage and interrupted workers to check whether the initial approach still meets requirements.
 
 ### Reading
 
