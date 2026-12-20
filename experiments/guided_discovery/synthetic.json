@@ -1,0 +1,139 @@
+{
+  "kind": "synthetic",
+  "cap": 32000000,
+  "digest": "2886634b5ccfc74159fc7d2b9f4be8e4778bde3247ad50b78610f12d5a1e0628",
+  "results": [
+    {
+      "arm": "R",
+      "budget": 5,
+      "n": 36,
+      "collected": 0.19444444444444445,
+      "successor": 1,
+      "combined": 1,
+      "fallbacks": 1,
+      "unknown_hub": 17,
+      "rows": 143
+    },
+    {
+      "arm": "R",
+      "budget": 10,
+      "n": 36,
+      "collected": 0.5555555555555556,
+      "successor": 2,
+      "combined": 2,
+      "fallbacks": 0,
+      "unknown_hub": 45,
+      "rows": 319
+    },
+    {
+      "arm": "R",
+      "budget": 20,
+      "n": 36,
+      "collected": 1.5833333333333333,
+      "successor": 2,
+      "combined": 2,
+      "fallbacks": 0,
+      "unknown_hub": 44,
+      "rows": 648
+    },
+    {
+      "arm": "H",
+      "budget": 5,
+      "n": 12,
+      "collected": 1,
+      "successor": 1,
+      "combined": 1,
+      "fallbacks": 0,
+      "unknown_hub": 24,
+      "rows": 48
+    },
+    {
+      "arm": "H",
+      "budget": 10,
+      "n": 12,
+      "collected": 2,
+      "successor": 1,
+      "combined": 2,
+      "fallbacks": 0,
+      "unknown_hub": 12,
+      "rows": 96
+    },
+    {
+      "arm": "H",
+      "budget": 20,
+      "n": 12,
+      "collected": 2,
+      "successor": 2,
+      "combined": 2,
+      "fallbacks": 0,
+      "unknown_hub": 12,
+      "rows": 216
+    },
+    {
+      "arm": "E",
+      "budget": 5,
+      "n": 12,
+      "collected": 1,
+      "successor": 1,
+      "combined": 1,
+      "fallbacks": 0,
+      "unknown_hub": 24,
+      "rows": 36
+    },
+    {
+      "arm": "E",
+      "budget": 10,
+      "n": 12,
+      "collected": 2,
+      "successor": 1,
+      "combined": 2,
+      "fallbacks": 0,
+      "unknown_hub": 12,
+      "rows": 96
+    },
+    {
+      "arm": "E",
+      "budget": 20,
+      "n": 12,
+      "collected": 2,
+      "successor": 2,
+      "combined": 2,
+      "fallbacks": 0,
+      "unknown_hub": 12,
+      "rows": 216
+    },
+    {
+      "arm": "E+R",
+      "budget": 5,
+      "n": 36,
+      "collected": 1,
+      "successor": 1,
+      "combined": 1,
+      "fallbacks": 0,
+      "unknown_hub": 55,
+      "rows": 126
+    },
+    {
+      "arm": "E+R",
+      "budget": 10,
+      "n": 36,
+      "collected": 1.75,
+      "successor": 1,
+      "combined": 2,
+      "fallbacks": 0,
+      "unknown_hub": 35,
+      "rows": 288
+    },
+    {
+      "arm": "E+R",
+      "budget": 20,
+      "n": 36,
+      "collected": 2,
+      "successor": 2,
+      "combined": 2,
+      "fallbacks": 0,
+      "unknown_hub": 36,
+      "rows": 648
+    }
+  ]
+}
