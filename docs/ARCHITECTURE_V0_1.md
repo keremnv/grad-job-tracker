@@ -136,7 +136,7 @@ Use the [retained Palantir example and L1–L7 questions](ARCHITECTURE_DECISIONS
 | Ossie | Define domain concepts, allowed relationships and intended semantics. | Stable semantic identifiers and versioned definitions for validation and structural generation. |
 | UIMA and DKPro | Own a document's CAS, views, annotations and internal analysis order. | Emit a versioned, immutable result with source locators. Keep mutable CAS state inside this stage. |
 | Mapping code | Interpret structured fields or annotation results as scoped assertions. | Versioned contracts reference inputs, targets, context, uncertainty and evidence. These are the only paths that assert recruitment meaning. |
-| Hamilton, if adopted | Connect coarse Python transformations and report potential impact. | Treat a UIMA run as one node. Use versioned inputs including taxonomy and extractor versions. Keep explicit stage contracts for dependencies hidden from Hamilton. |
+| Apache Hamilton | Connect coarse Python transformations and report potential impact. | Treat a UIMA run as one node. Use versioned inputs including taxonomy and extractor versions. Keep explicit stage contracts for dependencies hidden from Hamilton. |
 | PostgreSQL and the publication code | Persist evidence, execution lineage, assertions, identity decisions and revisions atomically. | Expose read projections to agents. Never rely on a processing cache for history. |
 
 **Build time.** Prefer Ossie → ohi → LinkML → PostgreSQL DDL for the supported subset. Review generated changes as migrations. Preserve the original ontology and keep a list of required invariants with their enforcement point. Reject unaccounted losses. Derivations, temporal rules and existing key compatibility need separate checks. See the [D5 experiment](D5_GENERATION_PROBE.md). Defer a custom compiler unless a demonstrated gap cannot be handled cleanly with validation, targeted SQL or an adapter.
@@ -150,7 +150,7 @@ Keep the [D7 decisions](ARCHITECTURE_DECISIONS.md) authoritative for historical 
 - Record each scheduled window and coverage. Distinguish seen, absent in a complete in-scope absence-safe enumeration, inadequate coverage, and known unchecked. Missing historical receipts leave a gap. A positive sighting during a partial run still counts.
 - Separate source-effective time when known, observation time, interpretation time and recording order. A newly recorded correction may describe an earlier period. Never insert it into an earlier knowledge snapshot.
 - Support three queries independently. What did we know then? What do we now believe about then? What does today's extractor produce on the evidence available then?
-- Level 2 is agreed. Validate declared transformation dependencies and derive potential impact. Log actual execution lineage independently. Hamilton is a candidate. Keep one owner of execution order per stage. A UIMA pipeline can appear as a single transformation until finer detail helps.
+- Level 2 is agreed. Validate declared transformation dependencies and derive potential impact. Log actual execution lineage independently. Hamilton is selected for the first implementation. Keep one owner of execution order per stage. A UIMA pipeline can appear as a single transformation until finer detail helps.
 - Level 3 is reserved for generated planning, automatic lineage capture and selective recomputation. Compare against full recomputation before trusting it. Include newly recognisable cases.
 - Start with run membership and reused immutable content. Compare complete CAS snapshots with reconstructible projections for storage, replay cost and compatibility. Retain historical outputs and their evidence even if a model cannot reproduce them.
 
@@ -182,6 +182,8 @@ A deliberately narrow scenario exercises the full architecture, including discov
 Small fixtures establish correctness and expose trade-offs. Broader performance or CV claims need a representative held-out set, explicit baseline, denominators and reproducible results. Keep a useful architectural experiment even if the simpler implementation wins deployment.
 
 ## Core integration checkpoint
+
+[C6 knowledge maintenance](c6/README.md) starts with PostgreSQL for durable history and publication, Apache Hamilton for Python dependencies and scoped recomputation in application code.
 
 [C4 compilation audit](c4/README.md) compares three PostgreSQL schema variants, exercises C3 writes and identifies publication checks for C6.
 
