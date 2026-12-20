@@ -2,6 +2,8 @@
 
 20 December 2026 · Python-first experiment · [C1 decision](../c1/PROPERTY_DECISIONS.md) · [Earlier interchange probe](../CORE_CAS_PROBE.md)
 
+[Annotation scope and relationship experiment](ANNOTATION_SCOPE.md) · C1 coverage, selective Level 4 links and the C3 handoff.
+
 **Proposed analysis unit.** One immutable, derived text projection per input document version and projection recipe. Preserve the original payload separately. Structured values can map directly to C1. An annotation addresses the projected text and points back to its source field. A heading provides context, not proof of an obligation.
 
 | Type | Origin | Function |
