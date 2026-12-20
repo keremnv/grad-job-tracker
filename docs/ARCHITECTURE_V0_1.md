@@ -127,6 +127,20 @@ Require versioned contracts for persistent semantic outputs. Declare input types
 
 Use the [retained Palantir example and L1–L7 questions](ARCHITECTURE_DECISIONS.md) as fixtures. Compare a direct extractor with a UIMA path on identical source versions. Preserve list headings in both to isolate the contribution of annotations. Run a separate heading-removal test to measure source information loss. Consider rules, Ruta, decision models such as Jev or LLMs where observed errors warrant them. Avoid changing the model and representation simultaneously.
 
+### Execution boundaries and schema generation
+
+| Owner | Responsibility | Handoff |
+| --- | --- | --- |
+| Ossie | Define domain concepts, allowed relationships and intended semantics. | Stable semantic identifiers and versioned definitions for validation and structural generation. |
+| UIMA and DKPro | Own a document's CAS, views, annotations and internal analysis order. | Emit a versioned, immutable result with source locators. Keep mutable CAS state inside this stage. |
+| Mapping code | Interpret structured fields or annotation results as scoped assertions. | Versioned contracts reference inputs, targets, context, uncertainty and evidence. These are the only paths that assert recruitment meaning. |
+| Hamilton, if adopted | Connect coarse Python transformations and report potential impact. | Treat a UIMA run as one node. Use versioned inputs including taxonomy and extractor versions. Keep explicit stage contracts for dependencies hidden from Hamilton. |
+| PostgreSQL and the publication code | Persist evidence, execution lineage, assertions, identity decisions and revisions atomically. | Expose read projections to agents. Never rely on a processing cache for history. |
+
+**Build time.** Prefer Ossie → ohi → LinkML → PostgreSQL DDL for the supported subset. Review generated changes as migrations. Preserve the original ontology and keep a list of required invariants with their enforcement point. Reject unaccounted losses. Derivations, temporal rules and existing key compatibility need separate checks. See the [D5 experiment](D5_GENERATION_PROBE.md). Defer a custom compiler unless a demonstrated gap cannot be handled cleanly with validation, targeted SQL or an adapter.
+
+**Runtime.** For a heading change, UIMA emits the changed context. The interpretation step revises modality with evidence. PostgreSQL keeps both results. For a mapping-only change, reuse compatible stored annotations when sufficient. A changed recogniser requires fresh analysis. Level 2 reports candidates for review and makes no promise of automatic invalidation.
+
 ### D7 · History, dependency tracking and agent experience
 
 Keep the [D7 decisions](ARCHITECTURE_DECISIONS.md) authoritative for historical semantics. Align lineage with [W3C PROV-DM](https://www.w3.org/TR/prov-dm/) and locators with [Web Annotation](https://www.w3.org/TR/annotation-model/). No RDF runtime is required.
@@ -168,9 +182,10 @@ Small fixtures establish correctness and expose trade-offs. Broader performance 
 ## Roadmap from this baseline
 
 1. **Consolidation — this document.** Use the domain proposals above as working defaults. D3 scope and D4 identity rules are sufficient to start the experiment.
-2. **Discovery and acquisition.** Choose seeds, crawl boundaries, request budget, scheduling baseline and coverage fixtures. Produce source contracts including the heading regression.
-3. **Integration.** Test the two mapping paths, ontology validation and CAS round trip. Choose compilation and runtime boundaries from the results.
-4. **Implementation.** Deliver the complete demonstration in isolation. Integrate incrementally with reversible migrations and preserve the existing public and private boundaries.
-5. **Evaluation and revision.** Run the comparisons, document results and promote, revise or drop experiments. Revisit the abstract design only where evidence exposes a limitation.
+2. **Information extraction and knowledge integration.** Use retained fixtures. Finalise document boundaries, qualification and deadline contracts, evidence locators and uncertain identity handling. Compare the direct and UIMA paths.
+3. **Ontology compilation and integration.** Verify ohi and LinkML against real constraints, the CAS round trip and Level 2 dependency checks. Confirm safe publication and historical replay before expanding inputs.
+4. **Discovery and acquisition.** Choose seeds, crawl boundaries, request budget, scheduling baseline and coverage fixtures. Implement the source contracts established above, including the heading regression.
+5. **Implementation.** Deliver the complete demonstration in isolation. Integrate incrementally with reversible migrations and preserve the existing public and private boundaries.
+6. **Evaluation and revision.** Run the comparisons, document results and promote, revise or drop experiments. Revisit the abstract design only where evidence exposes a limitation.
 
 Keep the larger tool shortlist in the register. No graph database, distributed stream processor, custom general-purpose compiler, alternative search service or new metadata platform is a prerequisite.
