@@ -1,0 +1,37 @@
+run-dropout-41 ranks reproduce metrics.json
+run-dropout-42 ranks reproduce metrics.json
+run-dropout-43 ranks reproduce metrics.json
+run-frozen ranks reproduce metrics.json
+run-hard-41 ranks reproduce metrics.json
+run-hard-42 ranks reproduce metrics.json
+run-hard-43 ranks reproduce metrics.json
+run-sc-41 ranks reproduce metrics.json
+run-sc-42 ranks reproduce metrics.json
+run-sc-43 ranks reproduce metrics.json
+Paired per-query comparison (wins/losses on hit@k; exact two-sided sign test)
+  hard vs sc @1: s41 0/0 p=1; s42 1/1 p=1; s43 0/3 p=0.25
+  hard vs sc @3: s41 12/8 p=0.503; s42 15/9 p=0.307; s43 11/10 p=1
+  hard vs sc @5: s41 16/6 p=0.0525; s42 17/7 p=0.0639; s43 9/5 p=0.424
+  hard vs sc @10: s41 12/5 p=0.143; s42 13/1 p=0.00183; s43 15/3 p=0.00754
+  hard vs sc @50: s41 2/3 p=1; s42 0/2 p=0.5; s43 2/1 p=1
+  sc vs frozen @1: s41 11/3 p=0.0574; s42 10/2 p=0.0386; s43 13/3 p=0.0213
+  sc vs frozen @3: s41 57/16 p=1.53e-06; s42 56/14 p=4.3e-07; s43 62/20 p=3.71e-06
+  sc vs frozen @5: s41 63/13 p=5.04e-09; s42 62/10 p=2.69e-10; s43 74/18 p=3.1e-09
+  sc vs frozen @10: s41 57/9 p=1.18e-09; s42 55/9 p=3.54e-09; s43 63/15 p=3.75e-08
+  sc vs frozen @50: s41 20/2 p=0.000121; s42 20/1 p=2.1e-05; s43 20/5 p=0.00408
+  hard vs frozen @1: s41 11/3 p=0.0574; s42 10/2 p=0.0386; s43 11/4 p=0.118
+  hard vs frozen @3: s41 63/18 p=5.2e-07; s42 65/17 p=8.95e-08; s43 67/24 p=7.35e-06
+  hard vs frozen @5: s41 76/16 p=1.6e-10; s42 78/16 p=5.78e-11; s43 79/19 p=7.13e-10
+  hard vs frozen @10: s41 66/11 p=1.05e-10; s42 67/9 p=4.33e-12; s43 73/13 p=2.72e-11
+  hard vs frozen @50: s41 22/5 p=0.00151; s42 20/3 p=0.000488; s43 22/6 p=0.00372
+  dropout vs frozen @1: s41 7/6 p=1; s42 7/5 p=0.774; s43 8/6 p=0.791
+  dropout vs frozen @3: s41 36/28 p=0.382; s42 32/22 p=0.22; s43 42/28 p=0.12
+  dropout vs frozen @5: s41 39/31 p=0.403; s42 44/29 p=0.101; s43 46/37 p=0.38
+  dropout vs frozen @10: s41 39/26 p=0.136; s42 37/21 p=0.0479; s43 40/19 p=0.00864
+  dropout vs frozen @50: s41 13/5 p=0.0963; s42 11/5 p=0.21; s43 13/6 p=0.167
+Seed-averaged per-query comparison (queries where mean hit@k differs)
+  hard vs sc @1: better 1, worse 3, p=0.625
+  hard vs sc @3: better 27, worse 20, p=0.382
+  hard vs sc @5: better 27, worse 10, p=0.00763
+  hard vs sc @10: better 29, worse 9, p=0.00166
+  hard vs sc @50: better 3, worse 5, p=0.727

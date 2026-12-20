@@ -59,7 +59,7 @@ Enable pipefail in the invoking shell when using tee. The launcher verifies CUDA
 
 ### Experimental corrections
 
-Branch exp/c5-benchmark-fixes, based on c9b00b4. Found while preparing the GPU handoff. No GPU result is claimed: the only GPU environment has zero G-instance quota.
+Branch exp/c5-benchmark-fixes, based on c9b00b4. Found while preparing the GPU handoff. Metrics, paired tests, runtime and GPU status are in [results](../results/README.md).
 
 1. Frozen metadata. The launcher omits --steps for the frozen arm, so metrics.json recorded the default 32 although no update ran. The committed CPU results show 0, which the pinned parser rejects, so that file came from another revision. Its hits reproduce exactly with the pinned code, and the hard arm's last loss matches to the last digit. Frozen runs now record 0.
 2. Text decoding. Archive members were decoded with the locale default encoding. Both record tables contain non-ASCII titles. Decoding is now explicit UTF-8, identical to the earlier behaviour under a UTF-8 locale.

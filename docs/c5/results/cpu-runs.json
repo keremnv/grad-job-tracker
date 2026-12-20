@@ -1,0 +1,448 @@
+{
+ "cpu_fixed": {
+  "commit": "4ffe8d1",
+  "runs": {
+   "run-dropout-41": {
+    "arm": "dropout",
+    "device": "cpu",
+    "encoder_sha256": "0deb4d30447b5bc056e16109d0f98ae448b3065316891af63bffc481a6bd60ee",
+    "hits": {
+     "1": 39,
+     "10": 355,
+     "3": 210,
+     "5": 268,
+     "50": 482
+    },
+    "last_loss": 0.007319122552871704,
+    "seed": 41,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 31.559,
+     "process": 75.725,
+     "train": 40.598
+    }
+   },
+   "run-dropout-42": {
+    "arm": "dropout",
+    "device": "cpu",
+    "encoder_sha256": "101f60cec1a45a21c1501ffe2ebe1db3bcd40ae5764eb19cf98bb238960381b9",
+    "hits": {
+     "1": 40,
+     "10": 358,
+     "3": 212,
+     "5": 275,
+     "50": 480
+    },
+    "last_loss": 0.005289715249091387,
+    "seed": 42,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 31.204,
+     "process": 76.276,
+     "train": 41.325
+    }
+   },
+   "run-dropout-43": {
+    "arm": "dropout",
+    "device": "cpu",
+    "encoder_sha256": "b1c24f5853a26064e8b6da233d81f0da3b510a9c039d5664a09a5d27066e4b01",
+    "hits": {
+     "1": 40,
+     "10": 363,
+     "3": 216,
+     "5": 269,
+     "50": 481
+    },
+    "last_loss": 0.0035908124409615993,
+    "seed": 43,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 31.634,
+     "process": 77.006,
+     "train": 41.713
+    }
+   },
+   "run-frozen": {
+    "arm": "frozen",
+    "device": "cpu",
+    "encoder_sha256": null,
+    "hits": {
+     "1": 38,
+     "10": 342,
+     "3": 202,
+     "5": 260,
+     "50": 474
+    },
+    "last_loss": null,
+    "seed": 41,
+    "steps": 0,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 29.294,
+     "process": 32.642,
+     "train": null
+    }
+   },
+   "run-hard-41": {
+    "arm": "hard",
+    "device": "cpu",
+    "encoder_sha256": "f49588457450d82e6fb04ec6c9d6471509a5ec9d8b1b7607c21681df5f8d08e3",
+    "hits": {
+     "1": 46,
+     "10": 397,
+     "3": 247,
+     "5": 320,
+     "50": 491
+    },
+    "last_loss": 0.3354564309120178,
+    "seed": 41,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 30.707,
+     "process": 93.903,
+     "train": 59.546
+    }
+   },
+   "run-hard-42": {
+    "arm": "hard",
+    "device": "cpu",
+    "encoder_sha256": "9e46549a3ace8a6eab20e065f1fca750922a258f054487182b8ccfda93c626d5",
+    "hits": {
+     "1": 46,
+     "10": 400,
+     "3": 250,
+     "5": 322,
+     "50": 491
+    },
+    "last_loss": 0.31110134720802307,
+    "seed": 42,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 31.183,
+     "process": 94.921,
+     "train": 60.178
+    }
+   },
+   "run-hard-43": {
+    "arm": "hard",
+    "device": "cpu",
+    "encoder_sha256": "d9f78c47daab661cea60da590b47d42e81aca9e0e202cc11ddb89928df3d15e7",
+    "hits": {
+     "1": 45,
+     "10": 402,
+     "3": 245,
+     "5": 320,
+     "50": 490
+    },
+    "last_loss": 0.4762153625488281,
+    "seed": 43,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 30.988,
+     "process": 94.894,
+     "train": 60.33
+    }
+   },
+   "run-sc-41": {
+    "arm": "sc",
+    "device": "cpu",
+    "encoder_sha256": "8093c13dae591945c79d531d745d7c2a5a2d142a09a1fc52482549f27d3fd44d",
+    "hits": {
+     "1": 46,
+     "10": 390,
+     "3": 243,
+     "5": 310,
+     "50": 492
+    },
+    "last_loss": 0.1468925178050995,
+    "seed": 41,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 31.123,
+     "process": 75.833,
+     "train": 41.01
+    }
+   },
+   "run-sc-42": {
+    "arm": "sc",
+    "device": "cpu",
+    "encoder_sha256": "b6a18b87ec7730ffb24ff4db98282a40b6d9f80b31c0fa8ddc0480eab1e5db36",
+    "hits": {
+     "1": 46,
+     "10": 388,
+     "3": 244,
+     "5": 312,
+     "50": 493
+    },
+    "last_loss": 0.06927803158760071,
+    "seed": 42,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 31.322,
+     "process": 78.912,
+     "train": 43.903
+    }
+   },
+   "run-sc-43": {
+    "arm": "sc",
+    "device": "cpu",
+    "encoder_sha256": "3d0fb191a50cd764bac0f8245fb5b4a83da75bcbf66bb3ab10f860d26fca6e40",
+    "hits": {
+     "1": 48,
+     "10": 390,
+     "3": 244,
+     "5": 316,
+     "50": 489
+    },
+    "last_loss": 0.10971693694591522,
+    "seed": 43,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 36.35,
+     "process": 80.955,
+     "train": 40.802
+    }
+   }
+  },
+  "test_queries": 500
+ },
+ "cpu_pinned": {
+  "commit": "c9b00b432a2ac9183ec9ba89fe3dfe681194ef52",
+  "runs": {
+   "run-dropout-41": {
+    "arm": "dropout",
+    "device": "cpu",
+    "encoder_sha256": "0deb4d30447b5bc056e16109d0f98ae448b3065316891af63bffc481a6bd60ee",
+    "hits": {
+     "1": 39,
+     "10": 355,
+     "3": 210,
+     "5": 268,
+     "50": 482
+    },
+    "last_loss": 0.007319122552871704,
+    "seed": 41,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 34.252,
+     "process": 73.147,
+     "train": 36.099
+    }
+   },
+   "run-dropout-42": {
+    "arm": "dropout",
+    "device": "cpu",
+    "encoder_sha256": "101f60cec1a45a21c1501ffe2ebe1db3bcd40ae5764eb19cf98bb238960381b9",
+    "hits": {
+     "1": 40,
+     "10": 358,
+     "3": 212,
+     "5": 275,
+     "50": 480
+    },
+    "last_loss": 0.005289715249091387,
+    "seed": 42,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 33.056,
+     "process": 78.497,
+     "train": 42.342
+    }
+   },
+   "run-dropout-43": {
+    "arm": "dropout",
+    "device": "cpu",
+    "encoder_sha256": "b1c24f5853a26064e8b6da233d81f0da3b510a9c039d5664a09a5d27066e4b01",
+    "hits": {
+     "1": 40,
+     "10": 363,
+     "3": 216,
+     "5": 269,
+     "50": 481
+    },
+    "last_loss": 0.0035908124409615993,
+    "seed": 43,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 30.706,
+     "process": 75.887,
+     "train": 41.632
+    }
+   },
+   "run-frozen": {
+    "arm": "frozen",
+    "device": "cpu",
+    "encoder_sha256": null,
+    "hits": {
+     "1": 38,
+     "10": 342,
+     "3": 202,
+     "5": 260,
+     "50": 474
+    },
+    "last_loss": null,
+    "seed": 41,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 25.453,
+     "process": 28.078,
+     "train": null
+    }
+   },
+   "run-hard-41": {
+    "arm": "hard",
+    "device": "cpu",
+    "encoder_sha256": "242024ba05cc49d1a18b3df19e7ccb093c856d0b57a6ba668ae07f741b88ab82",
+    "hits": {
+     "1": 47,
+     "10": 401,
+     "3": 250,
+     "5": 320,
+     "50": 491
+    },
+    "last_loss": 0.3661607503890991,
+    "seed": 41,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 25.188,
+     "process": 78.467,
+     "train": 50.514
+    }
+   },
+   "run-hard-42": {
+    "arm": "hard",
+    "device": "cpu",
+    "encoder_sha256": "f58cb98fb5af058fec53fd98fba65cc8fa296662ee89d8a4a59377171657a2f5",
+    "hits": {
+     "1": 47,
+     "10": 400,
+     "3": 247,
+     "5": 324,
+     "50": 492
+    },
+    "last_loss": 0.25370630621910095,
+    "seed": 42,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 25.864,
+     "process": 83.773,
+     "train": 55.217
+    }
+   },
+   "run-hard-43": {
+    "arm": "hard",
+    "device": "cpu",
+    "encoder_sha256": "b41b5c601128231757428677a4f135295e5e7a4b3e6347b051cedaf0c9802734",
+    "hits": {
+     "1": 46,
+     "10": 406,
+     "3": 247,
+     "5": 319,
+     "50": 491
+    },
+    "last_loss": 0.43732205033302307,
+    "seed": 43,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 25.894,
+     "process": 78.826,
+     "train": 50.176
+    }
+   },
+   "run-sc-41": {
+    "arm": "sc",
+    "device": "cpu",
+    "encoder_sha256": "8093c13dae591945c79d531d745d7c2a5a2d142a09a1fc52482549f27d3fd44d",
+    "hits": {
+     "1": 46,
+     "10": 390,
+     "3": 243,
+     "5": 310,
+     "50": 492
+    },
+    "last_loss": 0.1468925178050995,
+    "seed": 41,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 21.555,
+     "process": 59.63,
+     "train": 35.123
+    }
+   },
+   "run-sc-42": {
+    "arm": "sc",
+    "device": "cpu",
+    "encoder_sha256": "b6a18b87ec7730ffb24ff4db98282a40b6d9f80b31c0fa8ddc0480eab1e5db36",
+    "hits": {
+     "1": 46,
+     "10": 388,
+     "3": 244,
+     "5": 312,
+     "50": 493
+    },
+    "last_loss": 0.06927803158760071,
+    "seed": 42,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 23.575,
+     "process": 62.984,
+     "train": 36.356
+    }
+   },
+   "run-sc-43": {
+    "arm": "sc",
+    "device": "cpu",
+    "encoder_sha256": "3d0fb191a50cd764bac0f8245fb5b4a83da75bcbf66bb3ab10f860d26fca6e40",
+    "hits": {
+     "1": 48,
+     "10": 390,
+     "3": 244,
+     "5": 316,
+     "50": 489
+    },
+    "last_loss": 0.10971693694591522,
+    "seed": 43,
+    "steps": 32,
+    "torch": "2.8.0+cpu",
+    "wall_seconds": {
+     "evaluate": 25.813,
+     "process": 66.76,
+     "train": 37.843
+    }
+   }
+  },
+  "test_queries": 500
+ },
+ "environment": {
+  "cpu": "Intel Core Ultra 5 125H (laptop)",
+  "dataset_sha256": "78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3",
+  "huggingface_hub": "0.36.2",
+  "locale": "en_GB.UTF-8",
+  "model_revision": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "numpy": "2.5.5",
+  "python": "3.12.14",
+  "safetensors": "0.8.0",
+  "tokenizers": "0.22.2",
+  "torch": "2.8.0+cpu",
+  "torch_threads": 4,
+  "transformers": "4.57.3"
+ }
+}

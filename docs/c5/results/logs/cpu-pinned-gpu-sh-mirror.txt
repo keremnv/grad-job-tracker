@@ -1,0 +1,48 @@
+3.12.14 2.8.0+cpu 4.57.3 cpu
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.213s
+
+OK
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'frozen', 'seed': 41, 'device': 'cpu', 'torch': '2.8.0+cpu', 'steps': 32, 'hits': {1: 38, 3: 202, 5: 260, 10: 342, 50: 474}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'sc', 'seed': 41, 'device': 'cpu', 'torch': '2.8.0+cpu', 'steps': 32, 'last_loss': 0.1468925178050995, 'hits': {1: 46, 3: 243, 5: 310, 10: 390, 50: 492}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'sc', 'seed': 42, 'device': 'cpu', 'torch': '2.8.0+cpu', 'steps': 32, 'last_loss': 0.06927803158760071, 'hits': {1: 46, 3: 244, 5: 312, 10: 388, 50: 493}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'sc', 'seed': 43, 'device': 'cpu', 'torch': '2.8.0+cpu', 'steps': 32, 'last_loss': 0.10971693694591522, 'hits': {1: 48, 3: 244, 5: 316, 10: 390, 50: 489}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'hard', 'seed': 41, 'device': 'cpu', 'torch': '2.8.0+cpu', 'steps': 32, 'last_loss': 0.3661607503890991, 'hits': {1: 47, 3: 250, 5: 320, 10: 401, 50: 491}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'hard', 'seed': 42, 'device': 'cpu', 'torch': '2.8.0+cpu', 'steps': 32, 'last_loss': 0.25370630621910095, 'hits': {1: 47, 3: 247, 5: 324, 10: 400, 50: 492}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'hard', 'seed': 43, 'device': 'cpu', 'torch': '2.8.0+cpu', 'steps': 32, 'last_loss': 0.43732205033302307, 'hits': {1: 46, 3: 247, 5: 319, 10: 406, 50: 491}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'dropout', 'seed': 41, 'device': 'cpu', 'torch': '2.8.0+cpu', 'steps': 32, 'last_loss': 0.007319122552871704, 'hits': {1: 39, 3: 210, 5: 268, 10: 355, 50: 482}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'dropout', 'seed': 42, 'device': 'cpu', 'torch': '2.8.0+cpu', 'steps': 32, 'last_loss': 0.005289715249091387, 'hits': {1: 40, 3: 212, 5: 275, 10: 358, 50: 480}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}}
+{'sha256': '78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3', 'train_positives': 5564, 'train_negatives': 8781, 'test_queries': 500, 'cluster_disagreements': {'train': 3939, 'valid': 2002, 'test': 213}, 'arm': 'dropout', 'seed': 43, 'device': 'cpu', 'torch': '2.8.0+cpu', 'steps': 32, 'last_loss': 0.0035908124409615993, 'hits': {1: 40, 3: 216, 5: 269, 10: 363, 50: 481}}
+frozen 1 0.076 0.076 0.076
+frozen 3 0.404 0.404 0.404
+frozen 5 0.52 0.52 0.52
+frozen 10 0.684 0.684 0.684
+frozen 50 0.948 0.948 0.948
+sc 1 0.09333333333333334 0.092 0.096
+sc 3 0.48733333333333334 0.486 0.488
+sc 5 0.6253333333333333 0.62 0.632
+sc 10 0.7786666666666667 0.776 0.78
+sc 50 0.9826666666666667 0.978 0.986
+hard 1 0.09333333333333334 0.092 0.094
+hard 3 0.496 0.494 0.5
+hard 5 0.642 0.638 0.648
+hard 10 0.8046666666666668 0.8 0.812
+hard 50 0.9826666666666667 0.982 0.984
+dropout 1 0.07933333333333334 0.078 0.08
+dropout 3 0.42533333333333334 0.42 0.432
+dropout 5 0.5413333333333333 0.536 0.55
+dropout 10 0.7173333333333333 0.71 0.726
+dropout 50 0.962 0.96 0.964
+exit=0

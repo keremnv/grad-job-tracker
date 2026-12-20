@@ -1,0 +1,113 @@
+{
+ "non_ascii_bytes": {
+  "tableA": 12312,
+  "tableB": 12243,
+  "train": 0,
+  "valid": 0,
+  "test": 0
+ },
+ "crlf_in_tables": {
+  "tableA": 0,
+  "tableB": 0,
+  "train": 0,
+  "valid": 0,
+  "test": 0
+ },
+ "columns": {
+  "tableA": [
+   "id",
+   "brand",
+   "title",
+   "description",
+   "price",
+   "cluster_id",
+   "pricecurrency",
+   "page_url"
+  ],
+  "tableB": [
+   "id",
+   "brand",
+   "title",
+   "description",
+   "price",
+   "cluster_id",
+   "pricecurrency",
+   "page_url"
+  ],
+  "train": [
+   "ltable_id",
+   "rtable_id",
+   "label",
+   "cluster_id_left",
+   "cluster_id_right",
+   "pair_id"
+  ],
+  "valid": [
+   "ltable_id",
+   "rtable_id",
+   "label",
+   "cluster_id_left",
+   "cluster_id_right",
+   "pair_id"
+  ],
+  "test": [
+   "ltable_id",
+   "rtable_id",
+   "label",
+   "cluster_id_left",
+   "cluster_id_right",
+   "pair_id"
+  ]
+ },
+ "label_values": {
+  "train": {
+   "1": 6454,
+   "0": 10502
+  },
+  "valid": {
+   "1": 3226,
+   "0": 5250
+  },
+  "test": {
+   "0": 4000,
+   "1": 500
+  }
+ },
+ "cluster_overlap_A_B": 2510,
+ "label_vs_cluster": {
+  "train": {
+   "label1_samecluster1": 3168,
+   "label1_samecluster0": 3286,
+   "label0_samecluster0": 9849,
+   "label0_samecluster1": 653
+  },
+  "valid": {
+   "label1_samecluster1": 1512,
+   "label1_samecluster0": 1714,
+   "label0_samecluster0": 4962,
+   "label0_samecluster1": 288
+  },
+  "test": {
+   "label0_samecluster0": 3976,
+   "label1_samecluster1": 311,
+   "label1_samecluster0": 189,
+   "label0_samecluster1": 24
+  }
+ },
+ "train_rows": 16956,
+ "train_kept": 14345,
+ "test_query_titles_exactly_in_training_text": 44,
+ "test_gold_right_titles_exactly_in_training_text": 19,
+ "gold_right_cluster_size_gt1": 311,
+ "gold_query_cluster_present_in_B_other_than_gold": 405,
+ "gold_right_title_duplicated_in_B": 28,
+ "empty_titles": {
+  "tableA": 0,
+  "tableB": 0
+ },
+ "title_words_p50_p95_max": [
+  8,
+  15,
+  42
+ ]
+}
