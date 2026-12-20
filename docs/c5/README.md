@@ -47,3 +47,5 @@ Here the union combines the weighted trigram and indexed-term routes. Deduplicat
 Prefer top 3 plus top 3 as a provisional replay baseline. Keep identifiers and independent cross-company retrieval in the wider design. Evaluate cross-source links separately. Titles changed by construction, locations remained identical in 142 cases, and 42 queries came from one employer. Both misses need a review for possible role replacement. No model inference, cross-source recall, held-out validation or production throughput is claimed. Test indexed retrieval against this exhaustive baseline before relying on it.
 
 [Local contrastive blocking pilot](learn/README.md) · Five employer folds, three seeds and two learned variants compared with frozen MiniLM and classical retrieval.
+
+[Expanded dataset audit and GPU handoff](dataset/README.md) · Private recruitment review workflow and reproducible public WDC-B Small retrieval control.
