@@ -5,7 +5,10 @@ import csv
 import hashlib
 import io
 import json
+import os
+import platform
 import random
+import time
 import urllib.request
 import zipfile
 from collections import defaultdict
@@ -29,8 +32,12 @@ def load(path):
 
         def read(name):
             (member,) = [s for s in z.namelist() if s.endswith("/" + name + ".csv")]
+            # Explicit UTF-8: both record tables contain non-ASCII titles, so the
+            # locale default encoding must not decide the model input text.
             with z.open(member) as f:
-                return list(csv.DictReader(io.TextIOWrapper(f)))
+                return list(
+                    csv.DictReader(io.TextIOWrapper(f, encoding="utf-8", newline=""))
+                )
 
         a, b, train, valid, test = map(
             read, ["tableA", "tableB", "train", "valid", "test"]
@@ -81,14 +88,48 @@ def load(path):
     return [x["title"] for x in a], [x["title"] for x in b], pos, neg, gold, report
 
 
+def batches(pos, neg, arm, seed, steps, size=32):
+    """Yield (queries, right candidates, positives) for each update.
+
+    Queries and their positives come from one stream and labelled negatives
+    from another, so sc and hard train on identical queries and positives for
+    a given seed and differ only in the added negatives. The query stream is
+    unchanged from the original single-stream implementation.
+    """
+    rng = random.Random(seed)
+    neg_rng = random.Random(f"{seed}:labelled-negatives")
+    positives = defaultdict(set)
+    hard = defaultdict(list)
+    for i, j in pos:
+        positives[i].add(j)
+    for i, j in neg:
+        hard[i].append(j)
+    left = sorted(positives)
+    for _ in range(steps):
+        ix = rng.sample(left, size)
+        iy = [rng.choice(sorted(positives[i])) for i in ix]
+        if arm == "hard":
+            iy += [neg_rng.choice(hard[i]) for i in ix if hard.get(i)]
+        yield ix, sorted(set(iy)), positives
+
+
 def run(args):
+    if args.device == "cuda":
+        # Required by cuBLAS for deterministic kernels; must precede CUDA init.
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     import torch
+    import transformers
     from torch.nn import functional as F
     from transformers import AutoModel, AutoTokenizer
 
     torch.set_num_threads(4)
     torch.manual_seed(args.seed)
-    rng = random.Random(args.seed)
+    # Some images (for example NGC PyTorch) enable TF32 by default; keep IEEE
+    # float32 matmuls so CPU and GPU arms compute the same function.
+    torch.set_float32_matmul_precision("highest")
+    torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cudnn.benchmark = False
+    torch.use_deterministic_algorithms(True, warn_only=True)
     device = torch.device(args.device)
     if device.type == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA unavailable")
@@ -99,8 +140,28 @@ def run(args):
     if args.out.exists():
         raise FileExistsError(args.out)
     args.out.mkdir(parents=True)
+    cuda = device.type == "cuda"
+
+    def clock():
+        if cuda:
+            torch.cuda.synchronize()
+        return time.perf_counter()
+
+    def peak():
+        if not cuda:
+            return {}
+        out = dict(
+            allocated_bytes=torch.cuda.max_memory_allocated(),
+            reserved_bytes=torch.cuda.max_memory_reserved(),
+        )
+        torch.cuda.reset_peak_memory_stats()
+        return out
+
+    started = clock()
     tok = AutoTokenizer.from_pretrained(args.model, local_files_only=True)
     model = AutoModel.from_pretrained(args.model, local_files_only=True).to(device)
+    timing = dict(model_load_seconds=clock() - started)
+    memory = dict(load=peak())
 
     def enc(text):
         batch = tok(
@@ -132,29 +193,34 @@ def run(args):
         ).sum(1)
         return {k: int((ranks <= k).sum()) for k in (1, 3, 5, 10, 50)}
 
+    trained = args.arm != "frozen"
     report.update(
         arm=args.arm,
         seed=args.seed,
         device=str(device),
         torch=torch.__version__,
-        steps=args.steps,
+        # The frozen arm performs no updates whatever --steps says.
+        steps=args.steps if trained else 0,
+        environment=dict(
+            python=platform.python_version(),
+            transformers=transformers.__version__,
+            cuda=torch.version.cuda,
+            cudnn=torch.backends.cudnn.version() if cuda else None,
+            gpu=torch.cuda.get_device_name(device) if cuda else None,
+            gpu_total_bytes=(
+                torch.cuda.get_device_properties(device).total_memory if cuda else None
+            ),
+            float32_matmul_precision=torch.get_float32_matmul_precision(),
+            deterministic_algorithms=torch.are_deterministic_algorithms_enabled(),
+            cublas_workspace_config=os.environ.get("CUBLAS_WORKSPACE_CONFIG"),
+            benchmark_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        ),
     )
-    if args.arm != "frozen":
+    if trained:
+        started = clock()
         model.train()
         optim = torch.optim.AdamW(model.parameters(), lr=2e-5)
-        positives = defaultdict(set)
-        hard = defaultdict(list)
-        for i, j in pos:
-            positives[i].add(j)
-        for i, j in neg:
-            hard[i].append(j)
-        left = sorted(positives)
-        for step in range(args.steps):
-            ix = rng.sample(left, 32)
-            iy = [rng.choice(sorted(positives[i])) for i in ix]
-            if args.arm == "hard":
-                iy += [rng.choice(hard[i]) for i in ix if hard[i]]
-            iy = sorted(set(iy))
+        for ix, iy, positives in batches(pos, neg, args.arm, args.seed, args.steps):
             if args.arm == "dropout":
                 x = enc([a[i] for i in ix])
                 y = enc([a[i] for i in ix])
@@ -173,9 +239,18 @@ def run(args):
             loss.backward()
             optim.step()
         report["last_loss"] = loss.item()
+        timing["train_seconds"] = clock() - started
+        memory["train"] = peak()
         model.save_pretrained(args.out / "encoder", safe_serialization=True)
         tok.save_pretrained(args.out / "encoder")
+        report["encoder_sha256"] = hashlib.sha256(
+            (args.out / "encoder" / "model.safetensors").read_bytes()
+        ).hexdigest()
+    started = clock()
     report["hits"] = evaluate()
+    timing["eval_seconds"] = clock() - started
+    memory["eval"] = peak()
+    report.update(timing=timing, peak_gpu_memory=memory if cuda else None)
     print(report, flush=True)
     (args.out / "metrics.json").write_text(json.dumps(report, indent=2))
 

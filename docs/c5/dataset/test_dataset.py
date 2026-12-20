@@ -1,9 +1,10 @@
 import json
+import random
 import tempfile
 import unittest
 from pathlib import Path
 
-from benchmark import load
+from benchmark import batches, load
 from recruitment import build
 
 
@@ -39,3 +40,22 @@ class TestDataset(unittest.TestCase):
         for field in (0, 1):
             self.assertFalse({x[field] for x in p + n} & {x[field] for x in gold})
         self.assertEqual(report["cluster_disagreements"]["test"], 213)
+
+    def test_paired_batches(self):
+        pos = [(i, 100 + i) for i in range(40)] + [(0, 200), (3, 201)]
+        neg = [(i, 300 + i) for i in range(0, 40, 2)] + [(5, 100)]
+        sc = list(batches(pos, neg, "sc", 41, 6))
+        hard = list(batches(pos, neg, "hard", 41, 6))
+        positives = sc[0][2]
+        rng = random.Random(41)  # the original single-stream draw order
+        left = sorted(positives)
+        for (ix, iy, _), (hx, hy, _) in zip(sc, hard):
+            self.assertEqual(ix, hx)
+            self.assertEqual(ix, rng.sample(left, 32))
+            expected = sorted({rng.choice(sorted(positives[i])) for i in ix})
+            self.assertEqual(iy, expected)
+            self.assertTrue(set(iy) <= set(hy))
+            extra = set(hy) - set(iy)
+            self.assertTrue(extra <= {j for _, j in neg})
+            self.assertTrue(all(any(j in positives[i] for j in iy) for i in ix))
+        self.assertEqual(hard, list(batches(pos, neg, "hard", 41, 6)))

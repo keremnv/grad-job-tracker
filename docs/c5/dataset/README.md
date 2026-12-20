@@ -55,7 +55,27 @@ cd "$work"
 bash "$CODE/gpu.sh" | tee summary.log
 ```
 
-Enable pipefail in the invoking shell when using tee. The launcher verifies CUDA, fetches checksum-pinned model files and data, runs three tests and executes one frozen evaluation plus nine full-encoder runs over three seeds. Use a new working directory each time. Outputs are local run directories with metrics and trained encoders. The launcher never provisions or terminates AWS resources. CPU arms and tests passed here. CUDA execution still needs verification.
+Enable pipefail in the invoking shell when using tee. The launcher verifies CUDA, Python 3.12 and transformers 4.57.3, records the commit, packages and nvidia-smi output in environment.txt, samples device memory to gpu-samples.csv, fetches checksum-pinned model files and data, runs four tests and executes one frozen evaluation plus nine full-encoder runs over three seeds. Use a new working directory each time. Outputs are local run directories with metrics and trained encoders. The launcher never provisions or terminates AWS resources. CPU arms and tests passed here. CUDA execution still needs verification.
+
+### Experimental corrections
+
+Branch exp/c5-benchmark-fixes, based on c9b00b4. Found while preparing the GPU handoff. No GPU result is claimed: the only GPU environment has zero G-instance quota.
+
+1. Frozen metadata. The launcher omits --steps for the frozen arm, so metrics.json recorded the default 32 although no update ran. The committed CPU results show 0, which the pinned parser rejects, so that file came from another revision. Its hits reproduce exactly with the pinned code, and the hard arm's last loss matches to the last digit. Frozen runs now record 0.
+2. Text decoding. Archive members were decoded with the locale default encoding. Both record tables contain non-ASCII titles. Decoding is now explicit UTF-8, identical to the earlier behaviour under a UTF-8 locale.
+3. Unpaired arms. Labelled-negative draws shared the query generator, so after the first update sc and hard trained on different queries and positives for the same seed. Negatives now use a separate generator. Queries and positives are identical across sc, hard and dropout and unchanged from the original order. Dropout masks still differ because batch shapes differ. Hard batches also hold roughly twice as many right records, so this pairing does not separate label information from candidate count.
+4. GPU numerics. There were no determinism or TF32 controls. Runs now request deterministic algorithms with warnings only, set CUBLAS_WORKSPACE_CONFIG on CUDA, disable cuDNN autotuning and TF32, and record these settings.
+5. Provenance and cost. The launcher checked only CUDA. See the handoff above. Each metrics.json also records synchronised model load, training and evaluation seconds, allocator peaks per phase, environment and the encoder digest. Model files come from a fixed Hugging Face commit instead of main. The same digests decide acceptance.
+
+CPU regression, torch 2.8.0+cpu, Python 3.12.14, transformers 4.57.3, numpy 2.5.5: frozen, all sc and all dropout encoders are byte-identical to the pinned code, with identical hits. Only hard changes.
+
+| Paired hard − sc | @1 | @3 | @5 | @10 | @50 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Seed 41 | 0 | +4 | +10 | +7 | −1 |
+| Seed 42 | 0 | +6 | +10 | +12 | −2 |
+| Seed 43 | −3 | +1 | +4 | +12 | +1 |
+
+Other limits remain. With adverse ties, 28 designated right titles duplicated elsewhere in table B cannot score at k=1. 44 test query titles occur verbatim in training text. 136 of 10,000 titles exceed 48 tokens. Seeds measure training variation over one fixed test set.
 
 ### Prompt for the worker
 
