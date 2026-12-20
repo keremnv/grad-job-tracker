@@ -94,6 +94,14 @@ Support three separate questions.
 
 **Implementation remains open.** Prefer reusing immutable content and preserving run membership, scope and coverage losslessly. Compare simple per-run references against compression only after measuring storage, write volume and reconstruction cost. Accept additional implementation complexity where it buys verifiable replay. Do not assume historical data can be backfilled.
 
+## C6 · Knowledge maintenance · accepted 20 December 2026
+
+Use PostgreSQL and Apache Hamilton for the first implementation. Keep the existing Python transformation contracts. The [C6 replay](c6/README.md) supports starting with scoped recomputation. It tested correctness on a small SQL fixture. Production throughput and concurrent publication remain untested. Keep engineering effort available for extraction, entity resolution and retrieval.
+
+- PostgreSQL holds authoritative evidence references, assertions, revisions, provenance and publication history. Version operational conclusions when we need to explain or replay what was published. Compute cheap, time-relative values on demand.
+- Hamilton orders coarse Python transformations and identifies potentially affected computations. Application code selects affected subjects and records actual inputs and policy versions. Use D7.8 when coverage is uncertain.
+- Reconsider if this approach misses corrections, fails replay or freshness requirements, burdens another subsystem, or requires excessive custom maintenance. Use a failing case or measured workload to compare alternatives. Consider Drools for complex justification and retraction, Datalog for recursive rules, pg_ivm for supported SQL projections and Feldera/DBSP for broader incremental workloads. These remain research options.
+
 ## B/C and D5 · Working preferences, 20 December 2026
 
 **Expected inputs.** Support provider JSON, server-rendered HTML, embedded JobPosting JSON-LD and XML sitemaps for discovery. Within records, handle plain text, HTML fragments, entity-escaped fragments and ordered sections. Preserve original provider evidence, field paths and section boundaries. Keep directly supplied structured fields available alongside the text. Track any decoding and normalisation applied to the text used for annotations. Keep links as evidence. PDF, Office files, OCR and visual layout analysis are outside the first pass.
