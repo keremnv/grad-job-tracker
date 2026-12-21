@@ -40,7 +40,8 @@ CoverageAssessment should reference AcquisitionRun, scoped Source/Resource or th
 | Positive member with supported identity | seen | Advance to recorded sighting | Requires separate evidence |
 | Omitted from a published absence-safe comparable scope | absent_in_scope | Preserve | Unknown unless independently supported |
 | Omitted in a positive-only/partial run | inadequate_coverage for the new check | Preserve | No change justified |
-| Failed, blocked or superseded run | inadequate coverage if relevant, no authoritative visibility change | Preserve | No change justified |
+| Failed or blocked run | inadequate_coverage if relevant, no authoritative visibility change | Preserve | No change justified |
+| Superseded run | Retain its actual evidence and coverage; no authoritative visibility change | Preserve | No change justified |
 | Known planned window skipped | unchecked | Preserve | No change justified |
 | Previously absent key reappears | seen | Advance | Reopening still requires explicit evidence of earlier closure and renewed acceptance |
 
