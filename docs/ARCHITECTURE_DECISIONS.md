@@ -2,16 +2,20 @@
 
 19–21 December 2026 · Working register
 
-Start with [Architecture v0.1](ARCHITECTURE_V0_1.md) for the consolidated design, proposed domain model and first integrated demonstration. This register preserves the decisions behind it.
+Start with [the consolidated ontology and architecture v0.2](ontology/v0.2/README.md) for the current review model, cross-layer mappings, generation audit and implementation sequence. [Architecture v0.1](ARCHITECTURE_V0_1.md) remains the historical first integrated design. This register preserves the decisions behind both.
 
 This records design intent alongside [the operating principles](ARCHITECTURE_PRINCIPLES.md). It does not change production policy, describe a completed migration or authorise implementation. D7 is agreed in direction except where marked open. The other entries preserve the working positions and questions we need to revisit.
+
+## Ontology v0.2 · 21 December 2026
+
+The [consolidated model](ontology/v0.2/README.md) extends C1 with ten acquisition entities, typed run and coverage references, and explicit alternative assertion subjects (listing version, employer, programme or opportunity). It retains the C1 baseline for regression and preserves the formal mapping boundary between Ossie and UIMA. Generated LinkML and PostgreSQL schemas passed a clean-database catalogue audit. The reviewed SQL corrections and publication diagnostics are recorded with reproducible synthetic fixtures. Production migration, provider validation, real evidence-to-claim integration and concurrent publication are not yet qualified. The earlier learning research below is retained as backlog; the selected first implementation is deterministic acquisition plus Jev-guided exploration, with peak twice-daily monitoring and no learned scheduler. See v0.2 for build sequence.
 
 ## A–G register
 
 | Area | Working direction | Outstanding question |
 | --- | --- | --- |
 | A · Source discovery | Adopt the JevCrawl-derived deterministic focused crawler. No independent learned crawler in the first implementation. | Qualify source discovery coverage with bounded crawl fixtures and real monitoring. |
-| B · Acquisition | Common HTTPX transport over existing adapters; bounded Playwright fallback. Proposed content-addressed PostgreSQL payloads and WARC interchange. Preserve provider-specific absence contracts. Keep deterministic scheduling and the existing Cassis/Hamilton boundary. | Consolidated acquisition ontology, B-to-C adapter, interval calibration and rendering qualification. |
+| B · Acquisition | Common HTTPX transport over existing adapters; bounded Playwright fallback. Proposed content-addressed PostgreSQL payloads and WARC interchange. Preserve provider-specific absence contracts. Keep deterministic scheduling and the existing Cassis/Hamilton boundary. | Ontology v0.2 consolidated and tested synthetically; B-to-C adapter implementation, interval calibration and rendering qualification. |
 | C · Extraction | Extract facts needed across the corpus. Leave contextual interpretation to agents at query time. | Compare rules, conventional models and decision models such as Jev on concrete B and D tasks. |
 | D · Knowledge integration | Experiment with explicit ontology constraints over the existing PostgreSQL system. | See D1–D9 below. |
 | E · Retrieval | Retain SQL, FTS and BM25. Keep vectors optional and complete hybrid retrieval and evaluation. | Which queries improve enough to justify extra cost? |
