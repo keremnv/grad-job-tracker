@@ -1488,5 +1488,358 @@
   "stops": {},
   "sensitivity": {
     "employers_without_fallback@10": []
+  },
+  "class_balance": {
+    "E@10": {
+      "direct_positive_rows": 0,
+      "direct_negative_rows": 56,
+      "unknown_rows": 2,
+      "runs": 12
+    },
+    "E+R@10": {
+      "direct_positive_rows": 4,
+      "direct_negative_rows": 182,
+      "unknown_rows": 6,
+      "runs": 36
+    },
+    "H@10": {
+      "direct_positive_rows": 5,
+      "direct_negative_rows": 60,
+      "unknown_rows": 0,
+      "runs": 12
+    },
+    "J@10": {
+      "direct_positive_rows": 9,
+      "direct_negative_rows": 65,
+      "unknown_rows": 2,
+      "runs": 12
+    },
+    "J+R@10": {
+      "direct_positive_rows": 23,
+      "direct_negative_rows": 189,
+      "unknown_rows": 6,
+      "runs": 36
+    },
+    "J-run@10": {
+      "direct_positive_rows": 27,
+      "direct_negative_rows": 192,
+      "unknown_rows": 6,
+      "runs": 36
+    },
+    "R@10": {
+      "direct_positive_rows": 6,
+      "direct_negative_rows": 192,
+      "unknown_rows": 4,
+      "runs": 36
+    }
+  },
+  "per_employer": {
+    "E08": {
+      "opportunities": 1,
+      "arms": {
+        "E@5": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "E@10": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "E@20": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "E+R@5": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 3
+          }
+        },
+        "E+R@10": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 3
+          }
+        },
+        "E+R@20": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 3
+          }
+        },
+        "H@5": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "H@10": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "H@20": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "J@5": {
+          "yield_mean": 0,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "J@10": {
+          "yield_mean": 1,
+          "requests_mean": 10,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "J@20": {
+          "yield_mean": 1,
+          "requests_mean": 11,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "J+R@5": {
+          "yield_mean": 0,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "J+R@10": {
+          "yield_mean": 0.6666666666666666,
+          "requests_mean": 7.333333333333333,
+          "stops": {
+            "uncaptured": 2,
+            "budget": 1
+          }
+        },
+        "J+R@20": {
+          "yield_mean": 0.6666666666666666,
+          "requests_mean": 8.333333333333334,
+          "stops": {
+            "uncaptured": 3
+          }
+        },
+        "J-run@5": {
+          "yield_mean": 0,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "J-run@10": {
+          "yield_mean": 1,
+          "requests_mean": 10,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "J-run@20": {
+          "yield_mean": 1,
+          "requests_mean": 11,
+          "stops": {
+            "uncaptured": 3
+          }
+        },
+        "R@5": {
+          "yield_mean": 0,
+          "requests_mean": 1.3333333333333333,
+          "stops": {
+            "uncaptured": 3
+          }
+        },
+        "R@10": {
+          "yield_mean": 0,
+          "requests_mean": 1.3333333333333333,
+          "stops": {
+            "uncaptured": 3
+          }
+        },
+        "R@20": {
+          "yield_mean": 0,
+          "requests_mean": 1.3333333333333333,
+          "stops": {
+            "uncaptured": 3
+          }
+        }
+      }
+    },
+    "E09": {
+      "opportunities": 10,
+      "arms": {
+        "E@5": {
+          "yield_mean": 0,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "E@10": {
+          "yield_mean": 0,
+          "requests_mean": 5,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "E@20": {
+          "yield_mean": 0,
+          "requests_mean": 5,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "E+R@5": {
+          "yield_mean": 1.3333333333333333,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "E+R@10": {
+          "yield_mean": 1.3333333333333333,
+          "requests_mean": 7,
+          "stops": {
+            "uncaptured": 2,
+            "budget": 1
+          }
+        },
+        "E+R@20": {
+          "yield_mean": 1.3333333333333333,
+          "requests_mean": 9,
+          "stops": {
+            "uncaptured": 3
+          }
+        },
+        "H@5": {
+          "yield_mean": 10,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "H@10": {
+          "yield_mean": 10,
+          "requests_mean": 10,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "H@20": {
+          "yield_mean": 10,
+          "requests_mean": 20,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "J@5": {
+          "yield_mean": 10,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "J@10": {
+          "yield_mean": 10,
+          "requests_mean": 10,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "J@20": {
+          "yield_mean": 10,
+          "requests_mean": 20,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "J+R@5": {
+          "yield_mean": 8,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "J+R@10": {
+          "yield_mean": 10,
+          "requests_mean": 10,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "J+R@20": {
+          "yield_mean": 10,
+          "requests_mean": 20,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "J-run@5": {
+          "yield_mean": 10,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "J-run@10": {
+          "yield_mean": 10,
+          "requests_mean": 10,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "J-run@20": {
+          "yield_mean": 10,
+          "requests_mean": 20,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "R@5": {
+          "yield_mean": 6,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "R@10": {
+          "yield_mean": 9.333333333333334,
+          "requests_mean": 8.333333333333334,
+          "stops": {
+            "budget": 2,
+            "uncaptured": 1
+          }
+        },
+        "R@20": {
+          "yield_mean": 9.333333333333334,
+          "requests_mean": 10,
+          "stops": {
+            "uncaptured": 3
+          }
+        }
+      }
+    }
   }
 }

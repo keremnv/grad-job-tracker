@@ -1,0 +1,1846 @@
+{
+  "n_groups": 12,
+  "arms": [
+    "E",
+    "E+R",
+    "H",
+    "J",
+    "J+R",
+    "J-run",
+    "R"
+  ],
+  "per_arm": {
+    "E@5": {
+      "collected": {
+        "mean": 0,
+        "employers_with_any": 0,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "budget": 9,
+        "uncaptured": 3
+      },
+      "requests_mean": 4.416666666666667,
+      "bytes_mean": 1077223,
+      "fallback_runs": 12,
+      "hub_missing_runs": 12,
+      "observed_rows": 40,
+      "first_discovery_step_mean": null
+    },
+    "E@10": {
+      "collected": {
+        "mean": 0,
+        "employers_with_any": 0,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "uncaptured": 10,
+        "budget": 2
+      },
+      "requests_mean": 5.916666666666667,
+      "bytes_mean": 1503811.5,
+      "fallback_runs": 12,
+      "hub_missing_runs": 12,
+      "observed_rows": 58,
+      "first_discovery_step_mean": null
+    },
+    "E@20": {
+      "collected": {
+        "mean": 0,
+        "employers_with_any": 0,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "uncaptured": 11,
+        "budget": 1
+      },
+      "requests_mean": 6.916666666666667,
+      "bytes_mean": 1697396.3333333333,
+      "fallback_runs": 12,
+      "hub_missing_runs": 12,
+      "observed_rows": 68,
+      "first_discovery_step_mean": null
+    },
+    "E+R@5": {
+      "collected": {
+        "mean": 0.1111111111111111,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "budget": 26,
+        "uncaptured": 10
+      },
+      "requests_mean": 4.305555555555555,
+      "bytes_mean": 1022736.5833333334,
+      "fallback_runs": 25,
+      "hub_missing_runs": 36,
+      "observed_rows": 116,
+      "first_discovery_step_mean": 2
+    },
+    "E+R@10": {
+      "collected": {
+        "mean": 0.1111111111111111,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "budget": 12,
+        "uncaptured": 24
+      },
+      "requests_mean": 6.472222222222222,
+      "bytes_mean": 1556932.4166666667,
+      "fallback_runs": 25,
+      "hub_missing_runs": 36,
+      "observed_rows": 192,
+      "first_discovery_step_mean": 2
+    },
+    "E+R@20": {
+      "collected": {
+        "mean": 0.1111111111111111,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "uncaptured": 35,
+        "budget": 1
+      },
+      "requests_mean": 7.805555555555555,
+      "bytes_mean": 1889766.75,
+      "fallback_runs": 25,
+      "hub_missing_runs": 36,
+      "observed_rows": 237,
+      "first_discovery_step_mean": 2
+    },
+    "H@5": {
+      "collected": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "budget": 8,
+        "uncaptured": 4
+      },
+      "requests_mean": 4.333333333333333,
+      "bytes_mean": 1095597.6666666667,
+      "fallback_runs": 1,
+      "hub_missing_runs": 12,
+      "observed_rows": 39,
+      "first_discovery_step_mean": 2
+    },
+    "H@10": {
+      "collected": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "uncaptured": 7,
+        "budget": 5
+      },
+      "requests_mean": 6.5,
+      "bytes_mean": 1841944.8333333333,
+      "fallback_runs": 1,
+      "hub_missing_runs": 12,
+      "observed_rows": 65,
+      "first_discovery_step_mean": 2
+    },
+    "H@20": {
+      "collected": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "uncaptured": 7,
+        "budget": 5
+      },
+      "requests_mean": 10.666666666666666,
+      "bytes_mean": 3618113.5833333335,
+      "fallback_runs": 1,
+      "hub_missing_runs": 12,
+      "observed_rows": 113,
+      "first_discovery_step_mean": 2
+    },
+    "J@5": {
+      "collected": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "bundle_over_budget": 2,
+        "budget": 8,
+        "uncaptured": 2
+      },
+      "requests_mean": 4.583333333333333,
+      "bytes_mean": 1076168,
+      "fallback_runs": 1,
+      "hub_missing_runs": 12,
+      "observed_rows": 42,
+      "first_discovery_step_mean": 3
+    },
+    "J@10": {
+      "collected": {
+        "mean": 0.9166666666666666,
+        "employers_with_any": 2,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.75,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.75,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "uncaptured": 6,
+        "budget": 6
+      },
+      "requests_mean": 7.666666666666667,
+      "bytes_mean": 1748920.3333333333,
+      "fallback_runs": 0,
+      "hub_missing_runs": 12,
+      "observed_rows": 77,
+      "first_discovery_step_mean": 5
+    },
+    "J@20": {
+      "collected": {
+        "mean": 0.9166666666666666,
+        "employers_with_any": 2,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.75,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.75,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "uncaptured": 9,
+        "budget": 3
+      },
+      "requests_mean": 10.916666666666666,
+      "bytes_mean": 2507193.5,
+      "fallback_runs": 0,
+      "hub_missing_runs": 12,
+      "observed_rows": 115,
+      "first_discovery_step_mean": 5
+    },
+    "J+R@5": {
+      "collected": {
+        "mean": 0.6666666666666666,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "budget": 28,
+        "bundle_over_budget": 3,
+        "uncaptured": 5
+      },
+      "requests_mean": 4.694444444444445,
+      "bytes_mean": 1099151.9166666667,
+      "fallback_runs": 3,
+      "hub_missing_runs": 36,
+      "observed_rows": 128,
+      "first_discovery_step_mean": 3
+    },
+    "J+R@10": {
+      "collected": {
+        "mean": 0.8611111111111112,
+        "employers_with_any": 2,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.8055555555555555,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.8055555555555555,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "uncaptured": 22,
+        "budget": 14
+      },
+      "requests_mean": 7.361111111111111,
+      "bytes_mean": 1729756.0555555555,
+      "fallback_runs": 2,
+      "hub_missing_runs": 36,
+      "observed_rows": 217,
+      "first_discovery_step_mean": 4
+    },
+    "J+R@20": {
+      "collected": {
+        "mean": 0.8611111111111112,
+        "employers_with_any": 2,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.8055555555555555,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.8055555555555555,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "uncaptured": 27,
+        "budget": 8,
+        "bundle_over_budget": 1
+      },
+      "requests_mean": 10.694444444444445,
+      "bytes_mean": 2482284.472222222,
+      "fallback_runs": 2,
+      "hub_missing_runs": 36,
+      "observed_rows": 333,
+      "first_discovery_step_mean": 4
+    },
+    "J-run@5": {
+      "collected": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "bundle_over_budget": 5,
+        "uncaptured": 7,
+        "budget": 24
+      },
+      "requests_mean": 4.527777777777778,
+      "bytes_mean": 1106312.5833333333,
+      "fallback_runs": 3,
+      "hub_missing_runs": 36,
+      "observed_rows": 125,
+      "first_discovery_step_mean": 3
+    },
+    "J-run@10": {
+      "collected": {
+        "mean": 0.9166666666666666,
+        "employers_with_any": 2,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.75,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.75,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "uncaptured": 18,
+        "budget": 18
+      },
+      "requests_mean": 7.555555555555555,
+      "bytes_mean": 1746155.25,
+      "fallback_runs": 0,
+      "hub_missing_runs": 36,
+      "observed_rows": 228,
+      "first_discovery_step_mean": 5
+    },
+    "J-run@20": {
+      "collected": {
+        "mean": 0.9166666666666666,
+        "employers_with_any": 2,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.75,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.75,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "uncaptured": 28,
+        "budget": 8
+      },
+      "requests_mean": 10.666666666666666,
+      "bytes_mean": 2387268.027777778,
+      "fallback_runs": 0,
+      "hub_missing_runs": 36,
+      "observed_rows": 337,
+      "first_discovery_step_mean": 5
+    },
+    "R@5": {
+      "collected": {
+        "mean": 0.5,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "uncaptured": 11,
+        "budget": 23,
+        "bundle_over_budget": 2
+      },
+      "requests_mean": 4.222222222222222,
+      "bytes_mean": 1158668.111111111,
+      "fallback_runs": 14,
+      "hub_missing_runs": 36,
+      "observed_rows": 112,
+      "first_discovery_step_mean": 3
+    },
+    "R@10": {
+      "collected": {
+        "mean": 0.7777777777777778,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "uncaptured": 22,
+        "budget": 13,
+        "bundle_over_budget": 1
+      },
+      "requests_mean": 6.916666666666667,
+      "bytes_mean": 1759064.5833333333,
+      "fallback_runs": 3,
+      "hub_missing_runs": 36,
+      "observed_rows": 201,
+      "first_discovery_step_mean": 4
+    },
+    "R@20": {
+      "collected": {
+        "mean": 0.7777777777777778,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "direct": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "combined": {
+        "mean": 0.8333333333333334,
+        "employers_with_any": 1,
+        "n": 12
+      },
+      "stops": {
+        "uncaptured": 34,
+        "budget": 2
+      },
+      "requests_mean": 8.305555555555555,
+      "bytes_mean": 2113161.5,
+      "fallback_runs": 3,
+      "hub_missing_runs": 36,
+      "observed_rows": 247,
+      "first_discovery_step_mean": 4
+    }
+  },
+  "paired": {
+    "J+R - E+R @5 collected": {
+      "mean_diff": 0.5555555555555556,
+      "ci95": [
+        0,
+        1.6666666666666667
+      ],
+      "n": 12,
+      "wins": 1,
+      "losses": 0
+    },
+    "J+R - E+R @5 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J+R - E+R @5 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J+R - E+R @10 collected": {
+      "mean_diff": 0.75,
+      "ci95": [
+        0,
+        2.194444444444444
+      ],
+      "n": 12,
+      "wins": 2,
+      "losses": 0
+    },
+    "J+R - E+R @10 direct": {
+      "mean_diff": -0.02777777777777783,
+      "ci95": [
+        -0.08333333333333348,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J+R - E+R @10 combined": {
+      "mean_diff": -0.02777777777777783,
+      "ci95": [
+        -0.08333333333333348,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J+R - E+R @20 collected": {
+      "mean_diff": 0.75,
+      "ci95": [
+        0,
+        2.194444444444444
+      ],
+      "n": 12,
+      "wins": 2,
+      "losses": 0
+    },
+    "J+R - E+R @20 direct": {
+      "mean_diff": -0.02777777777777783,
+      "ci95": [
+        -0.08333333333333348,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J+R - E+R @20 combined": {
+      "mean_diff": -0.02777777777777783,
+      "ci95": [
+        -0.08333333333333348,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J - E @5 collected": {
+      "mean_diff": 0.8333333333333334,
+      "ci95": [
+        0,
+        2.5
+      ],
+      "n": 12,
+      "wins": 1,
+      "losses": 0
+    },
+    "J - E @5 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J - E @5 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J - E @10 collected": {
+      "mean_diff": 0.9166666666666666,
+      "ci95": [
+        0,
+        2.5833333333333335
+      ],
+      "n": 12,
+      "wins": 2,
+      "losses": 0
+    },
+    "J - E @10 direct": {
+      "mean_diff": -0.08333333333333333,
+      "ci95": [
+        -0.25,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J - E @10 combined": {
+      "mean_diff": -0.08333333333333333,
+      "ci95": [
+        -0.25,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J - E @20 collected": {
+      "mean_diff": 0.9166666666666666,
+      "ci95": [
+        0,
+        2.5833333333333335
+      ],
+      "n": 12,
+      "wins": 2,
+      "losses": 0
+    },
+    "J - E @20 direct": {
+      "mean_diff": -0.08333333333333333,
+      "ci95": [
+        -0.25,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J - E @20 combined": {
+      "mean_diff": -0.08333333333333333,
+      "ci95": [
+        -0.25,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J+R - J @5 collected": {
+      "mean_diff": -0.16666666666666666,
+      "ci95": [
+        -0.5,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J+R - J @5 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J+R - J @5 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J+R - J @10 collected": {
+      "mean_diff": -0.05555555555555556,
+      "ci95": [
+        -0.16666666666666669,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J+R - J @10 direct": {
+      "mean_diff": 0.055555555555555504,
+      "ci95": [
+        0,
+        0.16666666666666652
+      ],
+      "n": 12,
+      "wins": 1,
+      "losses": 0
+    },
+    "J+R - J @10 combined": {
+      "mean_diff": 0.055555555555555504,
+      "ci95": [
+        0,
+        0.16666666666666652
+      ],
+      "n": 12,
+      "wins": 1,
+      "losses": 0
+    },
+    "J+R - J @20 collected": {
+      "mean_diff": -0.05555555555555556,
+      "ci95": [
+        -0.16666666666666669,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J+R - J @20 direct": {
+      "mean_diff": 0.055555555555555504,
+      "ci95": [
+        0,
+        0.16666666666666652
+      ],
+      "n": 12,
+      "wins": 1,
+      "losses": 0
+    },
+    "J+R - J @20 combined": {
+      "mean_diff": 0.055555555555555504,
+      "ci95": [
+        0,
+        0.16666666666666652
+      ],
+      "n": 12,
+      "wins": 1,
+      "losses": 0
+    },
+    "E+R - E @5 collected": {
+      "mean_diff": 0.1111111111111111,
+      "ci95": [
+        0,
+        0.3333333333333333
+      ],
+      "n": 12,
+      "wins": 1,
+      "losses": 0
+    },
+    "E+R - E @5 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "E+R - E @5 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "E+R - E @10 collected": {
+      "mean_diff": 0.1111111111111111,
+      "ci95": [
+        0,
+        0.3333333333333333
+      ],
+      "n": 12,
+      "wins": 1,
+      "losses": 0
+    },
+    "E+R - E @10 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "E+R - E @10 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "E+R - E @20 collected": {
+      "mean_diff": 0.1111111111111111,
+      "ci95": [
+        0,
+        0.3333333333333333
+      ],
+      "n": 12,
+      "wins": 1,
+      "losses": 0
+    },
+    "E+R - E @20 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "E+R - E @20 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J-run - J @5 collected": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J-run - J @5 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J-run - J @5 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J-run - J @10 collected": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J-run - J @10 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J-run - J @10 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J-run - J @20 collected": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J-run - J @20 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J-run - J @20 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J-run - R @5 collected": {
+      "mean_diff": 0.3333333333333333,
+      "ci95": [
+        0,
+        1
+      ],
+      "n": 12,
+      "wins": 1,
+      "losses": 0
+    },
+    "J-run - R @5 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J-run - R @5 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J-run - R @10 collected": {
+      "mean_diff": 0.13888888888888884,
+      "ci95": [
+        0,
+        0.3333333333333333
+      ],
+      "n": 12,
+      "wins": 2,
+      "losses": 0
+    },
+    "J-run - R @10 direct": {
+      "mean_diff": -0.08333333333333333,
+      "ci95": [
+        -0.25,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J-run - R @10 combined": {
+      "mean_diff": -0.08333333333333333,
+      "ci95": [
+        -0.25,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J-run - R @20 collected": {
+      "mean_diff": 0.13888888888888884,
+      "ci95": [
+        0,
+        0.3333333333333333
+      ],
+      "n": 12,
+      "wins": 2,
+      "losses": 0
+    },
+    "J-run - R @20 direct": {
+      "mean_diff": -0.08333333333333333,
+      "ci95": [
+        -0.25,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J-run - R @20 combined": {
+      "mean_diff": -0.08333333333333333,
+      "ci95": [
+        -0.25,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J+R - R @5 collected": {
+      "mean_diff": 0.16666666666666666,
+      "ci95": [
+        0,
+        0.5
+      ],
+      "n": 12,
+      "wins": 1,
+      "losses": 0
+    },
+    "J+R - R @5 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J+R - R @5 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J+R - R @10 collected": {
+      "mean_diff": 0.08333333333333329,
+      "ci95": [
+        0,
+        0.19444444444444434
+      ],
+      "n": 12,
+      "wins": 2,
+      "losses": 0
+    },
+    "J+R - R @10 direct": {
+      "mean_diff": -0.02777777777777783,
+      "ci95": [
+        -0.08333333333333348,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J+R - R @10 combined": {
+      "mean_diff": -0.02777777777777783,
+      "ci95": [
+        -0.08333333333333348,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J+R - R @20 collected": {
+      "mean_diff": 0.08333333333333329,
+      "ci95": [
+        0,
+        0.19444444444444434
+      ],
+      "n": 12,
+      "wins": 2,
+      "losses": 0
+    },
+    "J+R - R @20 direct": {
+      "mean_diff": -0.02777777777777783,
+      "ci95": [
+        -0.08333333333333348,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J+R - R @20 combined": {
+      "mean_diff": -0.02777777777777783,
+      "ci95": [
+        -0.08333333333333348,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "E+R - R @5 collected": {
+      "mean_diff": -0.3888888888888889,
+      "ci95": [
+        -1.1666666666666667,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "E+R - R @5 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "E+R - R @5 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "E+R - R @10 collected": {
+      "mean_diff": -0.6666666666666666,
+      "ci95": [
+        -2.0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "E+R - R @10 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "E+R - R @10 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "E+R - R @20 collected": {
+      "mean_diff": -0.6666666666666666,
+      "ci95": [
+        -2.0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "E+R - R @20 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "E+R - R @20 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "E - H @5 collected": {
+      "mean_diff": -0.8333333333333334,
+      "ci95": [
+        -2.5,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "E - H @5 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "E - H @5 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "E - H @10 collected": {
+      "mean_diff": -0.8333333333333334,
+      "ci95": [
+        -2.5,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "E - H @10 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "E - H @10 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "E - H @20 collected": {
+      "mean_diff": -0.8333333333333334,
+      "ci95": [
+        -2.5,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "E - H @20 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "E - H @20 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J - H @5 collected": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J - H @5 direct": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J - H @5 combined": {
+      "mean_diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 0
+    },
+    "J - H @10 collected": {
+      "mean_diff": 0.08333333333333333,
+      "ci95": [
+        0,
+        0.25
+      ],
+      "n": 12,
+      "wins": 1,
+      "losses": 0
+    },
+    "J - H @10 direct": {
+      "mean_diff": -0.08333333333333333,
+      "ci95": [
+        -0.25,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J - H @10 combined": {
+      "mean_diff": -0.08333333333333333,
+      "ci95": [
+        -0.25,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J - H @20 collected": {
+      "mean_diff": 0.08333333333333333,
+      "ci95": [
+        0,
+        0.25
+      ],
+      "n": 12,
+      "wins": 1,
+      "losses": 0
+    },
+    "J - H @20 direct": {
+      "mean_diff": -0.08333333333333333,
+      "ci95": [
+        -0.25,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    },
+    "J - H @20 combined": {
+      "mean_diff": -0.08333333333333333,
+      "ci95": [
+        -0.25,
+        0
+      ],
+      "n": 12,
+      "wins": 0,
+      "losses": 1
+    }
+  },
+  "stops": {},
+  "sensitivity": {
+    "employers_without_fallback@10": []
+  },
+  "class_balance": {
+    "E@10": {
+      "direct_positive_rows": 0,
+      "direct_negative_rows": 56,
+      "unknown_rows": 2,
+      "runs": 12
+    },
+    "E+R@10": {
+      "direct_positive_rows": 4,
+      "direct_negative_rows": 182,
+      "unknown_rows": 6,
+      "runs": 36
+    },
+    "H@10": {
+      "direct_positive_rows": 5,
+      "direct_negative_rows": 60,
+      "unknown_rows": 0,
+      "runs": 12
+    },
+    "J@10": {
+      "direct_positive_rows": 8,
+      "direct_negative_rows": 67,
+      "unknown_rows": 2,
+      "runs": 12
+    },
+    "J+R@10": {
+      "direct_positive_rows": 22,
+      "direct_negative_rows": 189,
+      "unknown_rows": 6,
+      "runs": 36
+    },
+    "J-run@10": {
+      "direct_positive_rows": 24,
+      "direct_negative_rows": 198,
+      "unknown_rows": 6,
+      "runs": 36
+    },
+    "R@10": {
+      "direct_positive_rows": 6,
+      "direct_negative_rows": 192,
+      "unknown_rows": 4,
+      "runs": 36
+    }
+  },
+  "per_employer": {
+    "E08": {
+      "opportunities": 1,
+      "arms": {
+        "E@5": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "E@10": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "E@20": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "E+R@5": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 3
+          }
+        },
+        "E+R@10": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 3
+          }
+        },
+        "E+R@20": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 3
+          }
+        },
+        "H@5": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "H@10": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "H@20": {
+          "yield_mean": 0,
+          "requests_mean": 2,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "J@5": {
+          "yield_mean": 0,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "J@10": {
+          "yield_mean": 1,
+          "requests_mean": 10,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "J@20": {
+          "yield_mean": 1,
+          "requests_mean": 11,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "J+R@5": {
+          "yield_mean": 0,
+          "requests_mean": 4.666666666666667,
+          "stops": {
+            "budget": 2,
+            "uncaptured": 1
+          }
+        },
+        "J+R@10": {
+          "yield_mean": 0.3333333333333333,
+          "requests_mean": 5.333333333333333,
+          "stops": {
+            "uncaptured": 3
+          }
+        },
+        "J+R@20": {
+          "yield_mean": 0.3333333333333333,
+          "requests_mean": 5.333333333333333,
+          "stops": {
+            "uncaptured": 3
+          }
+        },
+        "J-run@5": {
+          "yield_mean": 0,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "J-run@10": {
+          "yield_mean": 1,
+          "requests_mean": 10,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "J-run@20": {
+          "yield_mean": 1,
+          "requests_mean": 11,
+          "stops": {
+            "uncaptured": 3
+          }
+        },
+        "R@5": {
+          "yield_mean": 0,
+          "requests_mean": 1.3333333333333333,
+          "stops": {
+            "uncaptured": 3
+          }
+        },
+        "R@10": {
+          "yield_mean": 0,
+          "requests_mean": 1.3333333333333333,
+          "stops": {
+            "uncaptured": 3
+          }
+        },
+        "R@20": {
+          "yield_mean": 0,
+          "requests_mean": 1.3333333333333333,
+          "stops": {
+            "uncaptured": 3
+          }
+        }
+      }
+    },
+    "E09": {
+      "opportunities": 10,
+      "arms": {
+        "E@5": {
+          "yield_mean": 0,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "E@10": {
+          "yield_mean": 0,
+          "requests_mean": 5,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "E@20": {
+          "yield_mean": 0,
+          "requests_mean": 5,
+          "stops": {
+            "uncaptured": 1
+          }
+        },
+        "E+R@5": {
+          "yield_mean": 1.3333333333333333,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "E+R@10": {
+          "yield_mean": 1.3333333333333333,
+          "requests_mean": 7,
+          "stops": {
+            "uncaptured": 2,
+            "budget": 1
+          }
+        },
+        "E+R@20": {
+          "yield_mean": 1.3333333333333333,
+          "requests_mean": 9,
+          "stops": {
+            "uncaptured": 3
+          }
+        },
+        "H@5": {
+          "yield_mean": 10,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "H@10": {
+          "yield_mean": 10,
+          "requests_mean": 10,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "H@20": {
+          "yield_mean": 10,
+          "requests_mean": 20,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "J@5": {
+          "yield_mean": 10,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "J@10": {
+          "yield_mean": 10,
+          "requests_mean": 10,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "J@20": {
+          "yield_mean": 10,
+          "requests_mean": 20,
+          "stops": {
+            "budget": 1
+          }
+        },
+        "J+R@5": {
+          "yield_mean": 8,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "J+R@10": {
+          "yield_mean": 10,
+          "requests_mean": 10,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "J+R@20": {
+          "yield_mean": 10,
+          "requests_mean": 20,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "J-run@5": {
+          "yield_mean": 10,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "J-run@10": {
+          "yield_mean": 10,
+          "requests_mean": 10,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "J-run@20": {
+          "yield_mean": 10,
+          "requests_mean": 20,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "R@5": {
+          "yield_mean": 6,
+          "requests_mean": 5,
+          "stops": {
+            "budget": 3
+          }
+        },
+        "R@10": {
+          "yield_mean": 9.333333333333334,
+          "requests_mean": 8.333333333333334,
+          "stops": {
+            "budget": 2,
+            "uncaptured": 1
+          }
+        },
+        "R@20": {
+          "yield_mean": 9.333333333333334,
+          "requests_mean": 10,
+          "stops": {
+            "uncaptured": 3
+          }
+        }
+      }
+    }
+  }
+}

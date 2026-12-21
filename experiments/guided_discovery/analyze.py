@@ -26,6 +26,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--run", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--graph", type=Path, help="frozen graph, for class balance and per-employer tables")
     a = p.parse_args()
     logs = [json.loads(line) for line in (a.run / "private.jsonl").read_text().splitlines()]
     # per (arm, budget, group) -> list over seeds
@@ -65,6 +66,40 @@ def main():
     for b in (10,):
         ok = [g for g in groups if all(not any(x["direct_fallback"] for x in cell.get((arm, b, g), [])) for arm in ("J+R", "E+R") if (arm, b, g) in cell)]
         out["sensitivity"][f"employers_without_fallback@{b}"] = ok and len(ok)
+    if a.graph:
+        sites = {x["group"]: x for x in json.loads(a.graph.read_text())}
+        ids = {g: f"E{i + 1:02d}" for i, g in enumerate(sites)}
+        bal = {}
+        for arm in arms:
+            for b in (10,):
+                pos = neg = unk = single = 0
+                for g in groups:
+                    for x in cell.get((arm, b, g), []):
+                        p_ = n_ = 0
+                        for t in x["trace"][1:]:
+                            page = sites[g]["pages"].get(t["selected"])
+                            if page is None:
+                                continue
+                            if page["targets"]:
+                                p_ += 1
+                            elif page["state"] == "ok":
+                                n_ += 1
+                            else:
+                                unk += 1
+                        pos += p_; neg += n_
+                runs = [x for g in groups for x in cell.get((arm, b, g), [])]
+                bal[f"{arm}@{b}"] = dict(direct_positive_rows=pos, direct_negative_rows=neg, unknown_rows=unk, runs=len(runs))
+        out["class_balance"] = bal
+        per = {}
+        for g in groups:
+            row = {}
+            for arm in arms:
+                for b in (5, 10, 20):
+                    xs = cell.get((arm, b, g), [])
+                    if xs:
+                        row[f"{arm}@{b}"] = dict(yield_mean=mean(x["yield_count"] for x in xs), requests_mean=mean(x["requests"] for x in xs), stops=dict(Counter(x["stop"] for x in xs)))
+            per[ids[g]] = dict(opportunities=len({k for p_ in sites[g]["pages"].values() for k in p_["targets"]}), arms=row)
+        out["per_employer"] = {k: v for k, v in per.items() if v["opportunities"] > 0}
     a.out.write_text(json.dumps(out, indent=2, default=float) + "\n")
     print(json.dumps({k: v for k, v in out.items() if k != "per_arm"}, indent=1, default=float)[:6000])
 

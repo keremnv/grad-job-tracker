@@ -55,7 +55,7 @@ POSTING = re.compile(
     r"(?:jobs(?:\.eu)?\.lever\.co/[^/]+/[0-9a-f-]{30,}|greenhouse\.io/[^/]+/jobs/\d+|"
     r"jobs\.ashbyhq\.com/[^/]+/[0-9a-f-]{30,}|/JobDetail/|/job/[^/]+|/jobs/[^/?#]*\d[^/?#]*|"
     r"/vacanc(?:y|ies)/[^/?#]+|/job-details?/|/position/|/opportunit(?:y|ies)/[^/?#]+|"
-    r"icims\.com/jobs/\d+|successfactors\.eu/.*[?&]career_job_req_id=|/Job/\w|/job\?|[?&]jid=)",
+    r"icims\.com/jobs/\d+|apply\.workable\.com/[^/]+/j/\w+|successfactors\.eu/.*[?&]career_job_req_id=|/Job/\w|/job\?|[?&]jid=)",
     re.I,
 )
 INDEX_ONLY = re.compile(r"/(?:search-jobs|jobs|vacancies|job-search|opportunities)/?(?:[?#].*)?$", re.I)
