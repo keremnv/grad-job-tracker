@@ -1,6 +1,6 @@
 # Graduate Job Watch architecture decisions
 
-19–20 December 2026 · Working register
+19–21 December 2026 · Working register
 
 Start with [Architecture v0.1](ARCHITECTURE_V0_1.md) for the consolidated design, proposed domain model and first integrated demonstration. This register preserves the decisions behind it.
 
@@ -17,6 +17,25 @@ This records design intent alongside [the operating principles](ARCHITECTURE_PRI
 | E · Retrieval | Retain SQL, FTS and BM25. Keep vectors optional and complete hybrid retrieval and evaluation. | Which queries improve enough to justify extra cost? |
 | F · Infrastructure | Retain current operations. Evaluate additional AWS services and Apache technologies against measured needs. | Which bottleneck warrants a change? |
 | G · Evaluation | Define baselines, representative agent questions and regression cases alongside each capability. | Build a reference set with expected answers and supporting evidence. |
+
+## A/B/D · Acquisition experience and learning · 21 December 2026
+
+**Accepted direction.** Define a separate acquisition module in Ossie with validated references to shared evidence and recruitment identities. Keep the module in the same PostgreSQL infrastructure. Implementation, physical schemas and scoring technologies remain open. See the [guided discovery protocol](discovery/JEV_GUIDED_EXPLORATION.md).
+
+| Record | Boundary and references |
+| --- | --- |
+| Link occurrence | Anchor and location within a DocumentVersion, with an EvidenceLocator. Preserve separate occurrences of the same URL. |
+| Acquisition decision | Reference the eligible candidates, chosen occurrence, policy revision, decision time, remaining budget and selection probability where known. |
+| Fetch attempt | Record success, coverage, cost, failures and any returned DocumentVersion. Allow several attempts per decision and no listing at all. |
+| Discovery outcome | A versioned interpretation supported by the observed path and relevant assertions. Reference resolved opportunities where available. Keep direct relevance, downstream usefulness and new yield separate. |
+
+These are logical roles. Reuse existing records where they satisfy the contract. C1 Observation is scoped to listing coverage and C1 Assertion to a listing version. Do not invent a listing to describe a failed fetch or an intermediate page. Link Source and Employer only when supported. Treat platform, site template and industry as potentially overlapping classifications.
+
+**Proposed use.** A owns the frontier, exploration and budgets. B records attempts. C and D interpret evidence and resolve identities. Derive task-specific cases and feature rows with SQL and Hamilton. E can supply retrieval primitives. G compares policies on the same frozen inputs. A correction may revise a derived reward while preserving the original action and what the crawler knew then. For a decision at time t, reconstruct features using only evidence and interpretations available by t. Freeze a separate outcome horizon and adjudication cutoff. An unobserved branch stays unknown.
+
+**Alternatives to evaluate.** Start with the existing pilot. Compare similar-case retrieval (CBRkit against simple neighbours), explicit relational aggregates (SQL) and their combination. Compare Featuretools and getML as optional feature discovery methods. Level 4 in the learning discussion means statistical partial pooling across overlapping groups, e.g. employer and platform effects with Bambi/PyMC. It can use case statistics or conventional features. This numbering is independent of the extraction and reward levels. Hold the collection policy fixed when testing representations. Keep Jev scores out of the independent learner.
+
+**Research backlog.** Level 5 relational deep learning (RelBench task design, RelGNN or RelGT). Revisit after enough independent employer groups, observed paths and time-separated outcomes exist to compare against retrieval and tabular models on unseen employers and templates. No new graph store or feature store is required for the pilot.
 
 ## D · Knowledge integration
 
