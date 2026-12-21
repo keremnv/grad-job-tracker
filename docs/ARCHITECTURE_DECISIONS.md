@@ -37,6 +37,17 @@ These are logical roles. Reuse existing records where they satisfy the contract.
 
 **Research backlog.** Level 5 relational deep learning (RelBench task design, RelGNN or RelGT). Revisit after enough independent employer groups, observed paths and time-separated outcomes exist to compare against retrieval and tabular models on unseen employers and templates. No new graph store or feature store is required for the pilot.
 
+### Acquisition episodes, revisits and reusable cases · 21 December 2026
+
+**Accepted direction.** Model acquisition specifically. Keep the case reconstruction interface reusable. Preserve the original evidence, actions and policy revisions. Reconstruct decision, route, episode and longitudinal cases with versioned SQL and Hamilton projections. Materialise selected projections for reproducible experiments and costly retrieval. Do not create a second authoritative case store or a universal Experience entity.
+
+- Identify episodes by their investigation objective, target scope, starting points, budget, time bounds and termination reason. Give policy revisions stable references. Keep decision identities and link occurrences tied to the exact source version and locator. Multiple occurrences can refer to the same destination.
+- Record a scheduling decision when it selects, defers or budgets a source or employer investigation. A decision can precede an episode and lead to none. Keep the candidate set or a reproducible reference, selection time, policy revision, recorded rationale, resource limits and scheduled time where applicable. Link any resulting episodes to the originating decision. Preserve the difference between planned budget and measured resource use. This is a specialisation of AcquisitionDecision. The mapping to existing scheduler records remains open.
+- Derive historical yield, change frequency, uncertainty and suggested revisit time from the evidence available at the cutoff. Retain a prediction with its version and supporting inputs if it informed a decision. An unchosen prediction is not an employer property. Keep chronological ordering, discovery routes and observed navigation graphs distinct. Preserve enough edges to reconstruct alternate paths. Version corrections and invalidate affected projections without rewriting decisions.
+- Define each task by the question, evidence available at decision time, admissible comparison population, outcome horizon, identity rule, budget and evaluation metric. Learn similarities or combine signals within that contract. For link selection compare observed path prefixes only. For scheduling compare episodes and employer histories, with explicit coverage gaps. A failed fetch cannot establish a negative discovery label.
+
+**Research proposal.** Compare a fixed structured similarity baseline with separate estimates from text, path and platform neighbours combined by a regularised predictor. Compare against the same predictor without retrieval. Hold the acquisition policy and eligible history fixed. Evaluate link traversal on unseen employers and revisit decisions on later windows with an independent observation reference. Exclude future outcomes and self-matches when constructing training features. Explore learned embeddings and graph matching only if the simpler comparisons justify them. No new package is selected by this decision.
+
 ## D · Knowledge integration
 
 - **D1** Experiment with making the ontology authoritative for selected domain definitions and constraints. PostgreSQL remains the operational system of record.
