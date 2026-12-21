@@ -41,8 +41,46 @@ class MiniLM:
         return [self.cache[x] for x in texts]
 
 
+class CallLog:
+    """Wraps a decision client and records, per request, the revision that answered and its usage.
+
+    Only metadata goes to the log: no page text, URLs or answers."""
+
+    def __init__(self, client, path, counter):
+        self.client, self.path, self.counter = client, path, counter
+        self.reported = 0.0
+
+    async def evaluate(self, body):
+        import json
+        import time
+
+        started = time.time()
+        result = await self.client.evaluate(body)
+        raw = result.raw or {}
+        usage = raw.get("usage") if isinstance(raw.get("usage"), dict) else {}
+        cost = usage.get("cost")
+        if isinstance(cost, (int, float)):
+            self.reported += cost
+        self.counter[result.model] += 1
+        if self.path is not None:
+            with open(self.path, "a") as out:
+                print(json.dumps(dict(
+                    t=round(started, 3), seconds=round(time.time() - started, 3),
+                    requested=body.get("model"), answered=result.model, id=raw.get("id"),
+                    questions=len(body.get("questions", {})), input_tokens=result.input_tokens,
+                    output_tokens=result.output_tokens,
+                    usage={k: v for k, v in usage.items() if isinstance(v, (int, float, str))},
+                )), file=out)
+        return result
+
+    async def aclose(self):
+        await self.client.aclose()
+
+
 class JevScorer:
-    def __init__(self, cache_dir, usd, model, price, client=None):
+    def __init__(self, cache_dir, usd, model, price, client=None, calls_log=None):
+        from collections import Counter
+
         from jevcrawl.config import Config
         from jevcrawl.decide.cache import DecisionCache
         from jevcrawl.decide.client import DecisionClient
@@ -58,7 +96,9 @@ class JevScorer:
             model=model,
             price_per_mtok=price,
         )
-        self.client = client if client is not None else DecisionClient(self.cfg)
+        self.models = Counter()
+        self.calls = CallLog(client if client is not None else DecisionClient(self.cfg), calls_log, self.models)
+        self.client = self.calls
         self.cache = DecisionCache(Path(cache_dir) / "decisions.sqlite")
         self.stats = Stats()
         self.engine = Decider(
@@ -82,6 +122,10 @@ class JevScorer:
             link_priority(a, b, 0.5, depth, self.cfg.thresholds)
             for a, b in zip(out.targets, out.hubs, strict=True)
         ]
+
+    @property
+    def reported_cost(self):
+        return self.calls.reported
 
     def close(self):
         self.loop.run(self.client.aclose())

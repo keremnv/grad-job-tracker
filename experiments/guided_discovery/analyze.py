@@ -16,6 +16,20 @@ METRICS = {"collected": lambda x: x["yield_count"], "direct": lambda x: x["direc
 PAIRS = [("J+R", "E+R"), ("J", "E"), ("J+R", "J"), ("E+R", "E"), ("J-run", "J"), ("J-run", "R"), ("J+R", "R"), ("E+R", "R"), ("E", "H"), ("J", "H")]
 
 
+def signflip(diffs):
+    """Exact two-sided sign-flip permutation p-value for the mean paired difference (zeros kept)."""
+    from itertools import product
+
+    d = [x for x in diffs if x != 0]
+    if not d:
+        return 1.0
+    if len(d) > 20:
+        return None
+    obs = abs(sum(d))
+    hits = sum(abs(sum(s * x for s, x in zip(signs, d))) >= obs - 1e-12 for signs in product((1, -1), repeat=len(d)))
+    return hits / 2 ** len(d)
+
+
 def boot(diffs, n=4000, seed=7):
     rng = random.Random(seed)
     stats = sorted(mean(rng.choices(diffs, k=len(diffs))) for _ in range(n))
@@ -35,9 +49,13 @@ def main():
         cell[(x["arm"], x["budget"], x["group"])].append(x)
     groups = sorted({k[2] for k in cell})
     arms = sorted({k[0] for k in cell})
-    out = dict(n_groups=len(groups), arms=arms, per_arm={}, paired={}, stops={}, sensitivity={})
+    budgets = sorted({k[1] for k in cell})
+    missing = sorted({x.get("missing", "stop") for x in logs})
+    informative = sorted({g for (arm, b, g), xs in cell.items() if any(x["yield_count"] for x in xs)})
+    out = dict(n_groups=len(groups), arms=arms, budgets=budgets, missing=missing,
+               informative_employers=len(informative), per_arm={}, paired={}, stops={}, sensitivity={})
     for arm in arms:
-        for b in (5, 10, 20):
+        for b in budgets:
             row = {}
             for name, f in METRICS.items():
                 per = [mean(f(x) for x in cell[(arm, b, g)]) for g in groups if (arm, b, g) in cell]
@@ -49,21 +67,40 @@ def main():
             row["fallback_runs"] = sum(x["direct_fallback"] for x in xs)
             row["hub_missing_runs"] = sum(x["hub_missing"] for x in xs)
             row["observed_rows"] = sum(x["observed"] for x in xs)
+            row["misses"] = sum(x.get("misses", 0) for x in xs)
+            row["runs_with_miss"] = sum(x.get("misses", 0) > 0 for x in xs)
+            row["successor_misses"] = sum(x["direct"].get("misses", 0) + x["combined"].get("misses", 0) for x in xs)
+            if "direct_pos" in xs[0]:
+                row["class_balance"] = {k: sum(x[k] for x in xs) for k in (
+                    "direct_pos", "direct_neg", "direct_unknown", "hub_pos", "hub_neg", "hub_unknown")}
+            for key in ("rank_ap_direct", "rank_ap_useful"):
+                vals = [mean(x[key] for x in cell[(arm, b, g)]) for g in groups
+                        if (arm, b, g) in cell and cell[(arm, b, g)][0].get(key) is not None]
+                if vals:
+                    row[key] = dict(mean=mean(vals), n=len(vals))
             first = [next((i + 1 for i, t in enumerate(x["trace"]) if t.get("reward", 0) > 0), None) for x in xs if x["yield_count"] > 0]
             row["first_discovery_step_mean"] = mean(first) if first else None
             out["per_arm"][f"{arm}@{b}"] = row
+    metrics = dict(METRICS)
+    if any(x.get("rank_ap_direct") is not None for x in logs):
+        metrics["rank_ap_direct"] = lambda x: x["rank_ap_direct"]
+        metrics["rank_ap_useful"] = lambda x: x["rank_ap_useful"]
     for left, right in PAIRS:
-        for b in (5, 10, 20):
-            for name, f in METRICS.items():
+        for b in budgets:
+            for name, f in metrics.items():
                 d = []
                 for g in groups:
                     if (left, b, g) in cell and (right, b, g) in cell:
+                        if name.startswith("rank") and cell[(left, b, g)][0].get(name) is None:
+                            continue
                         d.append(mean(f(x) for x in cell[(left, b, g)]) - mean(f(x) for x in cell[(right, b, g)]))
                 if len(d) >= 2:
                     lo, hi = boot(d)
-                    out["paired"][f"{left} - {right} @{b} {name}"] = dict(mean_diff=mean(d), ci95=[lo, hi], n=len(d), wins=sum(v > 0 for v in d), losses=sum(v < 0 for v in d))
+                    out["paired"][f"{left} - {right} @{b} {name}"] = dict(
+                        mean_diff=mean(d), ci95=[lo, hi], n=len(d), wins=sum(v > 0 for v in d),
+                        losses=sum(v < 0 for v in d), p_signflip=signflip(d))
     # matched-row sensitivity: restrict to employers where every compared arm trained a direct model
-    for b in (10,):
+    for b in [x for x in budgets if x == 10]:
         ok = [g for g in groups if all(not any(x["direct_fallback"] for x in cell.get((arm, b, g), [])) for arm in ("J+R", "E+R") if (arm, b, g) in cell)]
         out["sensitivity"][f"employers_without_fallback@{b}"] = ok and len(ok)
     if a.graph:
@@ -94,7 +131,7 @@ def main():
         for g in groups:
             row = {}
             for arm in arms:
-                for b in (5, 10, 20):
+                for b in budgets:
                     xs = cell.get((arm, b, g), [])
                     if xs:
                         row[f"{arm}@{b}"] = dict(yield_mean=mean(x["yield_count"] for x in xs), requests_mean=mean(x["requests"] for x in xs), stops=dict(Counter(x["stop"] for x in xs)))

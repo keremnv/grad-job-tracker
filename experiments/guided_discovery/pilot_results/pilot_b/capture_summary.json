@@ -1,0 +1,106 @@
+{
+  "E01": {
+    "ledger_requests": 401,
+    "records": 389,
+    "ok_pages": 327,
+    "positives": 0,
+    "ambiguous_refs": 0,
+    "at_cap": true
+  },
+  "E02": {
+    "ledger_requests": 391,
+    "records": 370,
+    "ok_pages": 354,
+    "positives": 7,
+    "ambiguous_refs": 56,
+    "at_cap": false
+  },
+  "E03": {
+    "ledger_requests": 227,
+    "records": 205,
+    "ok_pages": 204,
+    "positives": 0,
+    "ambiguous_refs": 0,
+    "at_cap": false
+  },
+  "E04": {
+    "ledger_requests": 262,
+    "records": 181,
+    "ok_pages": 164,
+    "positives": 0,
+    "ambiguous_refs": 0,
+    "at_cap": false
+  },
+  "E05": {
+    "ledger_requests": 386,
+    "records": 350,
+    "ok_pages": 336,
+    "positives": 0,
+    "ambiguous_refs": 0,
+    "at_cap": false
+  },
+  "E06": {
+    "ledger_requests": 295,
+    "records": 286,
+    "ok_pages": 271,
+    "positives": 0,
+    "ambiguous_refs": 0,
+    "at_cap": false
+  },
+  "E07": {
+    "ledger_requests": 401,
+    "records": 394,
+    "ok_pages": 330,
+    "positives": 0,
+    "ambiguous_refs": 105,
+    "at_cap": true
+  },
+  "E08": {
+    "ledger_requests": 96,
+    "records": 142,
+    "ok_pages": 88,
+    "positives": 1,
+    "ambiguous_refs": 3,
+    "at_cap": false
+  },
+  "E09": {
+    "ledger_requests": 183,
+    "records": 174,
+    "ok_pages": 170,
+    "positives": 10,
+    "ambiguous_refs": 1,
+    "at_cap": false
+  },
+  "E10": {
+    "ledger_requests": 402,
+    "records": 336,
+    "ok_pages": 312,
+    "positives": 0,
+    "ambiguous_refs": 0,
+    "at_cap": true
+  },
+  "E11": {
+    "ledger_requests": 352,
+    "records": 461,
+    "ok_pages": 326,
+    "positives": 7,
+    "ambiguous_refs": 0,
+    "at_cap": false
+  },
+  "E12": {
+    "ledger_requests": 302,
+    "records": 264,
+    "ok_pages": 245,
+    "positives": 0,
+    "ambiguous_refs": 0,
+    "at_cap": false
+  },
+  "E13": {
+    "ledger_requests": 98,
+    "records": 74,
+    "ok_pages": 69,
+    "positives": 4,
+    "ambiguous_refs": 11,
+    "at_cap": false
+  }
+}

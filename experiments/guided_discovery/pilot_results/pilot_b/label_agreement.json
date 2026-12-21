@@ -1,0 +1,139 @@
+{
+  "sample1_rules_v2": {
+    "items": 240,
+    "unlabelled": 0,
+    "confusion": {
+      "rule=neg second=notposting": 114,
+      "rule=amb second=amb": 5,
+      "rule=neg second=neg": 76,
+      "rule=amb second=neg": 22,
+      "rule=amb second=pos": 6,
+      "rule=pos second=pos": 8,
+      "rule=pos second=amb": 1,
+      "rule=neg second=amb": 4,
+      "rule=pos second=neg": 4
+    },
+    "rule_precision": 0.6153846153846154,
+    "rule_recall": 0.5714285714285714,
+    "kappa_pos": 0.5683453237410074,
+    "positives_by_employer": {
+      "E02": {
+        "rule": 7,
+        "second": 5
+      },
+      "E09": {
+        "rule": 5,
+        "second": 5
+      },
+      "E11": {
+        "rule": 1,
+        "second": 2
+      },
+      "E13": {
+        "rule": 0,
+        "second": 2
+      }
+    }
+  },
+  "sample1_rules_v3_final": {
+    "items": 240,
+    "unlabelled": 0,
+    "confusion": {
+      "rule=neg second=notposting": 114,
+      "rule=amb second=amb": 6,
+      "rule=neg second=neg": 85,
+      "rule=amb second=neg": 17,
+      "rule=pos second=pos": 14,
+      "rule=neg second=amb": 4
+    },
+    "rule_precision": 1.0,
+    "rule_recall": 1.0,
+    "kappa_pos": 1.0,
+    "positives_by_employer": {
+      "E02": {
+        "rule": 5,
+        "second": 5
+      },
+      "E09": {
+        "rule": 5,
+        "second": 5
+      },
+      "E11": {
+        "rule": 2,
+        "second": 2
+      },
+      "E13": {
+        "rule": 2,
+        "second": 2
+      }
+    }
+  },
+  "holdout_rules_v3_initial": {
+    "items": 140,
+    "unlabelled": 0,
+    "confusion": {
+      "rule=neg second=neg": 45,
+      "rule=neg second=notposting": 70,
+      "rule=pos second=pos": 6,
+      "rule=amb second=neg": 13,
+      "rule=amb second=amb": 4,
+      "rule=pos second=neg": 1,
+      "rule=neg second=amb": 1
+    },
+    "rule_precision": 0.8571428571428571,
+    "rule_recall": 1.0,
+    "kappa_pos": 0.9193548387096777,
+    "positives_by_employer": {
+      "E02": {
+        "rule": 2,
+        "second": 2
+      },
+      "E09": {
+        "rule": 2,
+        "second": 2
+      },
+      "E11": {
+        "rule": 1,
+        "second": 1
+      },
+      "E13": {
+        "rule": 2,
+        "second": 1
+      }
+    }
+  },
+  "holdout_rules_v3_final": {
+    "items": 140,
+    "unlabelled": 0,
+    "confusion": {
+      "rule=neg second=neg": 45,
+      "rule=neg second=notposting": 70,
+      "rule=pos second=pos": 6,
+      "rule=amb second=neg": 14,
+      "rule=amb second=amb": 4,
+      "rule=neg second=amb": 1
+    },
+    "rule_precision": 1.0,
+    "rule_recall": 1.0,
+    "kappa_pos": 1.0,
+    "positives_by_employer": {
+      "E02": {
+        "rule": 2,
+        "second": 2
+      },
+      "E09": {
+        "rule": 2,
+        "second": 2
+      },
+      "E11": {
+        "rule": 1,
+        "second": 1
+      },
+      "E13": {
+        "rule": 1,
+        "second": 1
+      }
+    }
+  },
+  "note": "sample1: 240 items, seed 2112; holdout: 140 fresh items, seed 777. Second annotation by the same LLM agent that wrote the rules, recorded before reading the key. Rules v3 were derived from sample-1 disagreements; two later fixes were prompted by the holdout and by the positive review, so the 'final' rows are optimistic and 'holdout_rules_v3_initial' is the honest out-of-sample estimate."
+}

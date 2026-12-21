@@ -22,9 +22,11 @@ UK = re.compile(
     r"manchester|edinburgh|glasgow|cambridge|oxford|bristol|birmingham|leeds|belfast|cardiff|"
     r"newcastle|sheffield|nottingham|reading|southampton|liverpool|leicester|basingstoke|"
     r"milton keynes|warwick|coventry|bath|exeter|guildford|slough|swindon|aberdeen|dundee|"
-    r"brighton|york|derby|norwich|hull|stevenage|solihull|gaydon|halewood|whitley|"
+    r"brighton|(?<!new )york|derby|norwich|hull|stevenage|solihull|gaydon|halewood|whitley|"
     r"castle bromwich|banbury|crewe|warton|barrow|filton|rochester|bracknell|"
-    r"wokingham|maidenhead|croydon|canary wharf|london heathrow)\b",
+    r"wokingham|maidenhead|croydon|canary wharf|london heathrow|halifax|stockport|chester|harrogate|"
+    r"peterborough|ipswich|plymouth|portsmouth|luton|northampton|wolverhampton|sunderland|swansea|"
+    r"stirling|inverness|bournemouth|cheltenham|colchester|chelmsford|remote \(uk\))\b",
     re.I,
 )
 NON_UK = re.compile(
@@ -55,7 +57,7 @@ POSTING = re.compile(
     r"(?:jobs(?:\.eu)?\.lever\.co/[^/]+/[0-9a-f-]{30,}|greenhouse\.io/[^/]+/jobs/\d+|"
     r"jobs\.ashbyhq\.com/[^/]+/[0-9a-f-]{30,}|/JobDetail/|/job/[^/]+|/jobs/[^/?#]*\d[^/?#]*|"
     r"/vacanc(?:y|ies)/[^/?#]+|/job-details?/|/position/|/opportunit(?:y|ies)/[^/?#]+|"
-    r"icims\.com/jobs/\d+|apply\.workable\.com/[^/]+/j/\w+|successfactors\.eu/.*[?&]career_job_req_id=|/Job/\w|/job\?|[?&]jid=)",
+    r"icims\.com/jobs/\d+|apply\.workable\.com/[^/]+/j/\w+|successfactors\.eu/.*[?&]career_job_req_id=|/Job/\w|/job\?|[?&]jid=|[?&]gh_jid=\d+)",
     re.I,
 )
 INDEX_ONLY = re.compile(r"/(?:search-jobs|jobs|vacancies|job-search|opportunities)/?(?:[?#].*)?$", re.I)
@@ -66,7 +68,8 @@ def key_for(url):
     path = u.path.rstrip("/")
     for pat, fmt in [
         (r"jobs(?:\.eu)?\.lever\.co/([^/]+)/([0-9a-f-]{30,})", "lever:{0}:{1}"),
-        (r"greenhouse\.io/([^/]+)/jobs/(\d+)", "gh:{0}:{1}"),
+        (r"greenhouse\.io/[^/]+/jobs/(\d+)", "gh:{0}"),
+        (r"[?&]gh_jid=(\d+)", "gh:{0}"),
         (r"jobs\.ashbyhq\.com/([^/]+)/([0-9a-f-]{30,})", "ashby:{0}:{1}"),
     ]:
         m = re.search(pat, url)
@@ -92,31 +95,60 @@ def slug_words(url):
     return " ".join(re.split(r"[-_/]+", urlsplit(url).path.lower()))
 
 
-def judge(title, rest, url="", detail=False):
-    """Return ('pos'|'amb'|'neg'). Early-career and technical wording must come from the
-    posting's own title or URL slug, because row context overlaps neighbouring rows. On a
-    posting page the first 400 characters of its own text may also evidence the technical family."""
-    head = f"{title or ''} {slug_words(url)}"
+ELIGIBLE = re.compile(
+    r"\b(?:right|eligib\w*|able|authori[sz]ed|permission|entitled)\s+to\s+work\s+in\s+the\s+(?:uk|united kingdom)\b|"
+    r"\bunited kingdom security vetting\b|\buk (?:security clearance|national security vetting)\b",
+    re.I,
+)
+RULES_VERSION = 3
+
+
+def mask(text, employer):
+    """Hide the employer's own name (it may contain a place, e.g. a city) before location tests."""
+    for term in sorted(employer or (), key=len, reverse=True):
+        text = re.sub(rf"(?<!\w){re.escape(term)}(?!\w)", "EMPLOYER", text, flags=re.I)
+    return text
+
+
+def judge(title, rest, url="", detail=False, employer=(), location=None, body=""):
+    """Return ('pos'|'amb'|'neg').
+
+    Early-career and technical wording must come from the posting's own title or URL slug, because
+    row context overlaps neighbouring rows and page chrome. The employer's own name is masked first.
+    Rows: UK location from the row text (first 200 characters); a non-UK place vetoes it unless the
+    UK is named. Posting pages: the declared JSON-LD location decides when present; otherwise the
+    text just after the title, where a multi-city list including a UK place counts; otherwise an
+    explicit UK right-to-work or UK security-vetting requirement anywhere in the posting.
+    Rules version 3 (version 2 also read the technical family from the first 400 characters and the
+    location from the first 1500, which let site banners and the employer's name decide)."""
+    title, rest, body = mask(title or "", employer), mask(rest or "", employer), mask(body or "", employer)
+    head = f"{title} {slug_words(url)}"
     early = bool(EARLY.search(head))
-    tech = bool(TECH.search(head)) or (detail and bool(TECH.search(rest[:400])))
-    whole = (f"{title} {rest}" if detail else f"{title} {rest[:200]}") + f" {slug_words(url)}"
-    uk = bool(UK.search(whole)) and not (
-        NON_UK.search(whole) and not re.search(r"\b(?:uk|united kingdom)\b", whole, re.I)
-    )
+    tech = bool(TECH.search(head))
+    if detail:
+        if location and location.strip(' "[]{}'):
+            uk = bool(UK.search(location) or re.search(r'"(?:GB|GBR)"', location))
+        else:
+            uk = bool(UK.search(f"{rest} {slug_words(url)}")) or bool(ELIGIBLE.search(body))
+    else:
+        whole = f"{title} {rest[:200]} {slug_words(url)}"
+        uk = bool(UK.search(whole)) and not (
+            NON_UK.search(whole) and not re.search(r"\b(?:uk|united kingdom)\b", whole, re.I)
+        )
     senior = bool(SENIOR.search(title or "")) and not EARLY.search(title or "")
     if not (early and tech) or senior:
         return "neg", ""
     return ("pos" if uk else "amb"), f"uk={uk}"
 
 
-def page_text(html):
+def page_text(html, limit=1500):
     tree = HTMLParser(html)
     for sel in ("script", "style", "nav", "footer", "header", "noscript"):
         for node in tree.css(sel):
             node.decompose()
     h1 = tree.css_first("h1")
     body = " ".join((tree.body.text(separator=" ") if tree.body else "").split())
-    return (h1.text(strip=True) if h1 else ""), body[:1500]
+    return (h1.text(strip=True) if h1 else ""), body[:limit]
 
 
 def jsonld_postings(html):
@@ -131,7 +163,24 @@ def jsonld_postings(html):
     return out
 
 
-def annotate_page(folder, rec):
+def clean_title(tag):
+    """'Job Application for X at Y' / 'X | Careers | Y' / 'X - 123 - Y' -> 'X'."""
+    tag = re.sub(r"^job application for\s+", "", tag or "", flags=re.I)
+    return re.split(r"\s+[|\u2013\u2014-]\s+|\s+job details\b", tag, maxsplit=1, flags=re.I)[0].strip()
+
+
+def window_after(body, titles, size=120):
+    """Text that follows the first title found in the body (where postings put their location)."""
+    low = body.lower()
+    for title in titles:
+        probe = " ".join((title or "").split())[:40].lower()
+        i = low.find(probe) if len(probe) >= 8 else -1
+        if i >= 0:
+            return body[i + len(probe): i + len(probe) + size]
+    return body[:size]
+
+
+def annotate_page(folder, rec, employer=()):
     """Return (targets, ambiguous) key lists for one captured record."""
     if rec["state"] == "failed" or "file" not in rec:
         return [], []
@@ -141,21 +190,20 @@ def annotate_page(folder, rec):
     targets, amb = [], []
     posts = jsonld_postings(html)
     if posts or is_posting_url(final):
-        h1, body = page_text(html)
-        title = h1 or rec.get("title", "")
-        extra = ""
-        for p in posts:
-            title = title or str(p.get("title", ""))
-            loc = json.dumps(p.get("jobLocation", ""))[:300]
-            extra += f" {loc} {p.get('employmentType', '')}"
-        verdict, _ = judge(title, f"{extra} {body}", final, detail=True)
+        h1, body = page_text(html, 12000)
+        declared = next((str(p.get("title", "")) for p in posts if p.get("title")), "")
+        tag = rec.get("title", "") if rec.get("title", "") not in ("", "page_title") else ""
+        title = declared or clean_title(tag) or h1
+        location = " ".join(json.dumps(p.get("jobLocation", ""))[:300] for p in posts if p.get("jobLocation"))
+        near = window_after(body, [declared, clean_title(tag), h1])
+        verdict, _ = judge(title, near, final, detail=True, employer=employer, location=location or None, body=body)
         (targets if verdict == "pos" else amb if verdict == "amb" else []).append(key_for(final))
     elif rec["state"] in ("ok", "partial"):
         page = segment_html(html, url, final_url=final)
         for a in page.links:
             if not is_posting_url(a.url):
                 continue
-            verdict, _ = judge(a.text, a.context, a.url)
+            verdict, _ = judge(a.text, a.context, a.url, employer=employer)
             if verdict == "pos":
                 targets.append(key_for(a.url))
             elif verdict == "amb":
@@ -175,7 +223,7 @@ def main():
         site = json.loads(site_file.read_text())
         n_t = n_a = 0
         for rec in site["records"]:
-            t, am = annotate_page(a.captures, rec)
+            t, am = annotate_page(a.captures, rec, site.get("redact", []))
             t = [k for k in t if k not in drop] + add.get(rec["url"], [])
             rec["targets"], rec["ambiguous"] = sorted(set(t)), am
             n_t += len(rec["targets"]); n_a += len(am)

@@ -1,0 +1,51 @@
+{
+  "sizes": {
+    "A": 11076,
+    "B": 7066,
+    "C": 6920
+  },
+  "pairs": {
+    "A-B": {
+      "shared": 6402,
+      "only_first": 4674,
+      "only_second": 664,
+      "identical": 0.6246485473289597,
+      "within_0.01": 0.8427054045610747,
+      "within_0.05": 0.9654795376444861,
+      "mean_abs_diff": 0.008980006248047486,
+      "max_abs_diff": 0.38,
+      "spearman": 0.9717408411530167,
+      "models": [
+        "typesafe/jev-1.16-20261216"
+      ]
+    },
+    "A-C": {
+      "shared": 6296,
+      "only_first": 4780,
+      "only_second": 624,
+      "identical": 0.6270648030495553,
+      "within_0.01": 0.8397395171537484,
+      "within_0.05": 0.9628335451080051,
+      "mean_abs_diff": 0.009037484116899619,
+      "max_abs_diff": 0.51,
+      "spearman": 0.9744378105448293,
+      "models": [
+        "typesafe/jev-1.16-20261216"
+      ]
+    },
+    "B-C": {
+      "shared": 6232,
+      "only_first": 834,
+      "only_second": 688,
+      "identical": 0.6238767650834403,
+      "within_0.01": 0.8445121951219512,
+      "within_0.05": 0.9661424903722722,
+      "mean_abs_diff": 0.008674582798459564,
+      "max_abs_diff": 0.26,
+      "spearman": 0.9751430530587224,
+      "models": [
+        "typesafe/jev-1.16-20261216"
+      ]
+    }
+  }
+}

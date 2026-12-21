@@ -5,6 +5,7 @@ import hashlib
 import json
 import random
 import re
+import shutil
 from pathlib import Path
 from statistics import mean
 
@@ -54,7 +55,20 @@ def heuristic(text):
     )
 
 
-def crawl(site, arm, seed, budget, cap, scorer=None, trained=None):
+def balance(rows):
+    """Training-row class balance: positive, negative and unknown counts for both labels."""
+    out = {}
+    for name, col in (("direct", 1), ("hub", 2)):
+        ys = [r[col] for r in rows]
+        out.update({f"{name}_pos": ys.count(1), f"{name}_neg": ys.count(0), f"{name}_unknown": ys.count(None)})
+    return out
+
+
+def crawl(site, arm, seed, budget, cap, scorer=None, trained=None, missing="stop"):
+    """missing="stop" ends the run at an uncaptured page (pilot A protocol). missing="skip"
+    charges one request, reveals nothing, labels the row unknown and continues (sensitivity)."""
+    if missing not in ("stop", "skip"):
+        raise ValueError(missing)
     rng = random.Random(f"{site['group']}/{seed}")
     mode = arm
     if arm == "J-run":
@@ -63,7 +77,7 @@ def crawl(site, arm, seed, budget, cap, scorer=None, trained=None):
     queue = {site["root"]: (0, None, 0)}
     seen, examples, trace = {}, [], []
     known = set(site.get("known", []))
-    found = set()
+    found, misses = set(), []
     used = size = 0
     stop = "empty"
     while queue:
@@ -82,9 +96,19 @@ def crawl(site, arm, seed, budget, cap, scorer=None, trained=None):
         _, feat, depth = queue.pop(url)
         page = site["pages"].get(url)
         if page is None:
-            stop = "uncaptured"
-            trace.append(dict(event, state=stop))
-            break
+            misses.append(url)
+            if missing == "stop":
+                stop = "uncaptured"
+                trace.append(dict(event, state=stop))
+                break
+            used += 1
+            trace.append(dict(event, reward=0, state="uncaptured", used=used, size=size))
+            if feat is not None:
+                examples.append((feat, url))
+            if used >= budget or size >= cap:
+                stop = "budget"
+                break
+            continue
         if page["requests"] < 1 or page["bytes"] < 0:
             raise ValueError("bad ledger")
         if used + page["requests"] > budget or size + page["bytes"] > cap:
@@ -122,7 +146,7 @@ def crawl(site, arm, seed, budget, cap, scorer=None, trained=None):
             scores = [heuristic(t) if mode == "H" else 0 for t in texts]
         for u, t, s in zip(fresh, texts, scores, strict=True):
             queue[u] = (float(s), t, depth + 1)
-    rows = [(t, direct(seen[u]), hub(u, seen)) for t, u in examples]
+    rows = [(t, direct(seen[u]) if u in seen else None, hub(u, seen)) for t, u in examples]
     return dict(
         group=site["group"],
         arm=arm,
@@ -132,9 +156,53 @@ def crawl(site, arm, seed, budget, cap, scorer=None, trained=None):
         requests=used,
         size=size,
         stop=stop,
+        missing=missing,
+        misses=len(misses),
         yield_count=len(found),
         trace=trace,
     ), rows
+
+
+_RANK = {}
+
+
+def ranking_set(site):
+    """Policy-independent link set of one employer for the successor ranking check.
+
+    Breadth-first from the root over the captured graph. Each link target appears once, with the
+    learner features of its first occurrence. direct: the captured target lists a verified
+    opportunity (1), is an ok page without one (0), else unknown. useful: direct, or a target
+    page within two further hops of the captured graph (1); 0 when direct is 0 and no such page
+    is captured. Uncaptured links stay unknown, so this measures ranking over what the graph labels.
+    """
+    key = id(site)
+    if key not in _RANK:
+        pages = site["pages"]
+        depth, order, texts, targets = {site["root"]: 0}, [site["root"]], [], []
+        for u in order:
+            for pos, x in enumerate(pages.get(u, {}).get("links", [])):
+                v = x["url"]
+                if v not in depth:
+                    depth[v] = depth[u] + 1
+                    order.append(v)
+                    texts.append(redact(features(x, depth[v], pos), site))
+                    targets.append(v)
+        d = [direct(pages[v]) if v in pages else None for v in targets]
+        useful = [1 if y == 1 or hub(v, pages) == 1 else (0 if y == 0 else None) for v, y in zip(targets, d)]
+        _RANK[key] = (texts, d, useful)
+    return _RANK[key]
+
+
+def ranking_ap(scorer, site, column):
+    from sklearn.metrics import average_precision_score
+
+    texts, *labels = ranking_set(site)
+    ys = labels[column - 1]
+    keep = [i for i, y in enumerate(ys) if y is not None]
+    if not any(ys[i] == 1 for i in keep) or all(ys[i] == 1 for i in keep):
+        return None
+    scores = list(scorer([texts[i] for i in keep]))
+    return float(average_precision_score([ys[i] for i in keep], scores))
 
 
 def train(rows, column=1):
@@ -158,8 +226,8 @@ def train(rows, column=1):
     return lambda texts: model.predict_proba(texts)[:, 1]
 
 
-def evaluate(sites, arm, scorer, seed, budget, cap):
-    runs = [crawl(s, arm, seed, budget, cap, scorer) for s in sites]
+def evaluate(sites, arm, scorer, seed, budget, cap, missing="stop"):
+    runs = [crawl(s, arm, seed, budget, cap, scorer, missing=missing) for s in sites]
     for group in sorted({s["group"] for s in sites}):
         rows = [row for log, items in runs if log["group"] != group for row in items]
         direct_model = train(rows)
@@ -183,13 +251,18 @@ def evaluate(sites, arm, scorer, seed, budget, cap):
                     budget,
                     cap,
                     trained=model,
+                    missing=missing,
                 )
                 log[tag] = result
+            fallback = lambda texts: [heuristic(t) for t in texts]  # noqa: E731
             log.update(
+                rank_ap_direct=ranking_ap(direct_model or fallback, site, 1),
+                rank_ap_useful=ranking_ap(combined, site, 2),
                 direct_fallback=direct_model is None,
                 hub_missing=hub_model is None,
                 observed=len(items),
                 unknown_hub=sum(r[2] is None for r in items),
+                **balance(items),
             )
             yield log
 
@@ -203,7 +276,14 @@ def main():
     p.add_argument("--jev-usd", type=float)
     p.add_argument("--price", type=float)
     p.add_argument("--model")
+    p.add_argument("--arms", help="comma list (default: every configured arm); E needs --mini, J needs --jev-usd")
+    p.add_argument("--budgets", default="5,10,20")
+    p.add_argument("--seeds", default="41,42,43", help="stochastic arms use all; deterministic arms the first")
+    p.add_argument("--missing", choices=("stop", "skip"), default="stop")
+    p.add_argument("--jev-cache", type=Path, help="existing decisions.sqlite to copy in (the source is not modified)")
     args = p.parse_args()
+    budgets = [int(x) for x in args.budgets.split(",")]
+    seeds = [int(x) for x in args.seeds.split(",")]
     sites = json.loads(args.graph.read_text()) if args.graph else fixtures()
     if len({s["group"] for s in sites}) < 2:
         raise ValueError("need distinct groups")
@@ -215,23 +295,31 @@ def main():
     if args.jev_usd is not None:
         if not (args.graph and args.model and args.price and args.mini):
             p.error("J requires graph, model, price and MiniLM")
-        jev = JevScorer(args.out, args.jev_usd, args.model, args.price)
+        if args.jev_cache:
+            shutil.copyfile(args.jev_cache, args.out / "decisions.sqlite")
+        jev = JevScorer(args.out, args.jev_usd, args.model, args.price, calls_log=args.out / "jev_calls.jsonl")
         arms["J"] = arms["J+R"] = arms["J-run"] = jev
+    if args.arms:
+        wanted = args.arms.split(",")
+        if set(wanted) - set(arms):
+            p.error(f"arm not configured: {sorted(set(wanted) - set(arms))}")
+        arms = {a: arms[a] for a in wanted}
     summary = dict(
         kind="external" if args.graph else "synthetic",
         cap=args.cap,
+        missing=args.missing,
+        budgets=budgets,
+        seeds=seeds,
         digest=hashlib.sha256(json.dumps(sites, sort_keys=True).encode()).hexdigest(),
         results=[],
     )
     try:
         with (args.out / "private.jsonl").open("w") as out:
             for arm, scorer in arms.items():
-                for b in (5, 10, 20):
+                for b in budgets:
                     logs = []
-                    for seed in (
-                        [41, 42, 43] if arm in ("R", "E+R", "J+R", "J-run") else [41]
-                    ):
-                        for log in evaluate(sites, arm, scorer, seed, b, args.cap):
+                    for seed in seeds if arm in ("R", "E+R", "J+R", "J-run") else seeds[:1]:
+                        for log in evaluate(sites, arm, scorer, seed, b, args.cap, args.missing):
                             print(json.dumps(log), file=out)
                             logs.append(log)
                     row = dict(
@@ -244,13 +332,22 @@ def main():
                         fallbacks=sum(x["direct_fallback"] for x in logs),
                         unknown_hub=sum(x["unknown_hub"] for x in logs),
                         rows=sum(x["observed"] for x in logs),
+                        misses=sum(x["misses"] for x in logs),
+                        uncaptured_stops=sum(x["stop"] == "uncaptured" for x in logs),
+                        **{k: sum(x[k] for x in logs) for k in balance([])},
                     )
                     summary["results"].append(row)
                     print(row, flush=True)
     finally:
         if jev:
             summary.update(
-                jev_model=args.model, estimated_usd=jev.engine.cost.spent_usd
+                jev_model=args.model,
+                estimated_usd=jev.engine.cost.spent_usd,
+                jev_calls=jev.engine.cost.calls,
+                jev_input_tokens=jev.engine.cost.input_tokens,
+                jev_cache_hits=jev.engine.cost.cache_hits,
+                jev_models_answered=dict(jev.models),
+                jev_reported_cost_usd=jev.reported_cost,
             )
             jev.close()
     (args.out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")

@@ -1,0 +1,310 @@
+{
+  "graph_sha256": "f439ca9198681ad1c1dbab1cef00ea0584af916b38f94aae460ff9d36bbfd474",
+  "sites": [
+    {
+      "id": "E01",
+      "pages": 389,
+      "states": {
+        "ok": 327,
+        "failed": 54,
+        "unresolved": 8
+      },
+      "requests": 417,
+      "bytes": 81780516,
+      "unique_links": 1409,
+      "links_captured": 389,
+      "root_outlinks": 78,
+      "root_outlinks_captured": 78,
+      "hosts": null,
+      "pages_with_targets": 0,
+      "unique_opportunities": 0,
+      "target_refs": 0,
+      "target_depths": [],
+      "max_reached_depth": 5,
+      "redact_terms": 3
+    },
+    {
+      "id": "E02",
+      "pages": 370,
+      "states": {
+        "ok": 354,
+        "unresolved": 1,
+        "failed": 15
+      },
+      "requests": 392,
+      "bytes": 69188222,
+      "unique_links": 1014,
+      "links_captured": 370,
+      "root_outlinks": 53,
+      "root_outlinks_captured": 53,
+      "hosts": null,
+      "pages_with_targets": 11,
+      "unique_opportunities": 7,
+      "target_refs": 11,
+      "target_depths": [
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "max_reached_depth": 6,
+      "redact_terms": 6
+    },
+    {
+      "id": "E03",
+      "pages": 205,
+      "states": {
+        "ok": 204,
+        "unresolved": 1
+      },
+      "requests": 215,
+      "bytes": 94104607,
+      "unique_links": 259,
+      "links_captured": 205,
+      "root_outlinks": 26,
+      "root_outlinks_captured": 26,
+      "hosts": null,
+      "pages_with_targets": 0,
+      "unique_opportunities": 0,
+      "target_refs": 0,
+      "target_depths": [],
+      "max_reached_depth": 5,
+      "redact_terms": 3
+    },
+    {
+      "id": "E04",
+      "pages": 181,
+      "states": {
+        "ok": 164,
+        "failed": 5,
+        "unresolved": 12
+      },
+      "requests": 251,
+      "bytes": 30284506,
+      "unique_links": 369,
+      "links_captured": 181,
+      "root_outlinks": 33,
+      "root_outlinks_captured": 33,
+      "hosts": null,
+      "pages_with_targets": 0,
+      "unique_opportunities": 0,
+      "target_refs": 0,
+      "target_depths": [],
+      "max_reached_depth": 5,
+      "redact_terms": 4
+    },
+    {
+      "id": "E05",
+      "pages": 350,
+      "states": {
+        "ok": 336,
+        "failed": 9,
+        "unresolved": 5
+      },
+      "requests": 370,
+      "bytes": 76810222,
+      "unique_links": 1701,
+      "links_captured": 350,
+      "root_outlinks": 105,
+      "root_outlinks_captured": 105,
+      "hosts": null,
+      "pages_with_targets": 0,
+      "unique_opportunities": 0,
+      "target_refs": 0,
+      "target_depths": [],
+      "max_reached_depth": 6,
+      "redact_terms": 3
+    },
+    {
+      "id": "E06",
+      "pages": 286,
+      "states": {
+        "ok": 271,
+        "failed": 14,
+        "unresolved": 1
+      },
+      "requests": 287,
+      "bytes": 25036895,
+      "unique_links": 445,
+      "links_captured": 286,
+      "root_outlinks": 54,
+      "root_outlinks_captured": 54,
+      "hosts": null,
+      "pages_with_targets": 0,
+      "unique_opportunities": 0,
+      "target_refs": 0,
+      "target_depths": [],
+      "max_reached_depth": 4,
+      "redact_terms": 3
+    },
+    {
+      "id": "E07",
+      "pages": 394,
+      "states": {
+        "ok": 330,
+        "failed": 58,
+        "partial": 1,
+        "unresolved": 5
+      },
+      "requests": 413,
+      "bytes": 89194666,
+      "unique_links": 1349,
+      "links_captured": 394,
+      "root_outlinks": 57,
+      "root_outlinks_captured": 57,
+      "hosts": null,
+      "pages_with_targets": 0,
+      "unique_opportunities": 0,
+      "target_refs": 0,
+      "target_depths": [],
+      "max_reached_depth": 4,
+      "redact_terms": 3
+    },
+    {
+      "id": "E08",
+      "pages": 142,
+      "states": {
+        "ok": 88,
+        "failed": 54
+      },
+      "requests": 142,
+      "bytes": 5144115,
+      "unique_links": 401,
+      "links_captured": 141,
+      "root_outlinks": 30,
+      "root_outlinks_captured": 30,
+      "hosts": null,
+      "pages_with_targets": 1,
+      "unique_opportunities": 1,
+      "target_refs": 1,
+      "target_depths": [
+        [
+          2,
+          1
+        ]
+      ],
+      "max_reached_depth": 12,
+      "redact_terms": 4
+    },
+    {
+      "id": "E09",
+      "pages": 174,
+      "states": {
+        "ok": 170,
+        "failed": 4
+      },
+      "requests": 181,
+      "bytes": 20089152,
+      "unique_links": 225,
+      "links_captured": 174,
+      "root_outlinks": 43,
+      "root_outlinks_captured": 43,
+      "hosts": null,
+      "pages_with_targets": 41,
+      "unique_opportunities": 10,
+      "target_refs": 221,
+      "target_depths": [
+        [
+          1,
+          13
+        ],
+        [
+          2,
+          28
+        ]
+      ],
+      "max_reached_depth": 5,
+      "redact_terms": 5
+    },
+    {
+      "id": "E10",
+      "pages": 336,
+      "states": {
+        "ok": 312,
+        "unresolved": 3,
+        "failed": 18,
+        "partial": 3
+      },
+      "requests": 401,
+      "bytes": 184743216,
+      "unique_links": 2156,
+      "links_captured": 336,
+      "root_outlinks": 108,
+      "root_outlinks_captured": 108,
+      "hosts": null,
+      "pages_with_targets": 0,
+      "unique_opportunities": 0,
+      "target_refs": 0,
+      "target_depths": [],
+      "max_reached_depth": 4,
+      "redact_terms": 6
+    },
+    {
+      "id": "E11",
+      "pages": 461,
+      "states": {
+        "ok": 326,
+        "partial": 1,
+        "failed": 133,
+        "unresolved": 1
+      },
+      "requests": 470,
+      "bytes": 108187576,
+      "unique_links": 2920,
+      "links_captured": 461,
+      "root_outlinks": 131,
+      "root_outlinks_captured": 131,
+      "hosts": null,
+      "pages_with_targets": 4,
+      "unique_opportunities": 7,
+      "target_refs": 7,
+      "target_depths": [
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "max_reached_depth": 4,
+      "redact_terms": 6
+    },
+    {
+      "id": "E12",
+      "pages": 264,
+      "states": {
+        "ok": 245,
+        "failed": 19
+      },
+      "requests": 286,
+      "bytes": 36786966,
+      "unique_links": 497,
+      "links_captured": 264,
+      "root_outlinks": 106,
+      "root_outlinks_captured": 106,
+      "hosts": null,
+      "pages_with_targets": 0,
+      "unique_opportunities": 0,
+      "target_refs": 0,
+      "target_depths": [],
+      "max_reached_depth": 4,
+      "redact_terms": 3
+    }
+  ],
+  "totals": {
+    "employers": 12,
+    "pages": 3552,
+    "requests": 3825,
+    "bytes": 821350659,
+    "employers_with_targets": 4,
+    "unique_opportunities": 25,
+    "median_link_capture_rate": 0.35825623318429767,
+    "mean_root_outlink_capture": 1.0
+  }
+}
