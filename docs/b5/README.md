@@ -10,14 +10,14 @@ Keep systemd as the process trigger and PostgreSQL as scheduling state. No new w
 
 | Work type | Initial policy proposal |
 | --- | --- |
-| Monitored ATS enumeration | Preserve daily collection and existing provider constraints. |
-| Established employer/programme resource | Daily for application/timing pages; lower-frequency for stable hubs; configurable plan. Use conditional requests where appropriate. |
+| Monitored ATS enumeration | Daily outside configured peak recruitment periods, twice daily during peak periods; preserve existing provider constraints and budgets. |
+| Established employer/programme resource | Daily for active application/timing pages, twice daily during relevant peak periods; lower-frequency for stable hubs. Use conditional requests where appropriate. |
 | Directory candidate discovery | Preserve the existing deterministic scheduler, including 60% reserved unprobed slots where available and 40% prioritised slots, as documented. |
 | New employer exploration | One bounded Jev investigation when selected, prioritise useful verified resource/ATS handoffs. |
-| Rediscovery | Occasional scheduled revisit of selected employer roots or when established routes materially change/fail; initially a configurable slower cadence such as weekly or fortnightly. |
+| Rediscovery | Bounded Jev-guided exploration of selected employer roots/hubs to discover new programme pages, boards or application routes; slower configurable cadence such as weekly or fortnightly and on material route change or failure. Ordinary known-resource checks use deterministic fetching without Jev. |
 | Browser rendering | Only for a selected resource when simpler acquisition is inadequate. Schedule and count separately under the same resource caps. |
 
-The cadence examples are initial engineering defaults to qualify, not universal guarantees; adjust from measured freshness and resource use. Do not start an independent crawler schedule that competes unboundedly with known-source monitoring. The ATS directory scheduler's explore/priority split is distinct from Jev's limited link-level random exploration.
+The cadence examples are initial engineering defaults to qualify, not universal guarantees; adjust from measured freshness and resource use. The owner prefers twice-daily known-source monitoring during peak recruitment periods. Keep peak windows configurable globally and per plan; dates and timer offsets remain to be set during implementation. Do not infer peak windows from absence or use a learned revisit policy. Do not start an independent crawler schedule that competes unboundedly with known-source monitoring. The ATS directory scheduler's explore/priority split is distinct from Jev's limited link-level random exploration.
 
 ## Minimal policy and operational contract
 
