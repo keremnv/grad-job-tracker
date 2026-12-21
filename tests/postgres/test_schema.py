@@ -11,7 +11,7 @@ except ImportError:
 
 from jobwatch.identity import exact_url, loose_url
 from jobwatch.postgres.evidence import encode_evidence
-from support import DOMAIN_TABLES, DatabaseTest, actor, posting, run, source, version
+from support import DOMAIN_TABLES, ONTOLOGY_TABLES, DatabaseTest, actor, posting, run, source, version
 
 
 class SchemaTests(DatabaseTest):
@@ -19,7 +19,7 @@ class SchemaTests(DatabaseTest):
         key, _, _ = self.seed(description='Distributed Python systems and compilers')
         with self.target.connect('jobwatch_owner') as conn:
             tables = {r['tablename'] for r in conn.execute("SELECT tablename FROM pg_tables WHERE schemaname='jobwatch'")}
-            self.assertEqual(tables, set(DOMAIN_TABLES) | {'schema_migrations','embedding_chunks'})
+            self.assertEqual(tables, set(DOMAIN_TABLES + ONTOLOGY_TABLES) | {'schema_migrations','embedding_chunks'})
             views = {r['viewname'] for r in conn.execute("SELECT viewname FROM pg_views WHERE schemaname='jobwatch'")}
             self.assertEqual(views, {'source_health', 'research_postings', 'opportunity_workflow', 'operational_postings',
                                      'posting_deadline_claims', 'posting_deadline_claims_distinct',
