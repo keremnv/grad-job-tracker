@@ -48,6 +48,18 @@ These are logical roles. Reuse existing records where they satisfy the contract.
 
 **Research proposal.** Compare a fixed structured similarity baseline with separate estimates from text, path and platform neighbours combined by a regularised predictor. Compare against the same predictor without retrieval. Hold the acquisition policy and eligible history fixed. Evaluate link traversal on unseen employers and revisit decisions on later windows with an independent observation reference. Exclude future outcomes and self-matches when constructing training features. Explore learned embeddings and graph matching only if the simpler comparisons justify them. No new package is selected by this decision.
 
+### Discovery research priority after pilot A · 21 December 2026
+
+**Priority.** Keep Jev-guided exploration and the independent learner trained on verified outcomes as the central experiment. Jev scores may steer collection. Exclude them and selection metadata from learner inputs. Evaluate the learner with Jev disconnected. Keep the production scheduler and source approval rules unchanged.
+
+**Evidence.** [Pilot A report](https://github.com/keremnv/grad-job-tracker/blob/experiments/d1-real-pilot/experiments/guided_discovery/pilot_results/REPORT.md) and [paired estimates](https://github.com/keremnv/grad-job-tracker/blob/experiments/d1-real-pilot/experiments/guided_discovery/pilot_results/pilot_a/analysis.json). At ten requests per employer Jev reached 11 openings and the keyword baseline 10. Ten were on one employer's page. Only two employers exposed positives. Median link-target capture was 32%. No employer had fully trained direct models across every seed of both mixed policies at ten requests. No conclusion about superior learning or reliable lift over rules follows.
+
+**Next proposal.** First audit existing traces with the policy hidden. Label official recruitment destinations, verified ATS handoffs and early-career hubs independently of live opening counts. Count a directly evidenced, empty recruitment portal as a source hit with zero new vacancies. Distinguish observed links to blocked portals from successful visits. Compare the share of employers reached, requests to first hit, unsupported matches, missing captures and unique openings separately. A hub label grounded in a witnessed downstream path remains a separate target. Audit the union of chosen routes for missing snapshots and rerun on a common frozen graph. Never treat an uncaptured destination as irrelevant. Keep the original vacancy comparison intact.
+
+For collection, benchmark Jev against rules with a shared frontier and comparable request, byte and inference accounting. For transfer, preserve J+R versus E+R and add rules with the same exploration probability. Require an adequately distributed set of verified positives, audited negatives and a comparison of trained models before interpreting successor quality. Label fallback results separately. Keep source discovery and vacancy discovery as distinct outcomes. No new calls or paid comparison are authorised by this entry.
+
+**Deferred.** CBRkit sequence and graph comparison, Hivegent-style automatic configuration, TabR and learned retrieval, automated relational feature generation, multilevel models, structural bandits and relational deep learning. Preserve observed navigation paths and as-of evidence so these can be tested later. Revisit retrieval if repeated, comparable past routes exist and the local learner misses paths that past experience could resolve.
+
 ## D · Knowledge integration
 
 - **D1** Experiment with making the ontology authoritative for selected domain definitions and constraints. PostgreSQL remains the operational system of record.
