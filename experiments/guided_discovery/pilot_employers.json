@@ -1,0 +1,135 @@
+[
+ {
+  "group": "monzo",
+  "name": "Monzo",
+  "root": "https://monzo.com/",
+  "redact": [
+   "Monzo",
+   "monzo",
+   "monzo.com"
+  ]
+ },
+ {
+  "group": "cambridge-consultants",
+  "name": "Cambridge Consultants",
+  "root": "https://www.cambridgeconsultants.com/",
+  "redact": [
+   "Cambridge Consultants",
+   "CambridgeConsultants",
+   "cambridge consultants",
+   "cambridgeconsultants",
+   "cambridgeconsultants.com",
+   "www.cambridgeconsultants.com"
+  ]
+ },
+ {
+  "group": "hyperexponential",
+  "name": "hyperexponential",
+  "root": "https://www.hyperexponential.com/",
+  "redact": [
+   "hyperexponential",
+   "hyperexponential.com",
+   "www.hyperexponential.com"
+  ]
+ },
+ {
+  "group": "ocado",
+  "name": "Ocado",
+  "root": "https://careers.ocadogroup.com/",
+  "redact": [
+   "Ocado",
+   "careers.ocadogroup.com",
+   "ocado",
+   "ocadogroup"
+  ]
+ },
+ {
+  "group": "canonical",
+  "name": "Canonical",
+  "root": "https://canonical.com/",
+  "redact": [
+   "Canonical",
+   "canonical",
+   "canonical.com"
+  ]
+ },
+ {
+  "group": "jlr",
+  "name": "JLR",
+  "root": "https://careers.jlr.com/",
+  "redact": [
+   "JLR",
+   "careers.jlr.com",
+   "jlr"
+  ]
+ },
+ {
+  "group": "arm",
+  "name": "Arm",
+  "root": "https://careers.arm.com/",
+  "redact": [
+   "Arm",
+   "arm",
+   "careers.arm.com"
+  ]
+ },
+ {
+  "group": "bloomberg",
+  "name": "Bloomberg",
+  "root": "https://bloomberg.avature.net/careers/",
+  "redact": [
+   "Bloomberg",
+   "avature",
+   "bloomberg",
+   "bloomberg.avature.net"
+  ]
+ },
+ {
+  "group": "g-research",
+  "name": "G-Research",
+  "root": "https://www.gresearch.com/",
+  "redact": [
+   "G-Research",
+   "g research",
+   "gresearch",
+   "gresearch.com",
+   "www.gresearch.com"
+  ]
+ },
+ {
+  "group": "redgate",
+  "name": "Redgate",
+  "root": "https://www.red-gate.com/",
+  "redact": [
+   "Redgate",
+   "gate",
+   "red",
+   "red-gate.com",
+   "redgate",
+   "www.red-gate.com"
+  ]
+ },
+ {
+  "group": "lloyds",
+  "name": "Lloyds Banking Group",
+  "root": "https://www.lloydsbankinggroup.com/",
+  "redact": [
+   "Lloyds Banking Group",
+   "LloydsBankingGroup",
+   "lloyds",
+   "lloydsbankinggroup",
+   "lloydsbankinggroup.com",
+   "www.lloydsbankinggroup.com"
+  ]
+ },
+ {
+  "group": "wise",
+  "name": "Wise",
+  "root": "https://wise.jobs/",
+  "redact": [
+   "Wise",
+   "wise",
+   "wise.jobs"
+  ]
+ }
+]

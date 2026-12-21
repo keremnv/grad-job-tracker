@@ -1,0 +1,240 @@
+{
+  "kind": "external",
+  "cap": 32000000,
+  "digest": "7f71a07660dbfbee505a8918a4893350561a7fa128aea7d00d9ed10fe9739ae7",
+  "results": [
+    {
+      "arm": "R",
+      "budget": 5,
+      "n": 36,
+      "collected": 0.5,
+      "successor": 0.8333333333333334,
+      "combined": 0.8333333333333334,
+      "fallbacks": 14,
+      "unknown_hub": 104,
+      "rows": 112
+    },
+    {
+      "arm": "R",
+      "budget": 10,
+      "n": 36,
+      "collected": 0.7777777777777778,
+      "successor": 0.8333333333333334,
+      "combined": 0.8333333333333334,
+      "fallbacks": 3,
+      "unknown_hub": 180,
+      "rows": 201
+    },
+    {
+      "arm": "R",
+      "budget": 20,
+      "n": 36,
+      "collected": 0.7777777777777778,
+      "successor": 0.8333333333333334,
+      "combined": 0.8333333333333334,
+      "fallbacks": 3,
+      "unknown_hub": 221,
+      "rows": 247
+    },
+    {
+      "arm": "H",
+      "budget": 5,
+      "n": 12,
+      "collected": 0.8333333333333334,
+      "successor": 0.8333333333333334,
+      "combined": 0.8333333333333334,
+      "fallbacks": 1,
+      "unknown_hub": 35,
+      "rows": 39
+    },
+    {
+      "arm": "H",
+      "budget": 10,
+      "n": 12,
+      "collected": 0.8333333333333334,
+      "successor": 0.8333333333333334,
+      "combined": 0.8333333333333334,
+      "fallbacks": 1,
+      "unknown_hub": 56,
+      "rows": 65
+    },
+    {
+      "arm": "H",
+      "budget": 20,
+      "n": 12,
+      "collected": 0.8333333333333334,
+      "successor": 0.8333333333333334,
+      "combined": 0.8333333333333334,
+      "fallbacks": 1,
+      "unknown_hub": 94,
+      "rows": 113
+    },
+    {
+      "arm": "E",
+      "budget": 5,
+      "n": 12,
+      "collected": 0,
+      "successor": 0.8333333333333334,
+      "combined": 0.8333333333333334,
+      "fallbacks": 12,
+      "unknown_hub": 40,
+      "rows": 40
+    },
+    {
+      "arm": "E",
+      "budget": 10,
+      "n": 12,
+      "collected": 0,
+      "successor": 0.8333333333333334,
+      "combined": 0.8333333333333334,
+      "fallbacks": 12,
+      "unknown_hub": 58,
+      "rows": 58
+    },
+    {
+      "arm": "E",
+      "budget": 20,
+      "n": 12,
+      "collected": 0,
+      "successor": 0.8333333333333334,
+      "combined": 0.8333333333333334,
+      "fallbacks": 12,
+      "unknown_hub": 68,
+      "rows": 68
+    },
+    {
+      "arm": "E+R",
+      "budget": 5,
+      "n": 36,
+      "collected": 0.1111111111111111,
+      "successor": 0.8333333333333334,
+      "combined": 0.8333333333333334,
+      "fallbacks": 25,
+      "unknown_hub": 112,
+      "rows": 116
+    },
+    {
+      "arm": "E+R",
+      "budget": 10,
+      "n": 36,
+      "collected": 0.1111111111111111,
+      "successor": 0.8333333333333334,
+      "combined": 0.8333333333333334,
+      "fallbacks": 25,
+      "unknown_hub": 183,
+      "rows": 192
+    },
+    {
+      "arm": "E+R",
+      "budget": 20,
+      "n": 36,
+      "collected": 0.1111111111111111,
+      "successor": 0.8333333333333334,
+      "combined": 0.8333333333333334,
+      "fallbacks": 25,
+      "unknown_hub": 222,
+      "rows": 237
+    },
+    {
+      "arm": "J",
+      "budget": 5,
+      "n": 12,
+      "collected": 0.8333333333333334,
+      "successor": 0.8333333333333334,
+      "combined": 0.8333333333333334,
+      "fallbacks": 1,
+      "unknown_hub": 37,
+      "rows": 41
+    },
+    {
+      "arm": "J",
+      "budget": 10,
+      "n": 12,
+      "collected": 0.9166666666666666,
+      "successor": 0.75,
+      "combined": 0.75,
+      "fallbacks": 0,
+      "unknown_hub": 60,
+      "rows": 76
+    },
+    {
+      "arm": "J",
+      "budget": 20,
+      "n": 12,
+      "collected": 0.9166666666666666,
+      "successor": 0.75,
+      "combined": 0.75,
+      "fallbacks": 0,
+      "unknown_hub": 89,
+      "rows": 116
+    },
+    {
+      "arm": "J+R",
+      "budget": 5,
+      "n": 36,
+      "collected": 0.6666666666666666,
+      "successor": 0.8333333333333334,
+      "combined": 0.8333333333333334,
+      "fallbacks": 3,
+      "unknown_hub": 116,
+      "rows": 128
+    },
+    {
+      "arm": "J+R",
+      "budget": 10,
+      "n": 36,
+      "collected": 0.8888888888888888,
+      "successor": 0.7777777777777778,
+      "combined": 0.7777777777777778,
+      "fallbacks": 1,
+      "unknown_hub": 181,
+      "rows": 218
+    },
+    {
+      "arm": "J+R",
+      "budget": 20,
+      "n": 36,
+      "collected": 0.8888888888888888,
+      "successor": 0.7777777777777778,
+      "combined": 0.7777777777777778,
+      "fallbacks": 1,
+      "unknown_hub": 274,
+      "rows": 344
+    },
+    {
+      "arm": "J-run",
+      "budget": 5,
+      "n": 36,
+      "collected": 0.8333333333333334,
+      "successor": 0.8333333333333334,
+      "combined": 0.8333333333333334,
+      "fallbacks": 3,
+      "unknown_hub": 110,
+      "rows": 122
+    },
+    {
+      "arm": "J-run",
+      "budget": 10,
+      "n": 36,
+      "collected": 0.9166666666666666,
+      "successor": 0.75,
+      "combined": 0.75,
+      "fallbacks": 0,
+      "unknown_hub": 177,
+      "rows": 225
+    },
+    {
+      "arm": "J-run",
+      "budget": 20,
+      "n": 36,
+      "collected": 0.9166666666666666,
+      "successor": 0.75,
+      "combined": 0.75,
+      "fallbacks": 0,
+      "unknown_hub": 259,
+      "rows": 340
+    }
+  ],
+  "jev_model": "typesafe/jev-1.16-20261216",
+  "estimated_usd": 0.014386785000000001
+}

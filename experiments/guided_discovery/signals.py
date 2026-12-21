@@ -54,6 +54,7 @@ class JevScorer:
         self.loop = asyncio.Runner()
         self.cfg = Config(
             api_key=os.environ["TYPESAFE_API_KEY"] if client is None else None,
+            base_url=os.environ.get("JEVCRAWL_BASE_URL", "https://api.typesafe.ai").rstrip("/"),
             model=model,
             price_per_mtok=price,
         )

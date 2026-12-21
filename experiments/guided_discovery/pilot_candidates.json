@@ -1,0 +1,244 @@
+[
+ {
+  "group": "monzo",
+  "name": "Monzo",
+  "root": "https://monzo.com/",
+  "redact": [
+   "Monzo",
+   "monzo",
+   "monzo.com"
+  ]
+ },
+ {
+  "group": "scott-logic",
+  "name": "Scott Logic",
+  "root": "https://www.scottlogic.com/",
+  "redact": [
+   "Scott Logic",
+   "ScottLogic",
+   "scott logic",
+   "scottlogic",
+   "scottlogic.com",
+   "www.scottlogic.com"
+  ]
+ },
+ {
+  "group": "incident-io",
+  "name": "incident.io",
+  "root": "https://incident.io/",
+  "redact": [
+   "incident",
+   "incident io",
+   "incident.io"
+  ]
+ },
+ {
+  "group": "riverlane",
+  "name": "Riverlane",
+  "root": "https://www.riverlane.com/",
+  "redact": [
+   "Riverlane",
+   "riverlane",
+   "riverlane.com",
+   "www.riverlane.com"
+  ]
+ },
+ {
+  "group": "cambridge-consultants",
+  "name": "Cambridge Consultants",
+  "root": "https://www.cambridgeconsultants.com/",
+  "redact": [
+   "Cambridge Consultants",
+   "CambridgeConsultants",
+   "cambridge consultants",
+   "cambridgeconsultants",
+   "cambridgeconsultants.com",
+   "www.cambridgeconsultants.com"
+  ]
+ },
+ {
+  "group": "tracebit",
+  "name": "Tracebit",
+  "root": "https://tracebit.com/",
+  "redact": [
+   "Tracebit",
+   "tracebit",
+   "tracebit.com"
+  ]
+ },
+ {
+  "group": "hyperexponential",
+  "name": "hyperexponential",
+  "root": "https://www.hyperexponential.com/",
+  "redact": [
+   "hyperexponential",
+   "hyperexponential.com",
+   "www.hyperexponential.com"
+  ]
+ },
+ {
+  "group": "ocado",
+  "name": "Ocado",
+  "root": "https://careers.ocadogroup.com/",
+  "redact": [
+   "Ocado",
+   "careers.ocadogroup.com",
+   "ocado",
+   "ocadogroup"
+  ]
+ },
+ {
+  "group": "canonical",
+  "name": "Canonical",
+  "root": "https://canonical.com/",
+  "redact": [
+   "Canonical",
+   "canonical",
+   "canonical.com"
+  ]
+ },
+ {
+  "group": "bbc",
+  "name": "BBC",
+  "root": "https://careers.bbc.co.uk/",
+  "redact": [
+   "BBC",
+   "bbc",
+   "careers.bbc.co.uk"
+  ]
+ },
+ {
+  "group": "autotrader",
+  "name": "Autotrader",
+  "root": "https://careers.autotrader.co.uk/",
+  "redact": [
+   "Autotrader",
+   "autotrader",
+   "careers.autotrader.co.uk"
+  ]
+ },
+ {
+  "group": "jlr",
+  "name": "JLR",
+  "root": "https://careers.jlr.com/",
+  "redact": [
+   "JLR",
+   "careers.jlr.com",
+   "jlr"
+  ]
+ },
+ {
+  "group": "bae-systems",
+  "name": "BAE Systems",
+  "root": "https://careers.baesystems.com/",
+  "redact": [
+   "BAE Systems",
+   "BAESystems",
+   "bae systems",
+   "baesystems",
+   "careers.baesystems.com"
+  ]
+ },
+ {
+  "group": "arm",
+  "name": "Arm",
+  "root": "https://careers.arm.com/",
+  "redact": [
+   "Arm",
+   "arm",
+   "careers.arm.com"
+  ]
+ },
+ {
+  "group": "bloomberg",
+  "name": "Bloomberg",
+  "root": "https://bloomberg.avature.net/careers/",
+  "redact": [
+   "Bloomberg",
+   "avature",
+   "bloomberg",
+   "bloomberg.avature.net"
+  ]
+ },
+ {
+  "group": "bt-group",
+  "name": "BT Group",
+  "root": "https://jobs.bt.com/",
+  "redact": [
+   "BT Group",
+   "BTGroup",
+   "bt group",
+   "jobs.bt.com"
+  ]
+ },
+ {
+  "group": "softwire",
+  "name": "Softwire",
+  "root": "https://www.softwire.com/",
+  "redact": [
+   "Softwire",
+   "softwire",
+   "softwire.com",
+   "www.softwire.com"
+  ]
+ },
+ {
+  "group": "g-research",
+  "name": "G-Research",
+  "root": "https://www.gresearch.com/",
+  "redact": [
+   "G-Research",
+   "g research",
+   "gresearch",
+   "gresearch.com",
+   "www.gresearch.com"
+  ]
+ },
+ {
+  "group": "redgate",
+  "name": "Redgate",
+  "root": "https://www.red-gate.com/",
+  "redact": [
+   "Redgate",
+   "gate",
+   "red",
+   "red-gate.com",
+   "redgate",
+   "www.red-gate.com"
+  ]
+ },
+ {
+  "group": "lloyds",
+  "name": "Lloyds Banking Group",
+  "root": "https://www.lloydsbankinggroup.com/",
+  "redact": [
+   "Lloyds Banking Group",
+   "LloydsBankingGroup",
+   "lloyds",
+   "lloydsbankinggroup",
+   "lloydsbankinggroup.com",
+   "www.lloydsbankinggroup.com"
+  ]
+ },
+ {
+  "group": "palantir",
+  "name": "Palantir",
+  "root": "https://www.palantir.com/",
+  "redact": [
+   "Palantir",
+   "palantir",
+   "palantir.com",
+   "www.palantir.com"
+  ]
+ },
+ {
+  "group": "wise",
+  "name": "Wise",
+  "root": "https://wise.jobs/",
+  "redact": [
+   "Wise",
+   "wise",
+   "wise.jobs"
+  ]
+ }
+]

@@ -1,0 +1,284 @@
+[
+ {
+  "group": "jane-street",
+  "name": "Jane Street",
+  "root": "https://www.janestreet.com/",
+  "redact": [
+   "Jane Street",
+   "JaneStreet",
+   "jane street",
+   "janestreet",
+   "janestreet.com",
+   "www.janestreet.com"
+  ]
+ },
+ {
+  "group": "hudson-river-trading",
+  "name": "Hudson River Trading",
+  "root": "https://www.hudsonrivertrading.com/",
+  "redact": [
+   "Hudson River Trading",
+   "HudsonRiverTrading",
+   "hudson river trading",
+   "hudsonrivertrading",
+   "hudsonrivertrading.com",
+   "www.hudsonrivertrading.com"
+  ]
+ },
+ {
+  "group": "stripe",
+  "name": "Stripe",
+  "root": "https://stripe.com/",
+  "redact": [
+   "Stripe",
+   "stripe",
+   "stripe.com"
+  ]
+ },
+ {
+  "group": "ttp",
+  "name": "TTP",
+  "root": "https://www.ttp.com/",
+  "redact": [
+   "TTP",
+   "ttp",
+   "ttp.com",
+   "www.ttp.com"
+  ]
+ },
+ {
+  "group": "tpp",
+  "name": "TPP",
+  "root": "https://tpp-careers.com/",
+  "redact": [
+   "TPP",
+   "tpp",
+   "tpp-careers.com"
+  ]
+ },
+ {
+  "group": "graphcore",
+  "name": "Graphcore",
+  "root": "https://www.graphcore.ai/",
+  "redact": [
+   "Graphcore",
+   "graphcore",
+   "graphcore.ai",
+   "www.graphcore.ai"
+  ]
+ },
+ {
+  "group": "starling",
+  "name": "Starling",
+  "root": "https://www.starlingbank.com/",
+  "redact": [
+   "Starling",
+   "starling",
+   "starlingbank",
+   "starlingbank.com",
+   "www.starlingbank.com"
+  ]
+ },
+ {
+  "group": "thought-machine",
+  "name": "Thought Machine",
+  "root": "https://www.thoughtmachine.net/",
+  "redact": [
+   "Thought Machine",
+   "ThoughtMachine",
+   "thought machine",
+   "thoughtmachine",
+   "thoughtmachine.net",
+   "www.thoughtmachine.net"
+  ]
+ },
+ {
+  "group": "faculty",
+  "name": "Faculty",
+  "root": "https://faculty.ai/",
+  "redact": [
+   "Faculty",
+   "faculty",
+   "faculty.ai"
+  ]
+ },
+ {
+  "group": "quantexa",
+  "name": "Quantexa",
+  "root": "https://www.quantexa.com/",
+  "redact": [
+   "Quantexa",
+   "quantexa",
+   "quantexa.com",
+   "www.quantexa.com"
+  ]
+ },
+ {
+  "group": "cgi",
+  "name": "CGI",
+  "root": "https://www.cgi.com/uk/en-gb",
+  "redact": [
+   "CGI",
+   "cgi",
+   "cgi.com",
+   "www.cgi.com"
+  ]
+ },
+ {
+  "group": "snyk",
+  "name": "Snyk",
+  "root": "https://snyk.io/",
+  "redact": [
+   "Snyk",
+   "snyk",
+   "snyk.io"
+  ]
+ },
+ {
+  "group": "mathworks",
+  "name": "MathWorks",
+  "root": "https://uk.mathworks.com/",
+  "redact": [
+   "MathWorks",
+   "mathworks",
+   "uk.mathworks.com"
+  ]
+ },
+ {
+  "group": "healf",
+  "name": "Healf",
+  "root": "https://healf.com/",
+  "redact": [
+   "Healf",
+   "healf",
+   "healf.com"
+  ]
+ },
+ {
+  "group": "dv-trading",
+  "name": "DV Trading",
+  "root": "https://www.dvtrading.co/",
+  "redact": [
+   "DV Trading",
+   "DVTrading",
+   "dv trading",
+   "dvtrading",
+   "dvtrading.co",
+   "www.dvtrading.co"
+  ]
+ },
+ {
+  "group": "arctic-lake",
+  "name": "Arctic Lake",
+  "root": "https://arcticlake.com/",
+  "redact": [
+   "Arctic Lake",
+   "ArcticLake",
+   "arctic lake",
+   "arcticlake",
+   "arcticlake.com"
+  ]
+ },
+ {
+  "group": "relay",
+  "name": "Relay Technologies",
+  "root": "https://www.relaytech.co/",
+  "redact": [
+   "Relay Technologies",
+   "RelayTechnologies",
+   "relay",
+   "relaytech",
+   "relaytech.co",
+   "www.relaytech.co"
+  ]
+ },
+ {
+  "group": "marshall-wace",
+  "name": "Marshall Wace",
+  "root": "https://www.mwam.com/",
+  "redact": [
+   "Marshall Wace",
+   "MarshallWace",
+   "marshall wace",
+   "mwam",
+   "mwam.com",
+   "www.mwam.com"
+  ]
+ },
+ {
+  "group": "revolut",
+  "name": "Revolut",
+  "root": "https://www.revolut.com/",
+  "redact": [
+   "Revolut",
+   "revolut",
+   "revolut.com",
+   "www.revolut.com"
+  ]
+ },
+ {
+  "group": "scott-logic",
+  "name": "Scott Logic",
+  "root": "https://www.scottlogic.com/",
+  "redact": [
+   "Scott Logic",
+   "ScottLogic",
+   "scott logic",
+   "scottlogic",
+   "scottlogic.com",
+   "www.scottlogic.com"
+  ]
+ },
+ {
+  "group": "softwire",
+  "name": "Softwire",
+  "root": "https://www.softwire.com/",
+  "redact": [
+   "Softwire",
+   "softwire",
+   "softwire.com",
+   "www.softwire.com"
+  ]
+ },
+ {
+  "group": "autotrader",
+  "name": "Autotrader",
+  "root": "https://careers.autotrader.co.uk/",
+  "redact": [
+   "Autotrader",
+   "autotrader",
+   "careers.autotrader.co.uk"
+  ]
+ },
+ {
+  "group": "bt-group",
+  "name": "BT Group",
+  "root": "https://jobs.bt.com/",
+  "redact": [
+   "BT Group",
+   "BTGroup",
+   "bt group",
+   "jobs.bt.com"
+  ]
+ },
+ {
+  "group": "tracebit",
+  "name": "Tracebit",
+  "root": "https://tracebit.com/",
+  "redact": [
+   "Tracebit",
+   "tracebit",
+   "tracebit.com"
+  ]
+ },
+ {
+  "group": "incident-io",
+  "name": "incident.io",
+  "root": "https://incident.io/",
+  "redact": [
+   "incident",
+   "incident io",
+   "incident.io"
+  ]
+ }
+]

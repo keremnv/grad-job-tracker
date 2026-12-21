@@ -3,7 +3,7 @@ import tempfile
 import unittest
 
 from controls import fixtures
-from replay import crawl, direct, hub, train
+from replay import crawl, direct, hub, redact, train
 from signals import JevScorer
 
 
@@ -71,6 +71,14 @@ class TestReplay(unittest.TestCase):
         self.assertTrue(all("https:" not in f and "firm0" not in f for f, d, h in rows))
         self.assertIsNone(train([("a", None, 0), ("b", 1, 0)]))
 
+    def test_redaction(self):
+        site = {"redact": ["Acme Ltd", "acme.example", "REQ-123"]}
+        self.assertEqual(
+            redact("Join ACME LTD at acme.example, REQ-123", site),
+            "Join EMPLOYER at EMPLOYER, EMPLOYER",
+        )
+        self.assertEqual(redact("plain text", {}), "plain text")
+
     def test_probability(self):
         event = crawl(self.s, "R", 1, 10, 999999)[0]["trace"][1]
         self.assertEqual(event["probability"], 1 / len(event["frontier"]))
@@ -102,6 +110,29 @@ class TestReplay(unittest.TestCase):
                 self.assertNotIn("targets", str(calls[0]["state"]))
             finally:
                 scorer.close()
+
+
+class TestTenantScope(unittest.TestCase):
+    def test_only_approved_tenant_path_is_in_scope(self):
+        from hashlib import sha256
+        from pathlib import Path
+
+        from snapshots import convert
+
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            html = (
+                b'<html><body><a href="https://ats.example/acme/jobs/1">Graduate engineer</a>'
+                b'<a href="https://ats.example/other/jobs/2">Other tenant</a></body></html>'
+            )
+            (folder / "home.html").write_bytes(html)
+            url = "https://site.example/"
+            rec = dict(url=url, state="partial", targets=[], file="home.html", requests=1,
+                       bytes=len(html), sha256=sha256(html).hexdigest())
+            site = dict(group="demo", hosts=["site.example", "ats.example"],
+                        prefixes={"ats.example": ["/acme"]}, root=url, records=[rec])
+            links = [x["url"] for x in convert(folder, site)["pages"][url]["links"]]
+            self.assertEqual(links, ["https://ats.example/acme/jobs/1"])
 
 
 class TestImport(unittest.TestCase):

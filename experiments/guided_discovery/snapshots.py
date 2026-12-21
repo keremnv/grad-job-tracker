@@ -12,10 +12,15 @@ from jevcrawl.segment.links import canonical_url
 
 def convert(folder, site):
     allowed = set(site["hosts"])
+    prefixes = {h: [p.lower() for p in v] for h, v in site.get("prefixes", {}).items()}
 
     def ok(url):
         u = urlsplit(url)
-        return u.scheme == "https" and u.netloc in allowed and u.username is None
+        if not (u.scheme == "https" and u.netloc in allowed and u.username is None):
+            return False
+        need = prefixes.get(u.netloc)
+        path = u.path.lower()
+        return need is None or any(path == p or path.startswith(p + "/") for p in need)
 
     pages = {}
     for record in site["records"]:
@@ -59,7 +64,7 @@ def convert(folder, site):
     if root not in pages:
         raise ValueError("missing root")
     return dict(
-        root=root, group=site["group"], known=site.get("known", []), pages=pages
+        root=root, group=site["group"], known=site.get("known", []), redact=site.get("redact", []), pages=pages
     )
 
 

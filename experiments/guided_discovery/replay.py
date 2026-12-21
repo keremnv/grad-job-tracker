@@ -36,6 +36,15 @@ def features(link, depth, pos):
     return f"{link['anchor']} {link['context']} depth{min(depth, 6)} position{pos // 5}"
 
 
+def redact(text, site):
+    """Replace employer identifiers (names, hosts, listing ids) in learner text."""
+    terms = site.get("redact") or []
+    if not terms:
+        return text
+    pattern = "|".join(re.escape(t) for t in sorted(terms, key=len, reverse=True))
+    return re.sub(pattern, "EMPLOYER", text, flags=re.I)
+
+
 def heuristic(text):
     return len(
         re.findall(
@@ -102,7 +111,7 @@ def crawl(site, arm, seed, budget, cap, scorer=None, trained=None):
                 fresh.setdefault(u, (i, x))
         if not fresh:
             continue
-        texts = [features(x, depth + 1, i) for i, x in fresh.values()]
+        texts = [redact(features(x, depth + 1, i), site) for i, x in fresh.values()]
         if trained is not None:
             scores = trained(texts)
         elif mode.startswith(("E", "J")):
