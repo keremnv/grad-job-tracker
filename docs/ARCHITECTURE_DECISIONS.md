@@ -10,8 +10,8 @@ This records design intent alongside [the operating principles](ARCHITECTURE_PRI
 
 | Area | Working direction | Outstanding question |
 | --- | --- | --- |
-| A · Source discovery | Keep discovery non-agentic. Investigate focused crawling, prioritisation and adaptive revisits. | How much additional coverage does each strategy buy per request? |
-| B · Acquisition | Preserve reproducible evidence of enumeration, coverage and failures. | What can we reliably collect across ATS feeds, ordinary websites and documents? Where do we need source-specific wrappers? |
+| A · Source discovery | Adopt the JevCrawl-derived deterministic focused crawler. No independent learned crawler in the first implementation. | Qualify source discovery coverage with bounded crawl fixtures and real monitoring. |
+| B · Acquisition | Preserve reproducible evidence of enumeration, coverage and failures. Proposed common HTTPX transport over existing adapters; bounded Playwright fallback. | Capture format, persistent coverage contracts, scheduling and rendering qualification. |
 | C · Extraction | Extract facts needed across the corpus. Leave contextual interpretation to agents at query time. | Compare rules, conventional models and decision models such as Jev on concrete B and D tasks. |
 | D · Knowledge integration | Experiment with explicit ontology constraints over the existing PostgreSQL system. | See D1–D9 below. |
 | E · Retrieval | Retain SQL, FTS and BM25. Keep vectors optional and complete hybrid retrieval and evaluation. | Which queries improve enough to justify extra cost? |
@@ -48,7 +48,7 @@ These are logical roles. Reuse existing records where they satisfy the contract.
 
 **Research proposal.** Compare a fixed structured similarity baseline with separate estimates from text, path and platform neighbours combined by a regularised predictor. Compare against the same predictor without retrieval. Hold the acquisition policy and eligible history fixed. Evaluate link traversal on unseen employers and revisit decisions on later windows with an independent observation reference. Exclude future outcomes and self-matches when constructing training features. Explore learned embeddings and graph matching only if the simpler comparisons justify them. No new package is selected by this decision.
 
-### Discovery research priority after pilot A · 21 December 2026
+### Discovery research priority after pilot A · 21 December 2026 (historical; superseded below)
 
 **Priority.** Keep Jev-guided exploration and the independent learner trained on verified outcomes as the central experiment. Jev scores may steer collection. Exclude them and selection metadata from learner inputs. Evaluate the learner with Jev disconnected. Keep the production scheduler and source approval rules unchanged.
 
@@ -59,6 +59,24 @@ These are logical roles. Reuse existing records where they satisfy the contract.
 For collection, benchmark Jev against rules with a shared frontier and comparable request, byte and inference accounting. For transfer, preserve J+R versus E+R and add rules with the same exploration probability. Require an adequately distributed set of verified positives, audited negatives and a comparison of trained models before interpreting successor quality. Label fallback results separately. Keep source discovery and vacancy discovery as distinct outcomes. No new calls or paid comparison are authorised by this entry.
 
 **Deferred.** CBRkit sequence and graph comparison, Hivegent-style automatic configuration, TabR and learned retrieval, automated relational feature generation, multilevel models, structural bandits and relational deep learning. Preserve observed navigation paths and as-of evidence so these can be tested later. Revisit retrieval if repeated, comparable past routes exist and the local learner misses paths that past experience could resolve.
+
+## A · Discovery decision after pilot B · 21 December 2026
+
+**Accepted.** Adopt the Jev-guided focused crawler based on JevCrawl, with recruitment-specific refinement, deterministic frontier and limited random exploration. Preserve the action/outcome evidence and a small acquisition ontology module. Defer the independent learner, CBRkit, feature engineering and other learned crawl-policy work. The independent learner was originally intended to learn from publicly verifiable discoveries collected under a Jev-guided navigation policy, never from Jev probability targets. Retain the experiment rather than extend it.
+
+**Rationale.** [Pilot B](https://github.com/keremnv/grad-job-tracker/blob/c68a71b2c37f3864d4eef5f51029e073b20be598/experiments/guided_discovery/pilot_results/REPORT.md) observed 25 openings at 4 of 12 employers. Jev with random exploration beat MiniLM with random exploration in all three replicates at ten requests, but the employer sample was too small to establish statistical significance or improvement over the keyword baseline. Transfer gains depended on one employer. Jev cost $0.062 for 742 calls. Its semantic navigation flexibility and low observed cost justify the practical choice. The pilot exceeded the 400-request cap at three employers by 1, 1 and 2 requests because robots fetches escaped the ledger; the run was corrected and stopped on those employers. Use pre-dispatch accounting for subsequent acquisition work.
+
+## C5 · Blocking and matching · 21 December 2026
+
+**Working decision.** Use the classical candidate union (scoped IDs/URLs, fingerprints, trigrams, full-text retrieval) as the initial implementation. Evaluate BM25, and keep vector candidates optional. Jev is the preferred first semantic matcher to evaluate for genuinely ambiguous pairs. Preserve uncertain identity and evidence for revisions. Defer learned blocking until cross-source opportunity data supports an adequate comparison.
+
+**Rationale.** The [private continuity pilot](https://github.com/keremnv/grad-job-tracker/blob/exp/c5-system-comparison/docs/c5/learn/README.md) recovered 151 of 153 earlier listing keys with 693 candidate pairs. A learned SC-inspired route at k=10 recovered one extra at a cost of about 1,050 additional pairs. This proxy tests continuity within sources rather than verified cross-source identity and the classical union had richer inputs. The [public benchmark](https://github.com/keremnv/grad-job-tracker/blob/exp/c5-system-comparison/docs/c5/compare/README.md) shows genuine supervised encoder gains and complementary candidate unions can help. The benchmark has duplicate-label and split limitations. Retain the experiment work for later.
+
+## B1/B2 · Acquisition source model and transport · 21 December 2026
+
+**Proposed.** Distinguish enumeration of a defined collection, monitoring an established resource, and exploratory crawling. Reuse the existing provider validation and publication logic. Map the logical roles of Source, Resource, AcquisitionPlan, AcquisitionRun, FetchAttempt, CapturedRepresentation and CoverageAssessment to existing and new records as needed. A single common transport should serve the three acquisition modes; use HTTPX initially and reserve Playwright for bounded JS rendering where required. Preserve JevCrawl's semantic link ranking and deterministic traversal, replacing or adapting the capture layer. Defer Scrapy/Crawlee adoption pending workload need.
+
+**Evidence.** The [B2 proof of concept](b2/README.md) exercised the current ATS adapter and pinned JevCrawl fetcher on a loopback server. HTTPX callbacks preserved Greenhouse adapter output and allowed explicit attempt reservation across redirects, robots, errors and concurrency. urllib can also enforce no-redirect with a custom opener. JevCrawl's HTML fetcher reported a capped oversized body as successful. A shared evidence-aware transport addresses these gaps without replacing the ATS validators. No live crawl, browser execution or comparative framework performance test was performed. B3 will select evidence packaging and payload storage, B4 will consolidate coverage semantics, B5 will settle monitoring schedules and B6 will implement the UIMA input boundary.
 
 ## D · Knowledge integration
 
