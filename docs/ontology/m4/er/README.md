@@ -2,8 +2,9 @@
 
 22 December 2026 · Base `8495bd0` · Branch `exp/m4-entity-resolution` · No inference, no production access
 
-**Status: 200 pairs are frozen from the 22 December 12:00 UTC backup. 78 have automatic reference labels and 122 need
-adjudication. Jev has not been called.** A first rehearsal on an October snapshot (commit `28dde02`) is superseded.
+**Status: finished. The results are in [RESULTS.md](RESULTS.md).** This page is the readiness report from before adjudication and
+inference. Two things changed afterwards: one reviewer (Claude Opus 5.6) was used instead of two, and location variants were
+decided. A first rehearsal on an October snapshot (commit `28dde02`) is superseded.
 
 ## Pipeline
 
@@ -13,8 +14,9 @@ adjudication. Jev has not been called.** A first rehearsal on an October snapsho
 | [dataset.py](dataset.py) | C5 queues (pinned builder, unchanged), further strata, holdouts, records, automatic labels |
 | [labels.py](labels.py) | Label rules over source evidence. Does not read any matcher, blocker or model output |
 | [recall.py](recall.py) | Reference positives found without the blocker, recall, and a probe of unretrieved pairs |
-| [adjudicate.py](adjudicate.py) | Blind packets for adjudication and audit, and two-reviewer merging. Never calls a model |
+| [adjudicate.py](adjudicate.py) | Blind packets for adjudication and audit, and merging of finished reviews. Never calls a model |
 | [arms.py](arms.py) | Frozen pairs, four arms, tuning, metrics, cost estimate. Reuses the M4 matcher, runtime, metrics and Jev client |
+| [results.py](results.py) | Aggregate results over the replicates |
 
 ```sh
 umask 077; export PYTHONPATH=src:docs/ontology/m4/er; E=docs/ontology/m4/er
@@ -165,7 +167,7 @@ appearing as a difference.
 Adjudication is 366 calls for two reviewers, about 0.74 million input and 0.05 million output tokens each. Two reviewers at
 the listed DeepSeek V4.1 Flash price ($0.15 in, $0.60 out) would cost about $0.28, more if they emit reasoning tokens.
 
-## Needed next
+## Needed next (as of the readiness report, all since settled)
 
 1. A decision on location variants: one opportunity or several. The ontology allows several openings per opportunity
    but does not settle this. They stay unresolved until decided.
