@@ -266,3 +266,30 @@ Use explicitly selected assessment versions for shadow reconciliation;
 independent labelled recruitment pairs and paid inference remain separate
 qualification steps. No change to owner/agent authority, production status
 or existing scheduling.
+
+## M5 · Retained replay and ordinary ontology-aware research · 22 December 2026
+
+[Implementation, replay, evaluation and research contracts](ontology/m5/README.md).
+Reuse all five ATS sources' retained versions, without inventing captures or
+unchanged historical observations. The original qualified-capture UIMA route
+remains strict. The new explicitly selected retained-only route reuses the
+same Hamilton artifact graph, formal claim mappings and actual dependencies.
+Frozen bounded backfill on a separate restore first. Migration 0020 adds
+read-only relation projections over existing ontology tables; optional
+remote grants are separately approved. Keep current SQL/BM25 and optional
+pgvector RRF retrieval; no separate agent framework. Evaluate extraction on
+retained evidence and retrieval on a judged frozen pool. Separate
+evidence-reference and interpretation-recorded times, explicitly unknown
+legacy insertion time, no inferred supersession.
+
+The [M4 held-out experiment](ontology/m4/er/RESULTS.md) favoured Jev over
+weighted similarity (83–84% correct vs 59% on 125 hard pairs; zero observed
+false merges, not a population estimate). Rules+Jev matched Jev alone.
+Use Jev as the preferred semantic comparison candidate, maintain provider
+identity checks and shadow-only operation. Multi-city question semantics and
+independently checked labels remain open; the delegated location rule is an
+experiment label convention, not a production opportunity definition.
+No new paid inference or automatic merge in M5. Defer crawler expansion,
+remaining capture adapters and learned blocking; retain classical candidate
+generation and reconsider indexed implementation when the reference population
+guard/latency becomes a practical limitation.
