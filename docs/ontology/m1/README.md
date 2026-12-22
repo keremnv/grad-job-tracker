@@ -55,9 +55,9 @@ Retain the v0.2 S01–S07 correction rationale. Native FK-compatible keys, physi
 - No new runtime write or remote/embedding read privileges.
 - Physical fixture links old UUID/bigint/text identities without copying evidence. Tested programme announcement, repeated unchanged sightings, HTTP 304, failed check, valid empty enumeration, revision and six as-of cutoffs. Zero clean diagnostic findings; 12 invalid writes rejected; six injected cross-record defects detected.
 
-### Qualification still required on production-compatible environment
+### PostgreSQL 17 qualification
 
-The new tests/postgres/test_ontology_foundation.py uses the existing verified disposable Docker test harness, applies the actual prefix through 0015, seeds a populated legacy state, applies 0016 with the real migrator, checks idempotence and legacy ACL/data/view preservation, and runs the core fixtures. It is included but not executed locally because Docker, PostgreSQL 17 and vector 0.8.7 are unavailable. The existing schema inventory and per-test truncation include the new relations.
+The new tests/postgres/test_ontology_foundation.py uses the existing verified disposable Docker test harness, applies the actual prefix through 0015, seeds a populated legacy state, applies 0016 with the real migrator, checks idempotence and legacy ACL/data/view preservation, and runs the core fixtures. The existing schema inventory and per-test truncation include the new relations. See the [qualification report](qualification-pg17.md) and [catalogue results](results-pg17.json) for the PostgreSQL 17.11 and pgvector 0.8.7 runs.
 
 Run on a development machine, not production:
 
