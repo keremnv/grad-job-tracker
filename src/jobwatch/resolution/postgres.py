@@ -7,7 +7,7 @@ from . import matching,runtime
 
 PUBLIC_SELECT="""SELECT v.id,v.posting_key,v.company,v.title,v.location_text,v.posting_url,
     v.description_text,v.origin,v.evidence_sha256,a.application_url,
-    CASE WHEN v.posting_key LIKE 'workday:%' THEN v.extra_fields #>> '{workday,cross_site_key}' END AS cross_site_key
+    CASE WHEN starts_with(v.posting_key,'workday:') THEN v.extra_fields #>> '{workday,cross_site_key}' END AS cross_site_key
     FROM jobwatch.posting_versions v LEFT JOIN jobwatch.listing_version_application_urls a
       ON a.listing_version_id=v.id WHERE v.id=ANY(%s::uuid[])"""
 
