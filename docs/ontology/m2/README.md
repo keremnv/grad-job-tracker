@@ -84,6 +84,8 @@ against the M2 terminal guards. No M1 migration was altered.
 
 ## Qualification
 
+See the [independent PostgreSQL 17 qualification](qualification-pg17.md) for the repository-side runs. The initial implementation rehearsal is summarised below.
+
 - Actual HTTPX 0.28.1 MockTransport: nine new offline tests passed (byte
   fidelity, sanitisation, 304 revalidation/fallback/cap, partial body,
   malformed/media/encoding/length failures, weak or varying validator,
