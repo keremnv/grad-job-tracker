@@ -64,6 +64,15 @@ class LabelTests(unittest.TestCase):
         self.assertEqual(L.label(a, {**a, 'version': '2', 'title': 'Graduate Engineer (2027 start)'})['label'], 'different')
         self.assertEqual(L.label(a, row(2, title='Graduate Engineer (2026 or 2027 start)'))['label'], 'unresolved')
 
+    def test_relocated_listing_and_placeholder_identifiers_are_not_evidence(self):
+        a = row(1, location='Toronto, Canada')
+        self.assertEqual(L.label(a, {**a, 'version': '9', 'location': 'Remote US'})['rule'], 'same_key_relocated')
+        self.assertEqual(L.label(a, {**a, 'version': '9', 'location': 'Toronto'})['label'], 'same')
+        rows = [row(i, native={'requisition': 'See Opening ID'}) for i in range(1, 13)]
+        dataset.drop_placeholders(rows)
+        self.assertEqual({r['native']['requisition'] for r in rows}, {None})
+        self.assertEqual(rows[0]['native']['job'], '1')
+
     def test_location_variants_stay_unresolved(self):
         shared = {'requisition': None, 'job': None}
         self.assertEqual(L.label(row(1, native=shared), row(2, native=shared, location='York'))['rule'], 'location_variant_definition_gap')

@@ -34,7 +34,7 @@ def positives(rows, limit_per_rule, seed):
             continue
         changed = a['key'] != b['key'] or a['title'] != b['title'] or a['location'] != b['location'] or a['text'] != b['text']
         kind = ('cross_board' if a['board'] != b['board'] else 'cross_key' if a['key'] != b['key'] else
-                'edited_history' if changed else 'unchanged_history')
+                'retitled_history' if a['title'] != b['title'] else 'edited_history' if changed else 'unchanged_history')
         counts[kind] += 1
         unit = (kind, *sorted({a['key'], b['key']}))
         if unit not in taken and sum(x['kind'] == kind for x in found) < limit_per_rule:
@@ -63,7 +63,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('--socket', required=True)
     p.add_argument('--data', type=Path, required=True)
-    p.add_argument('--per-kind', type=int, default=60)
+    p.add_argument('--per-kind', type=int, default=45)
     p.add_argument('--probe-queries', type=int, default=40)
     p.add_argument('--seed', default='m4-er-v1')
     a = p.parse_args()

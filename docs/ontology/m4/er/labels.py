@@ -84,6 +84,9 @@ def label(a, b):
     if a['key'] == b['key']:
         if not eq('created') or ne('requisition') or ne('job'):
             return out('unresolved', 'same_key_without_unchanged_creation_record', None)
+        pa, pb = places(a['location']), places(b['location'])
+        if pa and pb and not pa & pb:
+            return out('unresolved', 'same_key_relocated', None)      # Consistent with the open location-variant question.
         if same_title:
             return out('same', 'continuous_native_record', 'hidden', 'native.created', 'title',
                        *(k for k in ('requisition', 'job') if eq(k)))

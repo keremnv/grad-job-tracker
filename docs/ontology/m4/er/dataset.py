@@ -20,10 +20,12 @@ from jobwatch.resolution.postgres import load_records
 import labels as L
 
 HERE = Path(__file__).parent
-QUOTAS = {'c5_history_change': 40, 'c5_near_other_key': 20, 'cross_source': 30, 'recurring_intake': 25,
+QUOTAS = {'c5_history_change': 40, 'c5_near_other_key': 20, 'cross_board': 20, 'cross_employer_title': 8, 'recurring_intake': 20,
           'ambiguous_repost': 20, 'shared_native_job': 15, 'similar_distinct': 20, 'location_variant': 10,
-          'independent_random': 10, 'unchanged_control': 10}
+          'independent_random': 15, 'unchanged_control': 10}
 EMPLOYER_CAP = 0.4
+UNCAPPED = {'cross_board', 'recurring_intake'}     # Too few employers have any; report the concentration instead.
+PLACEHOLDER = 10                                   # An identifier on more listings of one board than this names nothing.
 
 
 def order(seed, *parts):
@@ -52,6 +54,16 @@ def load(conn, aliases, agencies):
                      'first_seen': r['first_seen_at'].isoformat(), 'last_seen': r['last_seen'].isoformat(),
                      'missing': r['missing'], 'current': r['current'], 'text': r['h'] if (r['n'] or 0) > 300 else None,
                      'native': L.native(r['provider'], json.loads(bytes(r['evidence'])))})
+    return drop_placeholders(rows)
+
+
+def drop_placeholders(rows):
+    """One board writes the same requisition text on 971 listings. Such a value is not evidence."""
+    uses = Counter((r['board'], k, r['native'][k]) for r in rows if r['current'] for k in ('requisition', 'job') if r['native'][k])
+    for r in rows:
+        for k in ('requisition', 'job'):
+            if uses[(r['board'], k, r['native'][k])] > PLACEHOLDER:
+                r['native'][k] = None
     return rows
 
 
@@ -100,7 +112,7 @@ def frames(rows, histories, pairs):
     for group in by_title.values():
         for a, b in itertools.combinations(group, 2):
             if a['employer'] != b['employer']:
-                out['cross_source'].append((a, b))
+                out['cross_employer_title'].append((a, b))
     rng = random.Random(4)
     for employer, group in sorted(by_employer.items()):
         n = len(group)
@@ -112,7 +124,7 @@ def frames(rows, histories, pairs):
             na, nb = a['native'], b['native']
             native_same = any(na[k] and na[k] == nb[k] for k in ('job', 'requisition'))
             if a['board'] != b['board'] and (sim >= .6 or native_same):
-                out['cross_source'].append((a, b))
+                out['cross_board'].append((a, b))
             if native_same and a['board'] == b['board']:
                 out['shared_native_job'].append((a, b))
             if sim < .45:
@@ -154,9 +166,9 @@ def sample(frame, seed, target):
             got += 1
         return got
     for name, quota in quotas.items():
-        got = draw(name, quota, max(3, round(quota * EMPLOYER_CAP)))
+        got = draw(name, quota, quota if name in UNCAPPED else max(3, round(quota * EMPLOYER_CAP)))
         notes[name] = {'frame': len(frame.get(name, [])), 'quota': quota, 'drawn': got}
-    for name in ('history_text_edit', 'c5_history_change', 'cross_source', 'recurring_intake', 'similar_distinct', 'c5_near_other_key'):
+    for name in ('history_text_edit', 'c5_history_change', 'recurring_intake', 'similar_distinct', 'c5_near_other_key'):
         short = target - len(chosen)
         if short <= 0:
             break
