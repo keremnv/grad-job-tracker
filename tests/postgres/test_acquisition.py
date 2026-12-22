@@ -1,8 +1,7 @@
 """Opt-in real collector + real migrations + HTTPX mock transport; disposable PG only."""
-from dataclasses import replace
 import json
 from pathlib import Path
-from uuid import uuid4
+from unittest.mock import patch
 
 try:
     import httpx
@@ -138,6 +137,40 @@ class AcquisitionTests(DatabaseTest):
         self.assertFalse(self.scalar('SELECT absence_safe FROM jobwatch.collection_runs WHERE id=%s',(rid,)))
         self.assertEqual(self.scalar('SELECT enumeration FROM jobwatch.coverage_assessments'),'complete_under_contract')
         self.assertEqual(self.scalar('SELECT outcome FROM jobwatch.listing_observations'),'inadequate_coverage')
+        self.audit()
+
+    def test_partial_stream_is_preserved_but_not_published(self):
+        self.captured(self.response())
+        class Broken(httpx.SyncByteStream):
+            def __iter__(self):
+                yield b'{"jobs":'
+                raise httpx.ReadError('secret provider diagnostic')
+        with self.assertRaises(CollectionError) as caught:
+            self.client.collect_source_captured(self.source,transport=self.transport(
+                httpx.Response(200,headers={'content-type':'application/json'},stream=Broken())))
+        self.assertEqual(caught.exception.outcome,'failed')
+        self.assertEqual(self.scalar("SELECT count(*) FROM jobwatch.captured_representations WHERE completeness='partial'"),1)
+        self.assertEqual(self.scalar("SELECT count(*) FROM jobwatch.coverage_assessments WHERE capture_validity='partial'"),1)
+        self.assertEqual(bytes(self.scalar("""SELECT p.stored_bytes FROM jobwatch.payloads p
+                    JOIN jobwatch.captured_representations c ON c.payload=p.sha256 WHERE c.completeness='partial'""")),b'{"jobs":')
+        self.assertEqual(self.scalar('SELECT status FROM jobwatch.postings'),'listed')
+        self.assertEqual(self.scalar("SELECT count(*) FROM jobwatch.listing_observations WHERE outcome='inadequate_coverage'"),1)
+        self.audit()
+
+    def test_uncertain_publication_commit_reconciles_without_duplicate_receipts(self):
+        import psycopg
+        run=self.client.register(self.source,capture_http=True)
+        obs=acquisition.collect(self.client,run,transport=self.transport(self.response()))
+        original=self.client._publish_once
+        def lost(batch):
+            original(batch)
+            raise psycopg.OperationalError('lost acknowledgement')
+        with patch.object(self.client,'_publish_once',side_effect=lost) as mocked:
+            self.assertEqual(self.client.publish(obs),'published')
+            self.assertEqual(mocked.call_count,3)
+        for table in ('acquisition_runs','fetch_attempts','captured_representations','coverage_assessments',
+                      'listing_observations','posting_versions','posting_events'):
+            self.assertEqual(self.scalar('SELECT count(*) FROM jobwatch.'+table),1)
         self.audit()
 
     def test_privileges_and_terminal_receipts(self):

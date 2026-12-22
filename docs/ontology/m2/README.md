@@ -94,9 +94,9 @@ against the M2 terminal guards. No M1 migration was altered.
   role permissions, and six deliberate rejection cases passed. Migrations
   0004 and 0014 were excluded because this environment lacks the pinned
   PostgreSQL 17.11/pgvector 0.8.7 target. This is not PG17 qualification.
-- Six integration tests in `tests/postgres/test_acquisition.py` exercise
+- Eight integration tests in `tests/postgres/test_acquisition.py` exercise
   the actual PostgreSQL publisher and HTTPX mock transport, including exact
-  repeat/304/absence/reappearance, invalid and partial coverage, retry,
+  repeat/304/absence/reappearance, invalid and partial coverage, retry and uncertain COMMIT,
   supersession, scope changes, grant/terminal constraints and M1 audit.
   They were discovered but **not executed** here (no disposable Docker
   harness or psycopg). The full repository-side suite is the next gate.
@@ -112,7 +112,7 @@ python -m unittest discover -s tests -v
 PYTHON="$(command -v python)" bash scripts/test_postgres.sh
 ```
 
-Ensure the six acquisition integration cases execute rather than skip; report
+Ensure the eight acquisition integration cases execute rather than skip; report
 the exact commit, migration count, test totals and failures. Keep M1
 qualification independent; reconcile any M1 fixes before integrating M2.
 Do not deploy or merge automatically. The next slice is M3:
