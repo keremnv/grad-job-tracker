@@ -163,8 +163,17 @@ class DatasetTests(unittest.TestCase):
         yes, bare = {i: {'label': 'same', 'evidence': quote}}, {i: {'label': 'same', 'evidence': quote[:1]}}
         self.assertEqual(adjudicate.merge(sheet, key, [yes, yes])[0][0]['label'], 'same')
         self.assertEqual(adjudicate.merge(sheet, key, [yes, bare])[0][0]['label'], 'unresolved')
-        with self.assertRaises(AnalysisError):
-            adjudicate.merge(sheet, key, [yes])
+        single, summary = adjudicate.merge(sheet, key, [yes])
+        self.assertEqual((single[0]['rule'], summary['agreement']), ('single_reviewer', None))
+        for reviews in ([], [{}]):
+            with self.assertRaises(AnalysisError):
+                adjudicate.merge(sheet, key, reviews)
+
+    def test_audit_contradiction_withdraws_an_automatic_label(self):
+        automatic = [ref(1, 2, 'same', rule='r'), ref(1, 3, 'different', rule='r'), ref(1, 4, 'unresolved', rule='r')]
+        reviewed = [{**ref(1, 2, 'different'), 'purpose': 'audit'}, {**ref(1, 3, 'unresolved'), 'purpose': 'audit'},
+                    {**ref(1, 4, 'same'), 'purpose': 'adjudicate'}]
+        self.assertEqual([x['label'] for x in adjudicate.finalise(automatic, reviewed)], ['unresolved', 'different', 'same'])
 
 
 if __name__ == '__main__':
