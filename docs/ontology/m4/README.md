@@ -129,6 +129,8 @@ a query version, selected pair artifact IDs and relation.
 
 ## Experiment: same candidate pairs, independent labels
 
+See the [experiment preparation report](experiment-preparation.md) for dataset coverage, label readiness and the holdout protocol.
+
 1. Use `docs/c5/dataset/recruitment.py` and its earlier review queue as a
    sampling starting point, not as labels. The existing 298 title/location
    change reviews and 17 same-tenant cross-board candidates are not a verified
@@ -193,6 +195,8 @@ the original model and replicate; no network and unmatched receipts stay
 not_run. Do not retry unknown reservations automatically.
 
 ## Qualification
+
+See the [independent PostgreSQL 17 qualification](qualification-pg17.md) for the complete repository-side results. The initial implementation rehearsal is summarised below.
 
 - 99 available offline tests passed (87 prior tests plus 12 M4 controls using
   actual Hamilton, mock Jev HTTPX, exact freeze digests and failure/abstention).
