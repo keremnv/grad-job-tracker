@@ -1,0 +1,237 @@
+"""M3 persistence over M1/M2. Explicit invocation only; no live fetching or scheduler."""
+import json
+from uuid import uuid4
+from .common import AnalysisError,bytes_digest,digest,pack
+from . import runtime
+from jobwatch.postgres.evidence import encode_evidence
+
+
+def load_source(conn,listing_version):
+    """Pin the earliest valid M2 sighting and verify the exact raw member.
+    
+    Imported/legacy records are intentionally not treated as captured HTTP.
+    No capture or source path is fabricated from a normalized posting.
+    """
+    row=conn.execute("""SELECT v.id,v.evidence,v.evidence_sha256,p.native_id,
+        d.document_version_id,d.content_digest
+        FROM jobwatch.posting_versions v JOIN jobwatch.postings p ON p.posting_key=v.posting_key
+        JOIN jobwatch.document_versions d ON d.retained_posting_version_id=v.id
+        JOIN jobwatch.listing_version_documents l ON l.listing_version_id=v.id AND l.documents_document_version_id=d.document_version_id
+        WHERE v.id=%s AND p.provider='greenhouse' AND v.origin='collector'""",(listing_version,)).fetchone()
+    if not row:
+        raise AnalysisError('no_qualified_listing_document')
+    raw=bytes(row['evidence'])
+    if bytes_digest(raw)!=row['evidence_sha256'] or row['content_digest']!=row['evidence_sha256']:
+        raise AnalysisError('retained_document_digest_mismatch')
+    record=json.loads(raw)
+    if str(record.get('id'))!=row['native_id']:
+        raise AnalysisError('retained_member_identity_mismatch')
+    capture=conn.execute("""SELECT c.captured_representation_id AS capture,p.stored_bytes,p.sha256
+        FROM jobwatch.listing_observations o JOIN jobwatch.acquisition_runs r ON r.acquisition_run_id=o.run_ref
+        JOIN jobwatch.coverage_assessments a ON a.coverage_assessment_id=o.coverage_ref AND a.run=r.acquisition_run_id
+        JOIN jobwatch.coverage_evidence_captures ec ON ec.coverage_assessment_id=a.coverage_assessment_id
+        JOIN jobwatch.captured_representations c ON c.captured_representation_id=ec.evidence_captures_captured_representation_id
+        JOIN jobwatch.fetch_attempts f ON f.fetch_attempt_id=c.origin_attempt
+        JOIN jobwatch.payloads p ON p.sha256=c.payload
+        WHERE o.seen_version=%s AND o.outcome='seen' AND r.publication_status='published'
+          AND a.capture_validity='valid' AND c.completeness='complete' AND c.kind='http_body'
+          AND f.status_code=200 AND f.outcome='response'
+        ORDER BY r.run_order,c.captured_representation_id LIMIT 1""",(listing_version,)).fetchone()
+    if not capture:
+        raise AnalysisError('no_qualified_capture')
+    body=bytes(capture['stored_bytes'])
+    if bytes_digest(body)!=capture['sha256']:
+        raise AnalysisError('capture_digest_mismatch')
+    board=json.loads(body)
+    matches=[i for i,job in enumerate(board['jobs']) if isinstance(job,dict)
+             and str(job.get('id'))==row['native_id'] and encode_evidence(job)==raw]
+    if len(matches)!=1:
+        raise AnalysisError('capture_member_mismatch')
+    return {'listing_version':str(row['id']),'retained_document':row['document_version_id'],
+            'capture':capture['capture'],'member_path':'/jobs/'+str(matches[0]),'record':record}
+
+
+def _payload(conn,data):
+    sha=bytes_digest(data)
+    conn.execute("""INSERT INTO jobwatch.payloads(sha256,byte_length,stored_bytes)
+        VALUES (%s,%s,%s) ON CONFLICT(sha256) DO NOTHING""",(sha,len(data),data))
+    actual=conn.execute('SELECT stored_bytes FROM jobwatch.payloads WHERE sha256=%s',(sha,)).fetchone()
+    if actual is None or bytes(actual['stored_bytes'])!=data:
+        raise AnalysisError('artifact_payload_collision')
+    return sha
+
+
+def _doc(artifact,kind):
+    return digest(['analysis-document',artifact,kind])
+
+
+def _create_document(conn,meta,kind,body,parents):
+    doc_id=_doc(meta['id'],kind)
+    payload=_payload(conn,body)
+    conn.execute("""INSERT INTO jobwatch.document_versions
+      (document_version_id,content_digest,representation,payload,produced_by)
+      VALUES (%s,%s,%s,%s,%s)""",(doc_id,payload,kind,payload,meta['id']))
+    for parent in parents:
+        conn.execute('INSERT INTO jobwatch.document_derivations VALUES (%s,%s)',(doc_id,parent))
+    conn.execute('INSERT INTO jobwatch.listing_version_documents VALUES (%s,%s)',(meta['listing_version'],doc_id))
+    return doc_id
+
+
+def _locator(conn,source_id,projection_id,projection,span):
+    start,end=span['start_offset'],span['end_offset']
+    if (span['offset_unit']!='unicode_codepoint' or not 0<=start<end<=len(projection['text'])
+            or projection['text'][start:end]!=span['exact_quote']):
+        raise AnalysisError('evidence_quote_mismatch')
+    ordinal=span['block_ordinal']
+    if not 0<=ordinal<len(projection['blocks']):
+        raise AnalysisError('evidence_block_mismatch')
+    block=projection['blocks'][ordinal]
+    if (not block['begin']<=start<end<=block['end'] or block['field_path']!=span['field_path']
+            or block['html_path']!=span['html_path']):
+        raise AnalysisError('evidence_block_mismatch')
+    source_locator=digest(['source-field',source_id,span['field_path']])
+    conn.execute("""INSERT INTO jobwatch.evidence_locators
+        (evidence_locator_id,document,field_path,path_scheme) VALUES (%s,%s,%s,'json_pointer')
+        ON CONFLICT(evidence_locator_id) DO NOTHING""",(source_locator,source_id,span['field_path']))
+    locator=digest(['projected-span',projection_id,start,end,ordinal,span['field_path']])
+    conn.execute("""INSERT INTO jobwatch.evidence_locators(evidence_locator_id,document,field_path,
+      exact_quote,start_offset,end_offset,offset_unit,block_ordinal,path_scheme,source_locator)
+      VALUES (%s,%s,%s,%s,%s,%s,'unicode_codepoint',%s,'json_pointer_and_block',%s)
+      ON CONFLICT(evidence_locator_id) DO NOTHING""",
+      (locator,projection_id,span['field_path'],span['exact_quote'],start,end,ordinal,source_locator))
+    return locator
+
+
+class PostgresStore:
+    """Uses the existing local collector credential; no owner/online agent grants."""
+    def __init__(self,collector,source):
+        self.collector=collector
+        self.source=source
+
+    def _read(self,conn,meta):
+        row=conn.execute("""SELECT a.listing_version,a.input_manifest,p.stored_bytes,p.sha256,
+               t.definition_key,t.revision
+            FROM jobwatch.analysis_artifacts a
+            JOIN jobwatch.payloads p ON p.sha256=a.output
+            JOIN jobwatch.transformation_executions e ON e.execution_id=a.execution
+            JOIN jobwatch.transformations t ON t.transformation_id=e.operation
+            WHERE a.artifact_id=%s""",(meta['id'],)).fetchone()
+        if row is None:
+            return None
+        if (str(row['listing_version']),row['input_manifest'],row['definition_key'],row['revision'])!=(
+                meta['listing_version'],meta['inputs'],meta['node'],meta['revision']):
+            raise AnalysisError('artifact_identity_mismatch')
+        raw=bytes(row['stored_bytes'])
+        if bytes_digest(raw)!=row['sha256']:
+            raise AnalysisError('artifact_digest_mismatch')
+        actual_edges={x['upstream_artifact'] for x in conn.execute(
+            'SELECT upstream_artifact FROM jobwatch.analysis_artifact_inputs WHERE artifact_id=%s',(meta['id'],))}
+        if actual_edges!={x['artifact'] for x in meta['inputs'].values() if 'artifact' in x}:
+            raise AnalysisError('artifact_dependency_edge_mismatch')
+        result=json.loads(raw)
+        if pack(result)!=raw:
+            raise AnalysisError('noncanonical_artifact')
+        return result
+
+    def lookup(self,meta):
+        with self.collector._connection() as conn:
+            return self._read(conn,meta)
+
+    def save(self,meta,result,kwargs):
+        from psycopg.types.json import Jsonb
+        data=pack(result)
+        with self.collector._connection() as conn, conn.transaction():
+            self.collector._actor(conn)
+            # Lock only the immutable invocation key, not the source. Compute
+            # UIMA and mappings outside this transaction. No network/inference.
+            conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",(meta['id'],))
+            old=self._read(conn,meta)
+            if old is not None:
+                if pack(old)!=data:
+                    raise AnalysisError('concurrent_artifact_disagreement')
+                return 'reused'
+            node=meta['node']
+            operation=digest(['analysis-transformation',node,meta['revision']])
+            conn.execute("""INSERT INTO jobwatch.transformations(transformation_id,definition_key,revision)
+                VALUES (%s,%s,%s) ON CONFLICT(transformation_id) DO NOTHING""",(operation,node,meta['revision']))
+            conn.execute("""INSERT INTO jobwatch.transformation_executions(execution_id,operation,executed_at)
+                VALUES (%s,%s,clock_timestamp())""",(meta['id'],operation))
+            source_id=self.source['retained_document']
+            parent_docs=[]
+            for name,ref in meta['inputs'].items():
+                if name=='source_document':
+                    parent_docs.append(source_id)
+                    conn.execute('INSERT INTO jobwatch.execution_input_captures VALUES (%s,%s)',
+                                 (meta['id'],self.source['capture']))
+                elif 'artifact' in ref:
+                    if name=='projection':
+                        parent_docs.append(_doc(ref['artifact'],'projected_text'))
+                    elif name=='annotated_document':
+                        parent_docs.append(_doc(ref['artifact'],'uima_cas_xmi'))
+                else:
+                    conn.execute('INSERT INTO jobwatch.execution_reference_versions VALUES (%s,%s)',
+                                 (meta['id'],name+':'+ref['digest']))
+            for parent in sorted(set(parent_docs)):
+                conn.execute('INSERT INTO jobwatch.execution_input_documents VALUES (%s,%s)',(meta['id'],parent))
+            if node=='projection':
+                _create_document(conn,meta,'projected_text',result['text'].encode('utf-8'),[source_id])
+            elif node=='annotated_document':
+                _create_document(conn,meta,'uima_cas_xmi',result['xmi'].encode('utf-8'),parent_docs)
+            elif node in {'qualification','timing'}:
+                projection=kwargs['projection']
+                projection_id=_doc(meta['inputs']['projection']['artifact'],'projected_text')
+                self._claims(conn,meta,result,projection,projection_id)
+            payload=_payload(conn,data)
+            conn.execute("""INSERT INTO jobwatch.analysis_artifacts(artifact_id,execution,listing_version,input_manifest,output)
+                VALUES (%s,%s,%s,%s,%s)""",(meta['id'],meta['id'],meta['listing_version'],Jsonb(meta['inputs']),payload))
+            for upstream in sorted({ref['artifact'] for ref in meta['inputs'].values() if 'artifact' in ref}):
+                conn.execute('INSERT INTO jobwatch.analysis_artifact_inputs VALUES (%s,%s)',(meta['id'],upstream))
+        return 'executed'
+
+    def _claims(self,conn,meta,result,projection,projection_id):
+        # The full candidate envelope remains inspectable even for abstentions.
+        # Only supported, non-review candidates enter typed Assertion tables.
+        publish=[(i,c) for i,c in enumerate(result['candidates']) if not c['review_reasons']]
+        if not publish:
+            return
+        conn.execute("SELECT pg_advisory_xact_lock(hashtextextended('gjw:m3:assertion-order',0))")
+        order=conn.execute('SELECT coalesce(max(record_order),0) AS n FROM jobwatch.assertions').fetchone()['n']
+        for i,c in publish:
+            detail=c['detail']
+            aid=digest(['analysis-assertion',meta['id'],i])
+            locators={_locator(conn,self.source['retained_document'],projection_id,projection,s)
+                      for s in c['evidence']}
+            if not locators or not {'cue','target','binding'}<=set(s['role'] for s in c['evidence']):
+                raise AnalysisError('missing_claim_support')
+            scope=' / '.join(s['exact_quote'] for s in c['evidence'] if s['role']=='heading') or None
+            order+=1
+            conn.execute("""INSERT INTO jobwatch.assertions(assertion_id,about,basis,produced_by,recorded_at,record_order,scope_text)
+                VALUES (%s,%s,'system_interpretation',%s,clock_timestamp(),%s,%s)""",
+                (aid,meta['listing_version'],meta['id'],order,scope))
+            if c['type']=='QualificationClaim' and meta['node']=='qualification':
+                conn.execute("""INSERT INTO jobwatch.qualification_claims
+                    (qualification_claim_id,assertion,modality,wording,classification_code)
+                    VALUES (%s,%s,%s,%s,%s)""",(aid,aid,detail['modality'],detail['wording'],detail['classification_code']))
+            elif c['type']=='TimingClaim' and meta['node']=='timing':
+                conn.execute("""INSERT INTO jobwatch.timing_claims(timing_claim_id,assertion,kind,wording,
+                    earliest,latest,precision_label,normalised_value) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
+                    (aid,aid,detail['kind'],detail['wording'],detail.get('earliest'),detail.get('latest'),
+                     detail['precision_label'],detail['normalised_value']))
+            else:
+                raise AnalysisError('unexpected_claim_detail')
+            for lid in sorted(locators):
+                conn.execute('INSERT INTO jobwatch.assertion_support VALUES (%s,%s)',(aid,lid))
+
+    def failure(self,meta,reason):
+        with self.collector._connection() as conn, conn.transaction():
+            self.collector._actor(conn)
+            conn.execute("""INSERT INTO jobwatch.analysis_failures(failure_id,listing_version,node,input_fingerprint,reason,recorded_at)
+                VALUES (%s,%s,%s,%s,%s,clock_timestamp())""",
+                (str(uuid4()),meta['listing_version'],meta['node'],meta['id'],reason))
+
+
+def analyse_version(collector,listing_version,*,grade_codes=None,outputs=runtime.OUTPUTS):
+    """Process one explicitly selected, already captured version. No acquisition."""
+    with collector._connection() as conn:
+        source=load_source(conn,listing_version)
+    return runtime.run(PostgresStore(collector,source),source,grade_codes=grade_codes,outputs=outputs)

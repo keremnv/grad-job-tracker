@@ -12,3 +12,5 @@ ONTOLOGY_TABLES = ('document_versions', 'recruitment_programmes', 'recruitment_o
                    'discovery_outcome_support', 'assertion_support', 'assertion_derivations',
                    'assertion_supersessions', 'qualification_claim_subjects', 'source_entry_resources',
                    'listing_version_application_urls')
+
+ANALYSIS_TABLES = ('analysis_artifacts', 'analysis_artifact_inputs', 'analysis_failures')
