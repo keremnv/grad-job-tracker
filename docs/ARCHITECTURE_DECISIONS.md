@@ -223,3 +223,16 @@ Use Nutch's revisit scheduling as a design reference for A. Start with PostgreSQ
 - **D/F** — Atlas and Gravitino for cross-system metadata management. Revisit alongside Level 3 only if needed. Level 3 itself remains a separate priority.
 - **E** — Lucene or Solr for independent retrieval comparison after establishing a baseline.
 - **F/G** — Airflow for workflow coordination, Iceberg or DataFusion for growing analytical datasets, Superset for dashboards and DataSketches for approximate aggregates. Kafka, Avro, Beam, Flink and Spark require a concrete event or scale requirement.
+
+## M2 · First bounded acquisition implementation · 22 December 2026
+
+[Implementation and qualification record](ontology/m2/README.md). Preserve
+the B3 original-byte/receipt split and B4 conservative coverage. Integrate
+one opt-in HTTPX Greenhouse enumeration before adapting other providers or
+scheduling; no independent crawler learner, network service, or new
+authoritative evidence store. Record a receipt for every dispatch, retain
+original bounded payloads before validation, and keep publication and
+observation history in the existing source-locked transaction. Qualify
+the actual PostgreSQL 17 publisher on the disposable Docker harness before
+activation. Identity encoding, bounded 304 fallback and resource limits are
+initial experimentally revisable choices, not ontology requirements.

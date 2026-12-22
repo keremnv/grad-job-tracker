@@ -1,6 +1,7 @@
 """M1 migration rehearsal on the existing verified, disposable PG17 harness."""
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from jobwatch.postgres.migrate import load_migrations, migrate
 from jobwatch.postgres.importer import check_migrations
@@ -47,7 +48,6 @@ class OntologyFoundationTests(unittest.TestCase):
             self.assertEqual(migrate(conn, plan[:16]), [plan[15].filename])
             self.assertEqual(migrate(conn, plan[:16]), [])
             self.assertEqual(snapshot(), before)
-            check_migrations(conn)  # legacy reconciliation remains qualified only while extension empty
             new = {r['tablename'] for r in conn.execute(
                 "SELECT tablename FROM pg_tables WHERE schemaname='jobwatch'")} - set(tables) - {'schema_migrations'}
             self.assertEqual(new, set(ONTOLOGY_TABLES))
@@ -66,13 +66,17 @@ class OntologyFoundationTests(unittest.TestCase):
                 AND has_table_privilege(r.oid,c.oid,p.priv)
                 """, (list(ONTOLOGY_TABLES),)).fetchall()
             self.assertEqual(leaks, [])
+            # This rehearsal deliberately uses the M1 prefix, not later writers.
+            with patch("jobwatch.postgres.importer.load_migrations", return_value=plan[:16]):
+                check_migrations(conn)
             findings = (M1 / 'findings.sql').read_text().split(';', 1)[1]
             with conn.transaction():
                 conn.execute("SET LOCAL search_path=jobwatch,pg_catalog")
                 conn.execute((M1 / 'fixture.sql').read_text(), prepare=False)
                 self.assertEqual(conn.execute(findings).fetchall(), [])
-                with self.assertRaisesRegex(ImportProblem, 'Ontology records exist'):
-                    check_migrations(conn)
+                with patch("jobwatch.postgres.importer.load_migrations", return_value=plan[:16]):
+                    with self.assertRaisesRegex(ImportProblem, 'Ontology records exist'):
+                        check_migrations(conn)
                 conn.execute((M1 / 'rejects.sql').read_text(), prepare=False)
                 conn.execute((M1 / 'faults.sql').read_text(), prepare=False)
                 detected = {(r['code'],r['id']) for r in conn.execute(findings)}
