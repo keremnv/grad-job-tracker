@@ -174,7 +174,9 @@ is an extraction projection, not a correction or a declaration of world truth.
 
 ## Qualification
 
-Actual local tests:
+See the [independent PostgreSQL 17 qualification](qualification-pg17.md) for the full repository and migration results.
+
+Initial implementation rehearsal:
 
 - 87 available offline tests passed, including 12 new analysis tests. The
   full repository checkout has more tests (382 in M2); this local checkout
@@ -197,8 +199,7 @@ Actual local tests:
   as did seven deliberate permission/constraint rejection cases.
   This is a migration/role probe, not the Python publisher integration.
 - Five actual PostgreSQL integration tests were discovered but skipped
-  locally because Docker/psycopg are unavailable. They must run on the
-  existing verified disposable PG17 harness before M3 qualification.
+  during the initial rehearsal because that environment lacked Docker and psycopg.
 
 ```bash
 python -m pip install -e '.[analysis,acquisition,chat-mcp]'
