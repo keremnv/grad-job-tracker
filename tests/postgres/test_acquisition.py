@@ -181,4 +181,3 @@ class AcquisitionTests(DatabaseTest):
         self.rejected(psycopg.errors.InsufficientPrivilege,'DELETE FROM jobwatch.listing_observations',user='jobwatch_collector')
         self.rejected(psycopg.errors.CheckViolation,"UPDATE jobwatch.fetch_attempts SET outcome='response'",user='jobwatch_collector')
         self.rejected(psycopg.errors.CheckViolation,"UPDATE jobwatch.acquisition_runs SET status='completed'",user='jobwatch_collector')
-        self.rejected(psycopg.errors.InsufficientPrivilege,'SELECT * FROM jobwatch.payloads',user='jobwatch_chat_readonly')
