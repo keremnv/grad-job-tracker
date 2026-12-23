@@ -151,6 +151,7 @@ Another 29 unsuitable or unreachable sources, with reasons, are in `rejected_sou
 | File | Contents |
 | --- | --- |
 | `catalog.csv`, `catalog.json` | Source catalog |
+| `ACQUISITION_FEASIBILITY.md`, `acquisition_feasibility.json` | Dataset schemas, join reliability, adapter coverage of the priority employers and ontology mapping |
 | `samples.json` | Real sample records where the licence clearly allows it; field names only for the rest |
 | `coverage.json` | Coverage, benchmarks and overlap |
 | `reference_employers.psv`, `reference_coverage.csv` | My own reference set, and per-employer results for openly licensed sources; other sources are reported only as totals |

@@ -1,0 +1,123 @@
+{
+ "date": "2026-12-23",
+ "note": "Aggregates only. 'names' are normalised employer names; 'employers' merges duplicates and removes agencies and non-UK matches by hand.",
+ "priority": {
+  "names": 880,
+  "employers": 780,
+  "routes": {
+   "ready_greenhouse_ashby_lever_workable": [
+    202,
+    188
+   ],
+   "ready_workday": [
+    160,
+    144
+   ],
+   "greenhouse_custom_job_url": [
+    17,
+    15
+   ],
+   "supported_system_board_unresolved": [
+    60,
+    32
+   ],
+   "new_adapter": [
+    424,
+    390
+   ],
+   "no_endpoint_known": [
+    17,
+    11
+   ]
+  }
+ },
+ "new_adapter_order_employers": [
+  [
+   "oracle",
+   61
+  ],
+  [
+   "smartrecruiters",
+   60
+  ],
+  [
+   "successfactors",
+   60
+  ],
+  [
+   "teamtailor",
+   47
+  ],
+  [
+   "bamboohr",
+   36
+  ],
+  [
+   "icims",
+   20
+  ],
+  [
+   "pinpoint",
+   19
+  ],
+  [
+   "avature",
+   12
+  ],
+  [
+   "phenom",
+   11
+  ],
+  [
+   "personio",
+   9
+  ],
+  [
+   "zoho_recruit",
+   8
+  ],
+  [
+   "dayforce",
+   7
+  ],
+  [
+   "recruitee",
+   7
+  ],
+  [
+   "eightfold",
+   6
+  ],
+  [
+   "breezy",
+   6
+  ],
+  [
+   "cornerstone",
+   5
+  ]
+ ],
+ "workday": {
+  "names_ready": 160,
+  "sites_found": 159,
+  "names_with_100_or_more_postings_worldwide": 108,
+  "sites_named_for_students_or_early_careers": 18
+ },
+ "gpg_join": {
+  "posting_companies": 9497,
+  "any_match": 1278,
+  "exact_one": 688,
+  "loose_one_only": 469,
+  "ambiguous_name": 34,
+  "domain_only": 87,
+  "both_domains_exact": [
+   94,
+   71
+  ],
+  "both_domains_loose": [
+   66,
+   41
+  ],
+  "format": "[pairs, domains agree]"
+ }
+}
