@@ -177,16 +177,19 @@ def candidate_from_row(kind, row, *, source_uri, snapshot_sha256, row_locator, o
         record = _project(row, ("title", "content_id", "web_url", "format"))
         details = row.get("details")
         if isinstance(details, dict):
-            record.update({"details." + k: v for k, v in _project(details, ("slug", "govuk_status")).items()})
+            record.update({"details." + k: v for k, v in
+                           _project(details, ("slug", "govuk_status", "content_id")).items()})
         kw = dict(name_field="title")
-        try:
-            value = str(UUID(_field(record, "content_id")))
-        except ValueError:
-            pass
-        else:
+        # The organisations API nests content_id in details; content API records have it at the top.
+        for field in ("content_id", "details.content_id"):
+            try:
+                value = str(UUID(_field(record, field)))
+            except ValueError:
+                continue
             # An identifier of a GOV.UK organisation record, not a legal ID.
-            kw.update(identifier_field="content_id", identifier_namespace="gov.uk.organisation_content",
+            kw.update(identifier_field=field, identifier_namespace="gov.uk.organisation_content",
                       identifier_value=value)
+            break
     elif kind in ("manual", "agent"):
         record = _project(row, ("name", "website", "provider", "board", "board_url", "evidence_quote"))
         kw = dict(name_field="name", website_field="website", board_url=public_url(record.get("board_url")),

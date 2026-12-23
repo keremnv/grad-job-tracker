@@ -75,7 +75,8 @@ Stapply Parquet-to-CSV preparation is off-host; do not download the whole global
 dataset here. Include the columns `company,country_iso,title` and, when available,
 `ats_type,company_website,url,location,is_stale`. Pay-gap uses `EmployerName`,
 `CurrentName`, `CompanyNumber`, etc.; preserve leading zeros. Inventory fields
-are `name,ats,slug,url`. GOV.UK uses `title,content_id,web_url,format,details`.
+are `name,ats,slug,url`. GOV.UK uses `title,content_id,web_url,format,details`;
+the organisations API nests `content_id` in `details`, and both forms are read.
 If content_id is absent, do not invent one from the slug.
 
 Use the original observation time (timezone aware) and actual source URI.
@@ -125,19 +126,11 @@ Do not treat the result as a verified identifier.
 
 ## Qualification status and next work
 
-- 111/111 tests passed in the available M5 subset + M6a (6 new offline tests).
-  This workspace is a partial checkout, not the full 429-test M5 suite.
-- Disposable single-user PG16.2, 19 migrations and six SQL rejection checks
-  passed (`rehearse_sql.py --pg-bin ... --partial-pg16`). Skips 0004
-  (pgvector 0.8.7 requirement) and 0014 (PG17 generated-column syntax).
-  Checked actual schema, registration/claim writes, permissions, subject
-  constraints, unchanged source/activation counts. The environment rejects
-  local server sockets and has no Docker; the four Python PG integration tests
-  must still run against the repository's labelled PG17/pgvector test container.
-- Qualify on PG17.11 + pgvector 0.8.7, full offline + `scripts/test_postgres.sh`,
-  then reconcile input/receipt counts and idempotency on an approved development
-  snapshot with a small permitted real source sample. No production deployment,
-  paid inference, network crawling or actual employer imports have been run.
+- **Qualified on PostgreSQL 17.11 and pgvector 0.8.7 with two corrections**, including 10,274 real source rows on a
+  disposable restore: [qualification-pg17.md](qualification-pg17.md).
+- **Do not import into production yet:** the first registration would make the production backup check fail.
+- The identity branch and what it needs to work with 0021: [IDENTITY_RECONCILIATION.md](IDENTITY_RECONCILIATION.md).
+- No production deployment, paid inference or network crawling has been run.
 
 M6b: reconcile overlapping unpushed/legacy identity branch; fix the discovery
 queue's Workday representation and pagination completeness, handle exact board

@@ -52,6 +52,12 @@ class SeedTests(unittest.TestCase):
         self.assertEqual(gov.identifier_namespace, "gov.uk.organisation_content")
         self.assertIsNone(gov.website_hint)
         self.assertEqual(gov.source_record["details.govuk_status"], "closed")
+        # The organisations API (the documented snapshot) nests the same ID in details.
+        api = candidate_from_row("govuk_orgs", {"title": "Example agency", "details": {
+            "slug": "example", "content_id": "00000000-0000-4000-8000-000000000001"}}, **COMMON)
+        self.assertEqual((api.identifier_value, api.identifier_field),
+                         (gov.identifier_value, "details.content_id"))
+        self.assertEqual(api.source_record[api.identifier_field], api.identifier_value)
 
     def test_board_inventory_and_submission(self):
         c = candidate_from_row("ats_companies", {"name": "Example", "ats": "oracle",
