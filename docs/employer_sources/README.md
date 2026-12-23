@@ -23,7 +23,7 @@ Each row includes the ones above it. Row 1 also includes two smaller postings fi
 
 1. **The ATS directory the project already uses has grown a great deal.** The project reads three of its CSVs (Greenhouse, Ashby and Lever). It now covers over 60 systems and 195,252 boards, including Workday, SuccessFactors, Oracle, SmartRecruiters, iCIMS, Phenom, Avature and Eightfold.
 2. **The same publisher releases every posting it collects, under CC0.** Each job has a country code. This replaces blind probing of boards to see whether they hire in the UK. Reading only the needed columns costs about 54 MB for the 19 largest relevant systems, against 4.6 GB for the full file.
-3. **Most early-career employers are outside the four systems the project collects.** Workday alone has 223 names with a strict early-career title, against 237 for Greenhouse, Workable, Ashby and Lever combined.
+3. **About half of the early-career names are outside the systems the project can collect.** 439 of 880 use Greenhouse, Ashby, Lever, Workable or Workday, which have adapters. The other 441 don't, led by SmartRecruiters, Oracle and SuccessFactors.
 4. **No source states "recruits graduates in the UK" at scale.** Job titles are the best automated evidence. December also understates it, because many autumn schemes have closed.
 
 ## How coverage was tested
