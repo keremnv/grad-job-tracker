@@ -1,0 +1,30 @@
+source,url,what_was_checked,reason
+Bright Network,https://www.brightnetwork.co.uk/graduate-employer-company/,"HTTP 403 challenge, including on robots.txt",Refuses automated clients
+Higherin (formerly RateMyPlacement),https://higherin.com/companies,"HTTP 403, including on robots.txt",Refuses automated clients
+"Gradcracker, for automated use",https://www.gradcracker.com/legal,Terms read,Terms forbid downloading or scraping; kept as manual reference only
+Milkround company pages,https://www.milkround.com/companies,HTTP 502,No usable directory reached
+Trackr,https://app.the-trackr.com/uk-technology/summer-internships,Page fetched; no data in the HTML,Application shell only; reuse terms not found
+Prospects employer directory,https://www.prospects.ac.uk/sitemap/indexSiteMap.xml,Sitemaps read,No employer directory in the sitemap; old URL is 404
+TheJobCrowd rankings,https://www.thejobcrowd.com/top-companies,HTTP 404,Page gone at the address tried
+CS-Careers-UK lists,https://github.com/CS-Careers-UK/2024-New-Grads,Repository read,Last updated September 2023; about 6 kB
+Auralyze UK tech internships,https://github.com/angelinaaziz/auralyze-uk-tech-internship,Repository read,Stale since July 2025; copied from Bright Network
+Northwestern quant internships,https://github.com/northwesternfintech/2027QuantInternships,Repository read,US-focused; no licence
+Oxford CS industry partners,https://www.cs.ox.ac.uk/innovation/industry_relations/industry_partners_list.html,Page fetched,"Partner names are absent from the HTML, probably shown as logos"
+"Imperial, Cambridge and Warwick careers fairs",https://www.imperial.ac.uk/careers/,"HTTP 404, 404 and 429",No public exhibitor list found at the addresses tried
+EPTA members,https://www.fia.org/epta/articles/epta-membership,HTTP 403; new site has no member list at the addresses tried,About 24 firms; add by hand if wanted
+techUK members,https://www.techuk.org/our-members.html,HTTP 410,Public member list removed at the addresses tried
+"AIMA, BIA and NIA member lists",https://www.aima.org/,"404, 404 and redirect without a list",No public list at the addresses tried
+"Atomico, IP Group and Phoenix Court portfolios",https://atomico.com/portfolio,"429 challenge, 404 and 404",Not reachable; not worth working around
+"Octopus Ventures, Techstars and Entrepreneurs First pages",https://octopusventures.com/portfolio/,Pages fetched,Company list loads by script; first page has few or no company links
+Cambridge Innovation Capital,https://www.cic.vc/portfolio/,Redirects to a news article,No enumerable list at that address
+OpenCorporates,https://opencorporates.com/terms-of-use-2/,Terms read,Scraping banned; free API is share-alike; bulk is paid. Companies House covers the need
+"Crunchbase, Beauhurst and Dealroom",https://www.beauhurst.com/,Landing pages or robots file only,Commercial products; excluded by the no-cost rule. Not evaluated further
+TheirStack,https://huggingface.co/datasets/theirstack/workday-jobs-dataset,Dataset card read,"Free sample is 5,000 rows with URLs withheld; full data is paid"
+NextGig multi-ATS snapshot,https://huggingface.co/datasets/NextGig-Rocks/global-job-postings-multi-ats,Dataset card read,Six months old; deliberately omits URLs and source identifiers
+EDEMES uk-companies-bronze,https://huggingface.co/datasets/EDEMES/uk-companies-bronze,File list read,1.45 GB copy of Companies House; use the original
+Apify ATS actors,https://apify.com/fantastic-jobs/career-site-job-listing-api,Search listings only,Paid per result; coverage claims unverified
+Workable-wide search,https://jobs.workable.com/api/v1/jobs,Earlier project report,Undocumented endpoint; the project already keeps it disabled
+Civil Service Jobs,https://www.civilservicejobs.service.gov.uk/robots.txt,HTTP 403 challenge,Refuses automated clients. Departments come from the GOV.UK API instead
+DWP Find a Job,https://findajob.dwp.gov.uk/robots.txt,HTTP 503,Unavailable; earlier project report found no public API
+Accredited Living Wage employers,https://www.livingwage.org.uk/accredited-living-wage-employers-list,Page fetched,No file; weak link to graduate recruitment
+Armed Forces Covenant signatories,https://www.gov.uk/armed-forces-covenant-businesses,Page fetched,Search interface with no file found; weak link to graduate recruitment

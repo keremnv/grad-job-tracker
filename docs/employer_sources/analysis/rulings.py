@@ -1,0 +1,16 @@
+# (source, reference employer): verdict, reason. Applied after automatic matching.
+R={('ats_directory','Citadel'):(0,'board is Citadel Pacific, a Guam company'),
+('home_office_sponsors','Maven Securities'):(0,'Maven Global LLP / Maven Group Global not shown to be Maven Securities'),
+('home_office_sponsors','Siemens'):(1,'Siemens Holdings plc (including Siemens plc)'),
+('home_office_sponsors','Granola'):(1,'Granola Labs'),('home_office_sponsors','BetFred'):(1,'Betfred Technology Limited'),
+('home_office_sponsors','Ministry of Defence'):(1,'Ministry of Defence; Defence Business Services'),
+('home_office_sponsors','Element Materials Technology'):(1,'Element Materials Technology Shared Services Limited'),
+('gender_pay_gap','THG'):(1,'THG Beauty / Nutrition / Shared Services'),
+('disability_confident','GSK'):(1,'GSK (GlaxoSmithKline)'),('disability_confident','Tesco'):(1,'Tesco Stores Ltd & Tesco Mobile'),
+('disability_confident',"L'Oreal UK"):(1,"L'Oreal UK&I"),('disability_confident','Airbus'):(1,'Airbus in the UK'),
+('disability_confident','UK Atomic Energy Authority'):(1,'UK Atomic Energy Authority (UKAEA)'),('disability_confident','THG'):(1,'THG (Manchester)'),
+('ats_directory','CDL'):(1,'CDL Software, cdlsoftware.pinpointhq.com'),('ats_directory','Booking.com Manchester (Transport)'):(1,'Booking.com global board'),
+('postings_uk_all','CDL'):(1,'CDL Software, North West UK posting'),('postings_uk_stapply','CDL'):(1,'CDL Software'),
+('postings_uk_all','EY'):(1,'EY Global Services, 385 GB postings'),('postings_uk_stapply','EY'):(1,'EY Global Services, 385 GB postings'),
+('postings_uk_all','Capgemini'):(1,'Capgemini Service SAS, 396 GB postings'),('postings_uk_stapply','Capgemini'):(1,'Capgemini Service SAS, 396 GB postings'),
+('postings_uk_early_career','PhysicsX'):(1,'PhysicsX Internships'),('postings_uk_early_career','EY'):(0,'only Channel Islands roles, not UK'),('postings_uk_early_career','Capgemini'):(1,'SAP Graduate Technology Consultant Programme 2027'),('postings_uk_early_career','Schroders'):(1,'Schroders Referral, 2027 graduate programme')}

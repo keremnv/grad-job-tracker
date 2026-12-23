@@ -1,0 +1,130 @@
+{
+ "note": "Real records are shown only for sources whose licence clearly allows redistribution. Other sources are described by field name only. Fields naming individuals are removed.",
+ "records": {
+  "ats_companies": {
+   "licence": "CC0 1.0 (dataset), MIT (repository), kalil0321/ats-scrapers",
+   "sample": [
+    {
+     "ats": "phenom",
+     "name": "Leonardo UK",
+     "slug": "",
+     "url": "https://careers.uk.leonardo.com",
+     "options": "{\"country\": \"gb\", \"locale\": \"en_gb\"}"
+    },
+    {
+     "ats": "pinpoint",
+     "name": "CDL Software",
+     "slug": "cdlsoftware",
+     "url": "https://cdlsoftware.pinpointhq.com",
+     "options": ""
+    }
+   ]
+  },
+  "storesignal_boards": {
+   "licence": "CC BY 4.0, storesignalhq",
+   "sample": {
+    "ats": "greenhouse",
+    "slug": "svetness",
+    "company_name": "Svetness Personal Training",
+    "open_jobs": 5039,
+    "board_url": "https://boards.greenhouse.io/svetness",
+    "api_url": "https://boards-api.greenhouse.io/v1/boards/svetness/jobs"
+   }
+  },
+  "sponsor_register": {
+   "licence": "OGL v3.0, Home Office",
+   "sample": {
+    "Organisation Name": "Wayve Technologies Ltd",
+    "Town/City": "London",
+    "County": "",
+    "Type & Rating": "Worker (A rating)",
+    "Route": "Skilled Worker"
+   }
+  },
+  "gender_pay_gap": {
+   "licence": "OGL v3.0, Government Equalities Office",
+   "sample": {
+    "EmployerName": "RENISHAW P L C",
+    "EmployerId": "10404",
+    "PostCode": "GL12 8JR",
+    "CompanyNumber": "01106260",
+    "SicCodes": "26512",
+    "CompanyLinkToGPGInfo": "https://www.renishaw.com/media/pdf/en/5dacd5c0b9d641f69cadb9764a0f4ba0.pdf",
+    "EmployerSize": "1,000 to 4,999",
+    "CurrentName": "RENISHAW P L C"
+   }
+  },
+  "modern_slavery": {
+   "licence": "OGL v3.0, Home Office",
+   "sample": {
+    "OrganisationName": "QINETIQ GROUP PLC",
+    "CompanyNumber": "04586941",
+    "ParentName": "",
+    "StatementURL": "https://www.qinetiq.com/-/media/c5d45c5be1dc417f8cb273fd1a07e9f4.ashx",
+    "OrganisationSectors": "Defence and aerospace",
+    "Turnover": "Over £500 million"
+   }
+  },
+  "wikidata": {
+   "licence": "CC0 1.0",
+   "sample": {
+    "item": "Q81230",
+    "label": "Siemens",
+    "website": "https://www.siemens.com/",
+    "company_number": "00727817"
+   }
+  },
+  "govuk_orgs": {
+   "licence": "OGL v3.0, Crown copyright",
+   "sample": {
+    "title": "Academy for Justice Commissioning",
+    "format": "Other",
+    "web_url": "https://www.gov.uk/government/organisations/academy-for-justice-commissioning",
+    "details": {
+     "slug": "academy-for-justice-commissioning",
+     "govuk_status": "closed"
+    }
+   }
+  }
+ },
+ "schema_only": {
+  "stapply_postings": [
+   "ats_type",
+   "company",
+   "company_website",
+   "country_iso",
+   "location",
+   "title"
+  ],
+  "innovate_uk": [
+   "CRN",
+   "Competition Year",
+   "Participant Name"
+  ],
+  "pra_lists": [
+   "FRN",
+   "Firm",
+   "LEI"
+  ],
+  "ocg_websites": [
+   "city",
+   "id",
+   "industry_codes",
+   "lei",
+   "name",
+   "website",
+   "website_confidence",
+   "website_method"
+  ],
+  "yc": [
+   "all_locations",
+   "batch",
+   "isHiring",
+   "name",
+   "slug",
+   "status",
+   "team_size",
+   "website"
+  ]
+ }
+}

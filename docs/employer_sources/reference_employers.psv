@@ -1,0 +1,130 @@
+stratum|name|domain|aliases
+major_scheme|PwC|pwc.co.uk|pricewaterhousecoopers;pwc.com
+major_scheme|Deloitte|deloitte.com|deloitte llp;deloitte.co.uk
+major_scheme|KPMG|kpmg.com|kpmg llp;kpmgcareers.co.uk
+major_scheme|EY|ey.com|ernst & young;ernst young
+major_scheme|Accenture|accenture.com|accenture (uk)
+major_scheme|Unilever|unilever.com|unilever uk;unilever.co.uk
+major_scheme|GSK|gsk.com|glaxosmithkline
+major_scheme|AstraZeneca|astrazeneca.com|
+major_scheme|Aldi UK|aldi.co.uk|aldi stores;aldi
+major_scheme|Tesco|tesco.com|tesco stores;tescoplc.com;tesco-careers.com
+major_scheme|Network Rail|networkrail.co.uk|network rail infrastructure
+major_scheme|National Grid|nationalgrid.com|
+major_scheme|BT Group|bt.com|british telecommunications;bt
+major_scheme|Vodafone|vodafone.com|vodafone limited;vodafone uk;vodafonethree;vodafone.co.uk
+major_scheme|Capgemini|capgemini.com|capgemini uk
+major_scheme|IBM|ibm.com|ibm united kingdom
+major_scheme|Teach First|teachfirst.org.uk|
+major_scheme|L'Oreal UK|loreal.com|l'oreal;l'oreal (u.k.);loreal
+finance_quant|HSBC|hsbc.com|hsbc bank;hsbc uk bank;hsbc.co.uk
+finance_quant|Barclays|barclays.co.uk|barclays bank;barclays services;home.barclays;barclays bank uk;barclays.com
+finance_quant|Goldman Sachs|goldmansachs.com|goldman sachs international
+finance_quant|J.P. Morgan|jpmorgan.com|jpmorgan chase;jp morgan;jpmorganchase;jpmorganchase.com;j.p. morgan europe;jpmorgan chase bank
+finance_quant|Morgan Stanley|morganstanley.com|morgan stanley uk
+finance_quant|Citadel|citadel.com|citadel securities;citadel europe;citadelsecurities.com
+finance_quant|Optiver|optiver.com|optiver uk;optiver london
+finance_quant|IMC Trading|imc.com|imc;imc uk
+finance_quant|Two Sigma|twosigma.com|two sigma international;two sigma investments
+finance_quant|Qube Research & Technologies|qube-rt.com|qrt;qube research and technologies
+finance_quant|Man Group|man.com|man investments;man group services;man group operations
+finance_quant|Quadrature Capital|quadrature.ai|quadrature;quadraturecapital.com
+finance_quant|XTX Markets|xtxmarkets.com|xtx markets technologies
+finance_quant|Maven Securities|mavensecurities.com|maven;maven securities holding
+finance_quant|Da Vinci|davincitrading.com|davinci;da vinci derivatives;davinciderivatives.com;da vinci trading
+finance_quant|Bank of England|bankofengland.co.uk|
+finance_quant|FCA|fca.org.uk|financial conduct authority;the financial conduct authority
+finance_quant|Schroders|schroders.com|schroder investment management;schroders personal wealth
+finance_quant|FactSet|factset.com|factset uk;factset europe;factset research systems
+finance_quant|Nationwide Building Society|nationwide.co.uk|nationwide;nationwidebuildingsociety
+engineering_defence|Rolls-Royce|rolls-royce.com|rolls-royce plc;rolls royce
+engineering_defence|MBDA|mbda-systems.com|mbda uk
+engineering_defence|Leonardo UK|leonardo.com|leonardo;leonardocompany.com
+engineering_defence|Thales UK|thalesgroup.com|thales
+engineering_defence|Airbus|airbus.com|airbus operations;airbus defence and space
+engineering_defence|QinetiQ|qinetiq.com|
+engineering_defence|Babcock International|babcockinternational.com|babcock;babcock integrated technology
+engineering_defence|Dyson|dyson.co.uk|dyson technology;dyson.com;dyson limited
+engineering_defence|Renishaw|renishaw.com|
+engineering_defence|Arup|arup.com|ove arup & partners;ove arup & partners international;arup group
+engineering_defence|Atkins (AtkinsRealis)|atkinsrealis.com|atkinsrealis;atkins;atkinsrealis uk;atkinsglobal.com
+engineering_defence|Mott MacDonald|mottmac.com|
+engineering_defence|Siemens|siemens.com|siemens plc;siemens.co.uk
+engineering_defence|Spirent Communications|spirent.com|spirent
+engineering_defence|Roke Manor Research|roke.co.uk|roke
+engineering_defence|Frazer-Nash Consultancy|fnc.co.uk|frazer-nash;frazer nash consultancy
+engineering_defence|UK Atomic Energy Authority|ukaea.uk|ukaea;united kingdom atomic energy authority;gov.uk/ukaea;ccfe.ukaea.uk
+engineering_defence|Sellafield|sellafieldsite.co.uk|sellafield ltd
+engineering_defence|McLaren Racing|mclaren.com|mclaren;mclaren automotive
+engineering_defence|Mercedes-AMG Petronas F1|mercedesamgf1.com|mercedes-benz grand prix;mercedes amg petronas formula one team
+engineering_defence|Surrey Satellite Technology|sstl.co.uk|sstl
+engineering_defence|Oxford Instruments|oxinst.com|oxford instruments nanotechnology tools
+engineering_defence|Plextek|plextek.com|plextek services
+engineering_defence|Helsing|helsing.ai|helsing uk
+engineering_defence|Anduril Industries UK|anduril.com|anduril industries;anduril
+engineering_defence|Element Materials Technology|element.com|
+startup_scaleup|DeepMind (Google)|deepmind.google|deepmind;deepmind technologies;google deepmind;deepmind.com
+startup_scaleup|Synthesia|synthesia.io|
+startup_scaleup|Wayve|wayve.ai|wayve technologies
+startup_scaleup|ElevenLabs|elevenlabs.io|eleven labs
+startup_scaleup|Isomorphic Labs|isomorphiclabs.com|
+startup_scaleup|Multiverse|multiverse.io|
+startup_scaleup|Improbable|improbable.io|improbable worlds
+startup_scaleup|GoCardless|gocardless.com|
+startup_scaleup|Octopus Energy|octopus.energy|octopus energy group;octopusenergy.com;octoenergy.com
+startup_scaleup|Deliveroo|deliveroo.co.uk|roofoods;deliveroo.com
+startup_scaleup|Darktrace|darktrace.com|darktrace holdings
+startup_scaleup|Speechmatics|speechmatics.com|cantab research
+startup_scaleup|Cleo|meetcleo.com|cleo ai
+startup_scaleup|PhysicsX|physicsx.ai|
+startup_scaleup|Oxford Nanopore Technologies|nanoporetech.com|oxford nanopore
+startup_scaleup|Oxford Ionics|oxionics.com|
+startup_scaleup|Phasecraft|phasecraft.io|
+startup_scaleup|Lendable|lendable.co.uk|lendable operations
+startup_scaleup|Marshmallow|marshmallow.com|marshmallow technology;marshmallow financial services
+startup_scaleup|Permutable AI|permutable.ai|permutable;permutable technologies
+startup_scaleup|Encord|encord.com|cord technologies
+startup_scaleup|Granola|granola.ai|
+startup_scaleup|Zopa Bank|zopa.com|zopa
+startup_scaleup|Luminance|luminance.com|luminance technologies
+manchester_regional|The Co-operative Group|coop.co.uk|co-op;co-operative group;the co-operative bank;co-operative group limited
+manchester_regional|Booking.com Manchester (Transport)|booking.com|booking.com transport;booking.com transport limited
+manchester_regional|THG|thg.com|the hut group;thehutgroup.com;the hut.com
+manchester_regional|AO World|ao.com|ao;ao-world.com;ao retail;ao limited
+manchester_regional|Apadmi|apadmi.com|
+manchester_regional|Matillion|matillion.com|
+manchester_regional|Peak AI|peak.ai|peak ai limited
+manchester_regional|BetFred|betfred.com|done brothers (cash betting);petfre;done brothers
+manchester_regional|Moneysupermarket Group (Mony)|monygroup.com|moneysupermarket;moneysupermarket.com;mony group;moneysupermarket.com group;moneysupermarket.com limited
+manchester_regional|Manchester Airports Group|magairports.com|mag;manchester airport;manchester airport plc;manchester airports group
+manchester_regional|Kainos|kainos.com|kainos software
+manchester_regional|FDM Group|fdmgroup.com|fdm
+manchester_regional|Sky Betting & Gaming|skybet.com|sky bet;hestview;bonne terre;skybettingandgaming.com;sky betting and gaming
+manchester_regional|Skyscanner|skyscanner.net|skyscanner.com
+manchester_regional|FreeAgent|freeagent.com|freeagent central
+manchester_regional|CDL|cdl.co.uk|cheshire datasystems;cdl group
+manchester_regional|Fujitsu UK|fujitsu.com|fujitsu services;fujitsu
+manchester_regional|Raytheon UK|raytheon.com|raytheon systems;raytheon;rtx.com;rtx
+manchester_regional|University of Manchester|manchester.ac.uk|the university of manchester
+manchester_regional|Agilent (Cheadle)|agilent.com|agilent technologies;agilent technologies uk;agilent technologies lda uk
+proprietary_public|Google|google.com|google uk;careers.google.com;about.google
+proprietary_public|Amazon|amazon.co.uk|amazon uk services;amazon.jobs;amazon;amazon.com
+proprietary_public|Apple|apple.com|apple (uk);apple europe
+proprietary_public|Meta|meta.com|facebook uk;facebook;metacareers.com;meta platforms
+proprietary_public|Microsoft|microsoft.com|microsoft limited
+proprietary_public|Netflix|netflix.com|netflix services uk
+proprietary_public|Civil Service Fast Stream|faststream.gov.uk|civil service;civil-service-careers.gov.uk;faststream.gov.uk;civil service fast stream;cabinet office
+proprietary_public|GCHQ|gchq.gov.uk|gchq-careers.co.uk;government communications headquarters
+proprietary_public|Dstl|dstl.gov.uk|defence science and technology laboratory;gov.uk/dstl
+proprietary_public|Government Digital Service|gds.gov.uk|government digital service;gds;department for science, innovation and technology
+proprietary_public|NHS England|england.nhs.uk|nhs england
+proprietary_public|Met Office|metoffice.gov.uk|the met office
+proprietary_public|Ministry of Defence|mod.gov.uk|ministry of defence;mod;des.mod.uk
+proprietary_public|STFC / UKRI|ukri.org|uk research and innovation;stfc;science and technology facilities council
+proprietary_public|HMRC|hmrc.gov.uk|hm revenue & customs;hm revenue and customs
+proprietary_public|Transport for London|tfl.gov.uk|tfl
+proprietary_public|Capital One UK|capitalone.co.uk|capital one;capital one (europe);capitalone.com
+proprietary_public|American Express|americanexpress.com|american express services europe;aexp.com
+proprietary_public|Epic Games UK|epicgames.com|epic games
+proprietary_public|Rockstar Games|rockstargames.com|rockstar north;rockstar games uk;rockstar
+proprietary_public|Palantir|palantir.com|palantir technologies;palantir technologies uk

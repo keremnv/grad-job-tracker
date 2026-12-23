@@ -1,0 +1,130 @@
+employer,stratum,uk_postings_stapply,uk_early_career_stapply,ats_directory,home_office_sponsors,gender_pay_gap,modern_slavery_registry,disability_confident,govuk_orgs,wikidata_ch
+PwC,major_scheme,1,1,1,1,1,1,1,0,0
+Deloitte,major_scheme,1,0,1,1,1,1,1,0,0
+KPMG,major_scheme,1,0,1,1,1,1,1,0,0
+EY,major_scheme,1,0,1,1,1,0,1,0,0
+Accenture,major_scheme,1,1,1,1,1,0,1,0,0
+Unilever,major_scheme,1,0,1,1,1,1,1,0,1
+GSK,major_scheme,1,1,1,1,1,1,1,0,1
+AstraZeneca,major_scheme,1,1,1,1,1,1,0,0,1
+Aldi UK,major_scheme,0,0,1,1,1,1,1,0,0
+Tesco,major_scheme,1,1,1,1,1,1,1,0,1
+Network Rail,major_scheme,0,0,0,1,1,1,1,1,1
+National Grid,major_scheme,1,1,1,1,1,1,1,0,1
+BT Group,major_scheme,1,0,1,1,1,1,1,0,0
+Vodafone,major_scheme,1,1,1,1,1,1,1,0,1
+Capgemini,major_scheme,1,1,1,1,1,1,1,0,0
+IBM,major_scheme,1,1,1,1,1,1,1,0,0
+Teach First,major_scheme,0,0,0,1,1,0,1,0,0
+L'Oreal UK,major_scheme,1,0,1,1,1,1,1,0,0
+HSBC,finance_quant,1,0,1,1,1,0,1,0,1
+Barclays,finance_quant,1,1,1,1,1,1,1,0,1
+Goldman Sachs,finance_quant,1,1,1,1,1,1,0,0,1
+J.P. Morgan,finance_quant,1,1,1,0,1,0,0,0,0
+Morgan Stanley,finance_quant,1,0,1,1,1,1,0,0,0
+Citadel,finance_quant,0,0,0,1,0,0,0,0,0
+Optiver,finance_quant,1,1,1,1,0,0,0,0,0
+IMC Trading,finance_quant,1,1,1,1,0,0,0,0,0
+Two Sigma,finance_quant,1,1,1,1,0,0,0,0,0
+Qube Research & Technologies,finance_quant,1,1,1,1,1,0,0,0,0
+Man Group,finance_quant,1,1,1,1,1,1,1,0,1
+Quadrature Capital,finance_quant,1,0,1,1,0,0,0,0,1
+XTX Markets,finance_quant,1,0,1,0,0,0,0,0,0
+Maven Securities,finance_quant,1,1,1,0,0,1,0,0,0
+Da Vinci,finance_quant,0,0,1,0,0,0,0,0,0
+Bank of England,finance_quant,1,1,1,1,1,0,1,1,0
+FCA,finance_quant,1,1,1,1,1,0,0,1,1
+Schroders,finance_quant,1,1,1,1,1,1,0,0,1
+FactSet,finance_quant,1,0,1,1,1,0,0,0,0
+Nationwide Building Society,finance_quant,1,1,1,1,1,1,1,0,0
+Rolls-Royce,engineering_defence,1,0,1,1,1,0,0,0,1
+MBDA,engineering_defence,1,1,1,1,1,1,1,0,0
+Leonardo UK,engineering_defence,1,1,1,1,1,1,1,0,0
+Thales UK,engineering_defence,1,1,1,1,1,1,1,0,0
+Airbus,engineering_defence,1,1,1,1,1,1,1,0,1
+QinetiQ,engineering_defence,1,1,1,1,1,1,1,0,0
+Babcock International,engineering_defence,1,1,1,1,1,1,1,0,0
+Dyson,engineering_defence,1,0,1,1,1,1,0,0,0
+Renishaw,engineering_defence,1,0,1,1,1,0,1,0,1
+Arup,engineering_defence,0,0,0,1,1,1,1,0,0
+Atkins (AtkinsRealis),engineering_defence,1,0,1,1,1,1,1,0,1
+Mott MacDonald,engineering_defence,1,1,1,1,1,0,1,0,0
+Siemens,engineering_defence,0,0,1,1,1,1,1,0,1
+Spirent Communications,engineering_defence,0,0,0,0,0,0,0,0,0
+Roke Manor Research,engineering_defence,1,0,1,0,1,0,1,0,0
+Frazer-Nash Consultancy,engineering_defence,1,1,0,0,1,1,1,0,0
+UK Atomic Energy Authority,engineering_defence,1,0,1,1,0,1,1,1,0
+Sellafield,engineering_defence,0,0,0,1,1,0,1,1,0
+McLaren Racing,engineering_defence,1,1,1,1,1,1,0,0,0
+Mercedes-AMG Petronas F1,engineering_defence,0,0,1,1,1,1,0,0,1
+Surrey Satellite Technology,engineering_defence,1,0,0,1,1,1,0,0,1
+Oxford Instruments,engineering_defence,1,1,1,1,1,1,0,0,1
+Plextek,engineering_defence,0,0,0,0,0,0,1,0,0
+Helsing,engineering_defence,1,0,1,1,0,0,0,0,0
+Anduril Industries UK,engineering_defence,1,0,1,1,0,0,0,0,0
+Element Materials Technology,engineering_defence,1,0,1,1,1,0,1,0,0
+DeepMind (Google),startup_scaleup,0,0,0,0,0,1,0,0,0
+Synthesia,startup_scaleup,1,0,1,1,0,0,1,0,0
+Wayve,startup_scaleup,1,1,1,1,1,0,0,0,1
+ElevenLabs,startup_scaleup,1,0,1,1,0,0,0,0,0
+Isomorphic Labs,startup_scaleup,1,0,1,1,0,0,0,0,0
+Multiverse,startup_scaleup,1,0,1,1,1,0,0,0,0
+Improbable,startup_scaleup,1,0,1,1,0,0,0,0,0
+GoCardless,startup_scaleup,1,0,1,1,1,0,0,0,0
+Octopus Energy,startup_scaleup,1,0,1,1,1,0,1,0,1
+Deliveroo,startup_scaleup,1,1,1,0,1,1,0,0,0
+Darktrace,startup_scaleup,1,0,1,1,1,0,0,0,0
+Speechmatics,startup_scaleup,1,0,1,1,0,0,0,0,0
+Cleo,startup_scaleup,1,0,0,1,1,0,0,0,0
+PhysicsX,startup_scaleup,1,1,1,1,0,0,0,0,0
+Oxford Nanopore Technologies,startup_scaleup,1,1,1,1,1,1,0,0,1
+Oxford Ionics,startup_scaleup,0,0,1,1,0,0,0,0,0
+Phasecraft,startup_scaleup,1,0,1,1,0,0,0,0,0
+Lendable,startup_scaleup,0,0,1,1,1,0,0,0,0
+Marshmallow,startup_scaleup,1,0,1,1,1,0,0,0,0
+Permutable AI,startup_scaleup,1,0,0,1,0,0,0,0,0
+Encord,startup_scaleup,1,0,1,1,0,0,0,0,0
+Granola,startup_scaleup,1,0,1,1,0,0,0,0,0
+Zopa Bank,startup_scaleup,1,0,1,1,1,0,0,0,0
+Luminance,startup_scaleup,1,0,1,1,0,0,0,0,0
+The Co-operative Group,manchester_regional,1,0,1,1,1,1,1,0,1
+Booking.com Manchester (Transport),manchester_regional,0,0,1,1,1,1,0,0,0
+THG,manchester_regional,1,0,1,1,1,0,1,0,0
+AO World,manchester_regional,0,0,0,1,1,0,0,0,0
+Apadmi,manchester_regional,1,0,1,1,1,0,1,0,0
+Matillion,manchester_regional,1,0,1,1,1,0,0,0,0
+Peak AI,manchester_regional,0,0,0,0,0,0,0,0,0
+BetFred,manchester_regional,0,0,0,1,1,1,0,0,0
+Moneysupermarket Group (Mony),manchester_regional,1,0,1,1,1,0,0,0,0
+Manchester Airports Group,manchester_regional,1,0,1,1,1,1,1,0,1
+Kainos,manchester_regional,1,0,1,1,1,1,1,0,0
+FDM Group,manchester_regional,0,0,1,1,1,0,0,0,0
+Sky Betting & Gaming,manchester_regional,0,0,0,0,1,1,0,0,0
+Skyscanner,manchester_regional,0,0,0,1,1,0,1,0,0
+FreeAgent,manchester_regional,1,1,1,1,1,0,0,0,1
+CDL,manchester_regional,1,0,1,1,1,0,1,0,0
+Fujitsu UK,manchester_regional,1,0,1,1,1,1,1,0,0
+Raytheon UK,manchester_regional,1,1,1,1,1,1,1,0,0
+University of Manchester,manchester_regional,0,0,0,1,1,1,1,0,1
+Agilent (Cheadle),manchester_regional,1,1,1,1,1,0,0,0,0
+Google,proprietary_public,1,0,1,1,1,1,1,0,0
+Amazon,proprietary_public,1,1,1,1,1,0,1,0,0
+Apple,proprietary_public,1,1,1,1,1,1,1,0,0
+Meta,proprietary_public,1,1,1,1,1,1,0,0,0
+Microsoft,proprietary_public,1,1,1,1,1,1,1,0,0
+Netflix,proprietary_public,1,0,1,1,1,0,0,0,0
+Civil Service Fast Stream,proprietary_public,0,0,0,1,0,0,1,1,0
+GCHQ,proprietary_public,0,0,0,0,1,0,0,1,0
+Dstl,proprietary_public,0,0,0,0,0,0,0,1,0
+Government Digital Service,proprietary_public,1,0,1,1,1,0,1,1,0
+NHS England,proprietary_public,0,0,0,1,1,0,1,1,0
+Met Office,proprietary_public,0,0,0,1,0,0,0,1,0
+Ministry of Defence,proprietary_public,1,1,1,1,1,0,1,1,0
+STFC / UKRI,proprietary_public,1,0,1,1,1,1,0,1,1
+HMRC,proprietary_public,0,0,0,1,0,0,1,1,0
+Transport for London,proprietary_public,1,0,1,1,1,1,1,0,1
+Capital One UK,proprietary_public,1,0,1,1,1,1,0,0,0
+American Express,proprietary_public,1,0,1,1,1,0,0,0,0
+Epic Games UK,proprietary_public,1,1,1,1,1,0,0,0,0
+Rockstar Games,proprietary_public,1,0,1,1,1,1,0,0,0
+Palantir,proprietary_public,1,1,1,1,1,0,0,0,0
