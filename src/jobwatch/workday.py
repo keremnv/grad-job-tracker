@@ -2,7 +2,8 @@
 
 Enumeration uses the per-site ``siteMap.xml`` that Workday advertises in ``robots.txt``;
 vacancy evidence uses the server-rendered schema.org ``JobPosting`` JSON-LD on each job page.
-No undocumented Workday API is called.
+Optional exact-site posting leads supplement sitemap enumeration; each must independently yield
+first-party JobPosting evidence. No undocumented Workday API is called.
 
 Source identity
 ---------------
@@ -39,12 +40,13 @@ import json
 import re
 import time
 from typing import NamedTuple
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
 from .feeds import HTTPStatusError, Posting, _identity, _meta, _text, public_url
 
-REQUEST_VERSION = 'workday:sitemap-jsonld-v1'
+REQUEST_VERSION = 'workday:sitemap-jsonld-dataset-leads-v2'
+MAX_DATASET_LEADS = 50
 WORKDAY_BOARD = re.compile(r'([a-z0-9][a-z0-9-]{0,62})\.(wd[0-9]{1,3})\.([A-Za-z0-9][A-Za-z0-9_-]{0,127})')
 SITEMAP_KNOWN_CAP = 100
 MAX_SITEMAP_BYTES = 4 * 1024 * 1024
@@ -57,6 +59,7 @@ UNAVAILABLE_TOLERANCE_FRACTION = 0.10
 UNAVAILABLE_TOLERANCE_MIN = 2
 EVIDENCE_FIELDS = ('title', 'description', 'jobLocation', 'datePosted')
 RAW_KEYS = frozenset({'job_url', 'sitemap_url', 'json_ld'})
+LEAD_RAW_KEYS = frozenset({'job_url', 'registration_id', 'json_ld'})
 _SITEMAP_NS = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
 _LOCALE = re.compile(r'[a-z]{2}-[A-Z]{2}')
 _LD_JSON = re.compile(r'<script\b[^>]*\btype\s*=\s*["\']application/ld\+json["\'][^>]*>(.*?)</script\s*>', re.I | re.S)
@@ -96,6 +99,8 @@ def job_link(value, site: WorkdaySite) -> tuple[str, str]:
     if u.hostname != site.host or u.query or u.fragment or u.port not in (None, 443):
         raise ValueError('Workday job URL does not match the configured tenant host')
     parts = u.path.strip('/').split('/')
+    if any(unquote(p) in ('.', '..', '') or '/' in unquote(p) or '\\' in unquote(p) for p in parts):
+        raise ValueError('invalid Workday job path')
     if parts and _LOCALE.fullmatch(parts[0]):
         parts = parts[1:]
     if len(parts) not in (3, 4) or parts[0].lower() != site.site.lower() or parts[1] != 'job':
@@ -204,20 +209,44 @@ def requisition_id(job_posting: dict) -> str | None:
     return value if isinstance(value, str) and _REQUISITION.fullmatch(value) else None
 
 
+def validate_raw_route(raw, site):
+    if not isinstance(raw, dict):
+        raise ValueError('invalid Workday evidence')
+    if set(raw) == RAW_KEYS and raw['sitemap_url'] == site.sitemap_url:
+        pass
+    elif set(raw) == LEAD_RAW_KEYS and isinstance(raw['registration_id'], str) and re.fullmatch(r'[0-9a-f]{64}', raw['registration_id']):
+        pass
+    else:
+        raise ValueError('invalid Workday enumeration provenance')
+    return job_link(raw['job_url'], site)
+
+
+def dataset_leads(entry, site):
+    rows = entry.get('workday_leads', [])
+    if not isinstance(rows, list) or len(rows) > MAX_DATASET_LEADS:
+        raise ValueError('invalid Workday lead plan')
+    result = {}
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != {'registration_id', 'url'}:
+            raise ValueError('invalid Workday lead')
+        raw = {'job_url': row['url'], 'registration_id': row['registration_id'], 'json_ld': {}}
+        url, pid = validate_raw_route(raw, site)
+        if pid in result:
+            raise ValueError('duplicate Workday lead identity')
+        result[pid] = (url, row['registration_id'])
+    return result
+
+
 def workday_posting(entry: dict, raw: dict) -> Posting:
     """Build one Posting from retained evidence; used for collection and evidence replay."""
     site = parse_board(entry.get('board'))
     if entry.get('region', 'global') != 'global':
         raise ValueError("Workday region must be 'global'")
     company = _text(entry.get('company'), 'company', True)
-    if not isinstance(raw, dict) or set(raw) != RAW_KEYS:
-        raise ValueError('Workday evidence must be {job_url, sitemap_url, json_ld}')
-    if raw['sitemap_url'] != site.sitemap_url:
-        raise ValueError('Workday evidence was enumerated from a different career site')
+    url, posting_id = validate_raw_route(raw, site)
     ld = raw['json_ld']
     if not isinstance(ld, dict) or not list(_candidates(ld)):
         raise ValueError('Workday evidence is not a schema.org JobPosting')
-    url, posting_id = job_link(raw['job_url'], site)
     title = _plain(ld.get('title'), 'title', True)
     description = _plain(ld.get('description'), 'description')
     locations, countries = _locations(ld.get('jobLocation'))
@@ -268,6 +297,7 @@ def collect_workday(entry: dict, *, get_text, pause=time.sleep, stats: dict | No
     if entry.get('region', 'global') != 'global':
         raise ValueError("Workday region must be 'global'")
     _text(entry.get('company'), 'company', True)
+    leads = dataset_leads(entry, site)
     try:
         sitemap = get_text(site.sitemap_url, accept='application/xml,text/xml;q=0.9', max_bytes=MAX_SITEMAP_BYTES)
     except HTTPStatusError as exc:
@@ -275,6 +305,9 @@ def collect_workday(entry: dict, *, get_text, pause=time.sleep, stats: dict | No
             raise ValueError('Workday site served a bot challenge; not circumvented, collection refused') from None
         raise ValueError(f'Workday sitemap unavailable (HTTP {exc.status})') from None
     jobs, non_job = parse_sitemap(sitemap, site)
+    sitemap_count = len(jobs)
+    supplemental = {pid: (url, rid) for pid, (url, rid) in leads.items() if pid not in jobs}
+    jobs.update({pid: url for pid, (url, _) in supplemental.items()})
     if len(jobs) > MAX_JOBS:
         raise ValueError('Workday sitemap exceeds the bounded job count')
     postings: list[Posting] = []
@@ -304,7 +337,9 @@ def collect_workday(entry: dict, *, get_text, pause=time.sleep, stats: dict | No
             counts['no_job_posting'] += 1
             continue
         try:
-            posting = workday_posting(entry, {'job_url': url, 'sitemap_url': site.sitemap_url, 'json_ld': job_posting})
+            route = ({'registration_id': supplemental[posting_id][1]} if posting_id in supplemental
+                     else {'sitemap_url': site.sitemap_url})
+            posting = workday_posting(entry, {'job_url': url, **route, 'json_ld': job_posting})
         except ValueError:
             counts['malformed'] += 1
             continue
@@ -314,6 +349,8 @@ def collect_workday(entry: dict, *, get_text, pause=time.sleep, stats: dict | No
         counts[status] += 1
         missing_fields.update(missing)
         postings.append(posting)
+        if posting_id in supplemental:
+            counts['supplemental_positive'] += 1
     failed = counts['unavailable'] + counts['malformed']
     if failed > max(UNAVAILABLE_TOLERANCE_MIN, int(len(jobs) * UNAVAILABLE_TOLERANCE_FRACTION)):
         raise ValueError('too many unavailable or malformed Workday job pages; refusing partial publication')
@@ -325,10 +362,13 @@ def collect_workday(entry: dict, *, get_text, pause=time.sleep, stats: dict | No
             'enumeration': {
                 'method': 'robots_advertised_sitemap',
                 'sitemap_url': site.sitemap_url,
-                'job_urls': len(jobs),
+                'job_urls': sitemap_count,
+                'dataset_leads_offered': len(leads),
+                'dataset_leads_outside_sitemap': len(supplemental),
+                'dataset_leads_positive': counts['supplemental_positive'],
                 'non_job_urls': non_job,
                 'known_cap': SITEMAP_KNOWN_CAP,
-                'status': 'at_known_cap_possibly_truncated' if len(jobs) >= SITEMAP_KNOWN_CAP else 'below_known_cap_unverified',
+                'status': 'at_known_cap_possibly_truncated' if sitemap_count >= SITEMAP_KNOWN_CAP else 'below_known_cap_unverified',
                 'independently_verified': False,
             },
             'vacancy_evidence': {

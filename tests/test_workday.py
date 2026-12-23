@@ -159,6 +159,31 @@ class WorkdayCollectionTests(unittest.TestCase):
         self.assertEqual(posting.published_at, '2026-11-20')
         self.assertEqual(posting.employment_type, 'FULL_TIME')
 
+    def test_dataset_leads_are_deduplicated_and_attributed(self):
+        url = BASE + '/job/Leeds/Other-Graduate_12345-1'
+        pages = dict(self.pages, **{url: job_page(ld(req='12345'))})
+        leads = [{'registration_id': 'a'*64, 'url': url},
+                 {'registration_id': 'b'*64, 'url': self.urls['complete']}]
+        rows, stats, fake = self.collect(pages, {**ENTRY, 'workday_leads': leads})
+        self.assertEqual(len(rows), 3)
+        row = next(r for r in rows if r.external_id == '12345-1')
+        self.assertEqual(row.raw['registration_id'], 'a'*64)
+        self.assertNotIn('sitemap_url', row.raw)
+        self.assertEqual(workday.workday_posting(ENTRY, row.raw), row)
+        self.assertEqual(fake.calls.count(self.urls['complete']), 1)
+        cov = stats['coverage']['enumeration']
+        self.assertEqual((cov['job_urls'], cov['dataset_leads_offered'],
+                          cov['dataset_leads_outside_sitemap'], cov['dataset_leads_positive']), (4, 2, 1, 1))
+        self.assertFalse(stats['coverage']['absence']['absence_safe'])
+
+    def test_invalid_lead_is_rejected_before_any_http(self):
+        fake = FakeText(self.pages)
+        with self.assertRaises(ValueError):
+            workday.collect_workday({**ENTRY, 'workday_leads': [
+                {'registration_id': 'a'*64, 'url': 'https://evil.wd3.myworkdayjobs.com/Graduate_careers/job/Leeds/Other_1'}]},
+                get_text=fake, pause=lambda _: None)
+        self.assertEqual(fake.calls, [])
+
     def test_non_graduate_vacancies_are_collected_not_filtered(self):
         url = BASE + '/job/London/Head-of-Operations_166458-1'
         pages = {BASE + '/siteMap.xml': sitemap(url), url: job_page(ld(title='Head of Operations', req='166458'))}
@@ -283,7 +308,7 @@ class WorkdayPipelineContractTests(unittest.TestCase):
     def test_other_providers_keep_empty_extra_fields_and_unchanged_digest_shape(self):
         posting = feeds.Posting('Co', 'greenhouse', 'co', '1', 'T', 'London', 'https://job-boards.greenhouse.io/co/jobs/1')
         self.assertEqual(collection.normalize_v1(posting, '2026-11-29T12:00:00Z')['extra_fields'], {})
-        self.assertEqual(collection.REQUESTS['workday'], 'workday:sitemap-jsonld-v1')
+        self.assertEqual(collection.REQUESTS['workday'], 'workday:sitemap-jsonld-dataset-leads-v2')
         self.assertTrue(feeds.public_url(BASE))
 
 

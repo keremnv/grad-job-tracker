@@ -102,4 +102,19 @@ with tempfile.TemporaryDirectory(prefix="gjw-m6-") as tmp:
         RAISE EXCEPTION 'unexpected changes';
       END IF;
     END $$;""")
-    print(f"Applied {len(migrations)} migrations; 6 rejection checks passed; evidence and activation boundary preserved.")
+    sql("""INSERT INTO discovered_boards(board_key,provider,board,region,directory_sources)
+      VALUES ('workday:acme.wd3.site','workday','acme.wd3.Site','global',ARRAY['fixture']),
+             ('smartrecruiters:acme','smartrecruiters','Acme','global',ARRAY['fixture']);
+      INSERT INTO employer_registration_board_links(registration,board_key,routing_policy)
+        VALUES (repeat('a',64),'workday:acme.wd3.site','fixture');
+    """,role="jobwatch_collector")
+    sql("UPDATE employer_registration_board_links SET routing_policy='changed'",role="jobwatch_collector",expected="permission denied")
+    sql("DELETE FROM employer_registration_board_links",role="jobwatch_owner",expected="permission denied")
+    sql("SELECT * FROM employer_registration_board_links",role="jobwatch_chat_readonly",expected="permission denied")
+    sql("INSERT INTO discovered_boards(board_key,provider,board,region,directory_sources) VALUES ('workday:bad','workday','bad','global',ARRAY['fixture']);",
+        role="jobwatch_collector",expected="violates check constraint")
+    sql("INSERT INTO discovered_boards(board_key,provider,board,region,directory_sources) VALUES ('smartrecruiters:eubad','smartrecruiters','eubad','eu',ARRAY['fixture']);",
+        role="jobwatch_collector",expected="violates check constraint")
+    sql("BEGIN; SELECT set_config('jobwatch.actor','fixture:m6b',true); INSERT INTO sources(provider,board,region) VALUES ('smartrecruiters','Acme','global'); COMMIT;",role="jobwatch_owner")
+    sql("BEGIN; SELECT set_config('jobwatch.actor','fixture:m6b',true); INSERT INTO sources(provider,board,region) VALUES ('smartrecruiters','Other','eu'); COMMIT;",role="jobwatch_owner",expected="violates check constraint")
+    print(f"Applied {len(migrations)} migrations; 12 rejection checks passed; evidence and activation boundary preserved.")

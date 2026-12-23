@@ -112,6 +112,12 @@ def candidate_matches(conn, registration_id):
         source_ids = {r["employer_id"] for r in conn.execute(
             """SELECT employer_id FROM jobwatch.sources WHERE provider=%s AND lower(board)=lower(%s)
                AND employer_id IS NOT NULL""", (c["provider_hint"].lower(), c["board_hint"]))}
+    if conn.execute("SELECT to_regclass('jobwatch.employer_registration_board_links') AS rel").fetchone()["rel"]:
+        source_ids.update(r["employer_id"] for r in conn.execute("""
+             SELECT s.employer_id FROM jobwatch.employer_registration_board_links l
+             JOIN jobwatch.discovered_boards b ON b.board_key=l.board_key
+             JOIN jobwatch.sources s ON s.provider=b.provider AND lower(s.board)=lower(b.board) AND s.region=b.region
+             WHERE l.registration=%s AND s.employer_id IS NOT NULL""", (registration_id,)))
     identifier_ids = set()
     if c["identifier_value"]:
         identifier_ids = {r["employer"] for r in conn.execute(

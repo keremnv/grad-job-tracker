@@ -122,8 +122,20 @@ def material(provider, raw):
             take(field)
         take('description', 'description', words)
         take('locations', transform=as_set)
+    elif provider == 'smartrecruiters':
+        from jobwatch.smartrecruiters import SECTIONS
+        for field in ('name', 'applyUrl', 'location', 'department.label', 'typeOfEmployment.label', 'experienceLevel.label'):
+            take(field, 'detail.' + field)
+        for key in SECTIONS:
+            take(key + '.title', f'detail.jobAd.sections.{key}.title')
+            take(key + '.text', f'detail.jobAd.sections.{key}.text', words)
+        date = path(raw, 'detail.releasedDate')
+        if date is MISSING:
+            take('releasedDate', 'summary.releasedDate')
+        else:
+            take('releasedDate', 'detail.releasedDate')
     elif provider == 'workday':
-        # Retained evidence is {job_url, sitemap_url, json_ld}; compare the JobPosting itself.
+        # Sitemap and dataset-led routes are provenance, not posting material.
         take('job_url')
         for field in ('title', 'datePosted', 'validThrough', 'employmentType', 'identifier.value',
                       'hiringOrganization.name', 'baseSalary', 'directApply'):
