@@ -1,7 +1,8 @@
 # M5 — retained-data replay, historical research, evaluation
 
-Status: implementation branch; local offline and partial PG16 qualification.
-Full PG17/pgvector Docker qualification and restored-corpus rehearsal pending.
+Status: qualified on PG17/pgvector and rehearsed on all 11,070 retained versions
+of a disposable restore ([results](qualification-pg17.md)). Extraction is still too
+narrow to justify a production backfill.
 Do not deploy, apply production grants, collect live pages or use paid inference
 under this milestone.
 
