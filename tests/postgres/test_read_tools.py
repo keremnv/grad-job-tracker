@@ -83,7 +83,14 @@ class ReadToolsTests(unittest.TestCase):
         qualified=self.call('sql_schema',table='jobwatch.posting_versions')['relations'][0]
         self.assertEqual(qualified['name'],'posting_versions')
         self.assertEqual(self.core.call('sql_schema',{'table':'jobwatch.'})['error']['code'],'invalid_arguments')
-        self.assertTrue(self.call('sql_schema')['relations'])
+        overview={r['name']:r for r in self.call('sql_schema')['relations']}
+        # Default flags are left out of the overview only; set flags and unreadable columns stay explicit.
+        columns={c['name']:c for c in overview['posting_versions']['columns']}
+        self.assertEqual(columns['id'],{'name':'id','type':'uuid','not_null':True,'readable':True})
+        self.assertEqual(columns['first_run_id'],{'name':'first_run_id','type':'uuid','readable':True})
+        self.assertTrue(all('readable' in c for r in overview.values() for c in r['columns']))
+        self.assertTrue(all({'not_null','generated','identity'}<=set(c) for c in schema['columns']))
+        self.assertTrue(overview['research_listing_claims']['definition_omitted'])
         result=self.call('sql_query',sql='''WITH corpus AS (
             SELECT p.posting_key,p.verdict,e.name,v.provenance->>'path' AS path
             FROM jobwatch.postings p JOIN jobwatch.sources s ON s.id=p.source_id

@@ -13,6 +13,7 @@ if AVAILABLE:
     import arms
     import dataset
     import labels as L
+    import results
     sys.path.remove(str(ER))
     from jobwatch.analysis.common import AnalysisError, digest
     from jobwatch.resolution import matching
@@ -176,7 +177,6 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual([x['label'] for x in adjudicate.finalise(automatic, reviewed)], ['unresolved', 'different', 'same'])
 
     def test_result_tally_separates_errors_from_abstention(self):
-        import results
         label = {1: 'same', 2: 'same', 3: 'different', 4: 'different'}
         t = results.tally([1, 2, 3, 4], {1: 'same', 2: 'different', 3: 'same', 4: 'unresolved'}, label)
         self.assertEqual((t['same_found'], t['false_different'], t['false_same'], t['abstained'], t['correct_share']), (1, 1, 1, 1, .25))
