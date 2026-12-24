@@ -1,5 +1,11 @@
 # M6c — employer-scoped Jev discovery (implementation candidate)
 
+**Qualification update, 24 December:** the first disposable PG17 CI run finished
+with three failing checks. Offline with optional dependencies passed 460/460;
+PG17 passed 260/265, with two real-model skips and three failures/errors.
+See [exact errors and next qualification](qualification-m6c-pg17.md). The
+local results below are historical; do not deploy.
+
 Base: qualified M6b, plus the ontology-aware backup candidate. Migration
 0023 adds narrowly scoped collector insert grants and admits a new registration
 source kind. No new ontology entities, tables, scheduler, or automatic

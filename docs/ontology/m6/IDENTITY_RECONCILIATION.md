@@ -7,7 +7,17 @@
 - **The branch:** does this ATS board belong to the employer whose official site links to it?
 - **M6a:** which employer does this dataset row describe?
 
-## Update for M6b (24 December 2026)
+## Update after M6c (24 December 2026)
+
+The focused discovery candidate uses migration 0023; the next free migration
+for identity reconciliation is now **0024 or later**. The backup inventory
+refactor changes the table/ledger checks and must include the identity tables
+explicitly. The identity branch remains unpublished and unmerged. Do not
+merge or re-create it from reported results; obtain the actual branch, combine
+the M6b activation and late-dispute safeguards, and retest the combined path.
+See [current continuation status](../IMPLEMENTATION_STATUS.md).
+
+## Historical update for M6b (24 December 2026)
 
 M6b (`8645b20`, qualified in [qualification-m6b-pg17.md](qualification-m6b-pg17.md)) uses migration 0022 and changes the same activation code. The branch is
 still unpushed, unchanged and unmerged. A test merge in Git, without running the result, now conflicts in three files: `auto_activation.py`, `importer.py`

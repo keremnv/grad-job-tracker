@@ -1,10 +1,12 @@
 # Graduate Job Watch architecture decisions
 
-19–21 December 2026 · Working register
+19–24 December 2026 · Working register
 
 Start with [the consolidated ontology and architecture v0.2](ontology/v0.2/README.md) for the current review model, cross-layer mappings, generation audit and implementation sequence. [Architecture v0.1](ARCHITECTURE_V0_1.md) remains the historical first integrated design. This register preserves the decisions behind both.
 
-This records design intent alongside [the operating principles](ARCHITECTURE_PRINCIPLES.md). It does not change production policy, describe a completed migration or authorise implementation. D7 is agreed in direction except where marked open. The other entries preserve the working positions and questions we need to revisit.
+For the current implementation chain, qualification receipts, blockers and ordered work, start with [the implementation status and continuation roadmap](ontology/IMPLEMENTATION_STATUS.md). The older architecture sections provide design rationale, not current release status.
+
+This records design intent alongside [the operating principles](ARCHITECTURE_PRINCIPLES.md). It does not change production policy or authorise deployment; individual implementation records distinguish candidate, qualified and deployed states. D7 is agreed in direction except where marked open. The other entries preserve the working positions and questions we need to revisit.
 
 ## Ontology v0.2 · 21 December 2026
 
@@ -293,3 +295,58 @@ No new paid inference or automatic merge in M5. Defer crawler expansion,
 remaining capture adapters and learned blocking; retain classical candidate
 generation and reconsider indexed implementation when the reference population
 guard/latency becomes a practical limitation.
+
+## M6a · Employer population and registration · 23 December 2026
+
+[Decision and implementation](ontology/m6/README.md); [PG17 qualification](ontology/m6/qualification-pg17.md).
+Accepted population construction is static / occasionally refreshed dataset
+integration plus existing posting/directory discovery, explicit manual and
+agent submissions. Common evidence-backed registration, separate canonical
+identity and verified recruitment resources; no web-scale employer explorer
+or autonomous discovery agent. Keep source-specific import adapters and
+original provenance. Use Stapply UK postings/ATS inventories, pay gap and
+GOV.UK organisations, visa sponsors lookup-only. No raw restricted datasets
+in Git. Namespaced external identifier claims (not identity keys) and
+employer-associated discovery outcomes are the minimal Ossie v0.5 changes;
+operational registration/review tables do not create parallel canonical models.
+Agent submissions do not imply an online write grant or authoritative identity.
+Qualification registered 10,274 rows on a disposable restore. Backup failure
+on populated ontology remains a production hold; group review/refresh work
+and employer-board identity verification remain necessary.
+
+## M6b · Exact addresses and provider coverage · 23–24 December 2026
+
+[Decision and implementation](ontology/m6/M6B.md); [PG17 qualification](ontology/m6/qualification-m6b-pg17.md).
+Explicitly selected standards-only Workday: mandatory sitemap + up to 50
+frozen UK posting links from dataset registrations, with live first-party
+JobPosting JSON-LD and original registration provenance. No undocumented
+pagination; positive-only coverage. Add SmartRecruiters via documented public
+Posting API, also positive-only; defer Oracle/SuccessFactors. Route exact
+provider/board/region only, not company-name joins; resolve employer/official
+site independently, enforce review and re-check disputes before activation.
+The qualified offline routing of 10,274 registration rows yielded 3,652
+distinct boards, 342 of 880 priority names from job links (not live coverage);
+route postings before ambiguous inventory. No scheduling changes or relaxed
+caps. Publication-safe [source feasibility](https://github.com/keremnv/grad-job-tracker/blob/66a21390bbacd845e156e7dbfa58b13705920a1d/docs/employer_sources/ACQUISITION_FEASIBILITY.md)
+is available; record later measured exact routing separately.
+
+## M6c · Focused discovery and recovery qualification · 24 December 2026
+
+[Focused discovery implementation](ontology/m6/M6C.md); [backup contract](ontology/m6/BACKUP_RECOVERY.md);
+[first PG17 CI result](ontology/m6/qualification-m6c-pg17.md).
+Implement employer-scoped Jev target/hub ranking, deterministic bounded
+HTTPX/robots and pre-dispatch accounting, immutable capture/locators, scores
+and choice receipts. Freeze explicit hosts/budgets; no browser fallback yet,
+automatic source activation, learned crawler, new scheduler or domain ontology
+entities. ATS outcomes enter M6a through derived evidence and existing review;
+native JobPosting outcomes are candidates only. Reserve migration 0024 or
+later for separately reconciled, as-yet unpublished identity branch. Do not
+weaken late-dispute checking or exact-host policy without qualification.
+The backup candidate preserves PostgreSQL's exact table inventory, binary
+evidence and numeric values, and historical fingerprint verification. The
+first full CI run failed three checks; it is not qualified notwithstanding
+passing offline and individual backup tests. Keep production unchanged.
+See the [ordered continuation](ontology/IMPLEMENTATION_STATUS.md) for
+qualification, recovery, identity, acquisition coverage, and extraction and
+retrieval quality. These decisions extend rather than reopen the earlier
+architecture.
