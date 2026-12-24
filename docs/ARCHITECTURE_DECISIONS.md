@@ -344,8 +344,10 @@ later for separately reconciled, as-yet unpublished identity branch. Do not
 weaken late-dispute checking or exact-host policy without qualification.
 The backup candidate preserves PostgreSQL's exact table inventory, binary
 evidence and numeric values, and historical fingerprint verification. The
-first full CI run failed three checks; it is not qualified notwithstanding
-passing offline and individual backup tests. Keep production unchanged.
+first full CI run failed three checks; corrected commit `320de41` passed
+460 offline and 263 PostgreSQL tests (two opt-in real-model skips). The
+standalone SQL rehearsal, independent populated-ontology recovery, and live
+qualification still remain. Keep production unchanged.
 See the [ordered continuation](ontology/IMPLEMENTATION_STATUS.md) for
 qualification, recovery, identity, acquisition coverage, and extraction and
 retrieval quality. These decisions extend rather than reopen the earlier

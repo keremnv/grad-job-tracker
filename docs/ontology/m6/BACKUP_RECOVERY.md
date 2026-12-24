@@ -1,10 +1,12 @@
 # Ontology-aware backup and recovery — qualification candidate
 
-**24 December CI update:** synthetic expanded dump/restore and calendar/owner
-fixture tests passed in the [first M6c PG17 run](qualification-m6c-pg17.md),
-but the overall run failed (including two importer-related checks).
-This is partial evidence, not recovery clearance. Production-sized independent
-restoration, historical compatibility and the remaining recovery gates stay open.
+**24 December CI update:** the [corrected M6c PG17 run](qualification-m6c-pg17.md)
+passed both suites (460 offline, 263 PG passes and two model skips). Both the
+synthetic populated-ontology/owner-data dump+restore and independent synthetic
+vector restore tests passed; legacy fingerprint fixture checks passed too.
+Production-sized independent populated-ontology restoration, historical archive
+compatibility beyond fixtures, capacity and remaining recovery gates stay open.
+This is partial evidence, not recovery clearance.
 
 M6a/M6b proved the registration and routing paths in disposable PostgreSQL.
 The existing production backup gate rejects every database containing ontology

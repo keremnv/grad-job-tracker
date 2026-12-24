@@ -86,13 +86,16 @@ verified employers, authorised sources or successful collections. The 880 names
 were approximately 780 employers after a single manual deduplication pass.
 The registered initial sample is neither exhaustive nor the full employer market.
 
+| Corrected qualification | [`320de41`](https://github.com/keremnv/grad-job-tracker/commit/320de418c4d213ecb86daf11b73d64ca8f30dba7) | Both CI runs passed; all 460 optional-dependency offline tests, 263 of 265 PG tests passed with two opt-in real-model skips. All three first-run failures fixed and retested. Separate 23-migration SQL rehearsal, live acquisition and production recovery still open. |
+
 ## Ordered continuation (proposed engineering sequence, not a new architecture decision)
 
-1. **Restore a green disposable qualification baseline.** Reproduce and correct
-   all three M6c CI failures without weakening provenance FKs or schema drift
-   detection. Rerun all 23 migrations and regression suites; check original
-   and derived locators/actual inputs, not just row counts. Keep the CI-only
-   workflow on its isolated branch. No production or paid/live requests.
+1. **Finish the disposable qualification baseline.** All three prior CI failures
+   are corrected and all regression suites passed at `320de41`; the focused
+   test checks exact Unicode source spans and both document-derivation and
+   actual execution-input joins. The standalone 23-migration / 15-constraint
+   SQL rehearsal and binary fingerprint rehearsal on PG17 remain to be run.
+   Keep the CI-only workflow on its isolated branch. No production or paid/live requests.
 2. **Complete recovery qualification.** The backup candidate must verify
    historical manifests and populated ontology data with synthetic owner
    record shapes, independent restore, and resource/duration measurement on

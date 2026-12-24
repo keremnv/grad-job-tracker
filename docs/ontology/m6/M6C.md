@@ -1,10 +1,13 @@
 # M6c — employer-scoped Jev discovery (implementation candidate)
 
-**Qualification update, 24 December:** the first disposable PG17 CI run finished
-with three failing checks. Offline with optional dependencies passed 460/460;
-PG17 passed 260/265, with two real-model skips and three failures/errors.
-See [exact errors and next qualification](qualification-m6c-pg17.md). The
-local results below are historical; do not deploy.
+**Qualification update, 24 December:** all three failures from the first
+disposable PG17 CI run were corrected at `320de41`. Regression suites pass:
+460/460 offline, 263/265 PostgreSQL (two opt-in real-model skips).
+See [both CI results and remaining qualification](qualification-m6c-pg17.md).
+Standalone full SQL rehearsal and live qualification still open; do not deploy.
+Direct source locators now preserve verified Unicode codepoint spans in
+UTF-8-sig decoded HTML with ordinal/script selectors (no fabricated parent FK).
+The local results below remain historical.
 
 Base: qualified M6b, plus the ontology-aware backup candidate. Migration
 0023 adds narrowly scoped collector insert grants and admits a new registration
