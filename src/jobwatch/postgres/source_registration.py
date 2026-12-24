@@ -19,6 +19,15 @@ def route_registration(conn, registration_id):
                          (registration_id,)).fetchone()
         if not c:
             raise ValueError("unknown registration")
+        if c["source_kind"]=="focused_crawl":
+            # Unlike bulk static inventory, crawler candidates do not enter
+            # the live board-check queue until explicitly reviewed.
+            conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+                         ("gjw:m6:employer-registration:"+registration_id,))
+            review=conn.execute("""SELECT status FROM jobwatch.employer_registration_reviews
+                WHERE registration=%s ORDER BY review_id DESC LIMIT 1""",(registration_id,)).fetchone()
+            if not review or review["status"]!="accepted":
+                return {"status":"review_required"}
         address = from_registration(c)
         if address is None:
             return {"status": "unresolved_address"}

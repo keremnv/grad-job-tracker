@@ -19,7 +19,7 @@ from uuid import UUID
 
 REVISION = "employer-seeds-v1"
 DATASET_KINDS = ("stapply_postings", "ats_companies", "gender_pay_gap", "govuk_orgs")
-KINDS = (*DATASET_KINDS, "posting", "manual", "agent")
+KINDS = (*DATASET_KINDS, "posting", "manual", "agent", "focused_crawl")
 MAX_RECORD_BYTES = 65536
 MAX_FILE_BYTES = 1024 * 1024 * 1024
 EARLY_CAREER = re.compile(
@@ -190,8 +190,11 @@ def candidate_from_row(kind, row, *, source_uri, snapshot_sha256, row_locator, o
             kw.update(identifier_field=field, identifier_namespace="gov.uk.organisation_content",
                       identifier_value=value)
             break
-    elif kind in ("manual", "agent"):
-        record = _project(row, ("name", "website", "provider", "board", "board_url", "evidence_quote"))
+    elif kind in ("manual", "agent", "focused_crawl"):
+        fields=("name", "website", "provider", "board", "board_url", "evidence_quote")
+        if kind=="focused_crawl":
+            fields+=("discovery_outcome_id","parent_document_id")
+        record = _project(row, fields)
         kw = dict(name_field="name", website_field="website", board_url=public_url(record.get("board_url")),
                   provider_hint=record.get("provider"), board_hint=record.get("board"))
     else:

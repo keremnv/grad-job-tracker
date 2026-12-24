@@ -42,6 +42,9 @@ class JevClient:
             os.fsync(self.ledger.fileno())
 
     def evaluate(self,question):
+        keys=tuple(question['questions'])
+        if not 1<=len(keys)<=64 or any(question['questions'][key].get('type')!='noul' for key in keys):
+            raise AnalysisError('invalid_jev_question_batch')
         ident=digest(question)
         base={'request_digest':ident,'model':question['model'],'replicate':question['replicate']}
         if question['model']!=self.model:
@@ -75,7 +78,7 @@ class JevClient:
             if set(answers)!=set(question['questions']):
                 raise AnalysisError('missing_or_extra_answers')
             scores={}
-            for key in ('same','different'):
+            for key in keys:
                 v=answers[key]['noul']
                 if answers[key]['type']!='noul' or type(v) not in (int,float) or not 0<=v<=1:
                     raise AnalysisError('invalid_noul')
