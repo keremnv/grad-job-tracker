@@ -4,7 +4,10 @@ import socket
 import time
 import unittest
 
-import httpx
+try:
+    import httpx
+except ImportError:
+    httpx=None
 
 from jobwatch.discovery.focused import Crawler, Plan, JevScorer, html_page
 from jobwatch.discovery.focused_http import PublicTransport, resolve_public, url_identity
@@ -162,6 +165,7 @@ class CrawlerTests(unittest.TestCase):
         self.assertFalse(plan().in_scope('https://jobs.example.org/'))
         with self.assertRaises(ValueError):plan(request_limit=401)
 
+    @unittest.skipUnless(httpx,"Install .[acquisition] for HTTPX transport tests")
     def test_public_dns_and_ip_pinning(self):
         def dns(*args,**kwargs):
             return [(socket.AF_INET,socket.SOCK_STREAM,6,'',('8.8.8.8',443))]
@@ -183,6 +187,7 @@ class CrawlerTests(unittest.TestCase):
             ROOT,byte_limit=10,deadline=time.monotonic()+3)
         self.assertEqual(r.reason,'non_public_address')
 
+    @unittest.skipUnless(httpx,"Install .[acquisition] for HTTPX Jev tests")
     def test_jev_batch_uses_existing_budgeted_client(self):
         page=html_page(ROOT,response('<title>Careers</title><a href="/graduate">Graduate</a><a href="/careers">Careers</a>'),10)
         def handler(request):
