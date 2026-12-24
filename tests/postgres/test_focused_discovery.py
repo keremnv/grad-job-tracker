@@ -38,8 +38,8 @@ class FocusedDiscoveryTests(DatabaseTest):
             conn.execute('UPDATE jobwatch.employers SET careers_url=%s WHERE id=%s',(root,self.employer))
         pages={root+'robots.txt':response(b'User-agent: *\nDisallow:',typ='text/plain'),
                root:response(b'<a href="/careers">Early careers</a>'),
-               root+'careers':response(b'<a href="https://jobs.smartrecruiters.com/Test">Apply</a>'
-                    b'<script type="application/ld+json">{"@type":"JobPosting","title":"Graduate"}</script>')}
+               root+'careers':response(('\ufeff<h1>Early careers – UK</h1>\n<a href="https://jobs.smartrecruiters.com/Test">Apply</a>\n'
+                    '<script type="application/ld+json">\n{"@type":"JobPosting","title":"Graduate"}\n</script>').encode('utf-8'))}
         transport=Transport(pages)
         plan=Plan(self.employer,root,('example.org',),request_limit=3)
         clock=[100.]
@@ -54,6 +54,21 @@ class FocusedDiscoveryTests(DatabaseTest):
             self.assertEqual(ats['board_address']['provider'],'smartrecruiters')
             self.assertEqual(ats['exact_quote'],'<a href="https://jobs.smartrecruiters.com/Test">')
             self.assertEqual(transport.called,[root+'robots.txt',root,root+'careers'])
+            locators=conn.execute("""SELECT l.*,p.stored_bytes FROM jobwatch.evidence_locators l
+                JOIN jobwatch.document_versions d ON d.document_version_id=l.document
+                JOIN jobwatch.captured_representations cap ON cap.captured_representation_id=d.origin_capture
+                JOIN jobwatch.payloads p ON p.sha256=d.payload
+                WHERE cap.run=%s ORDER BY l.path_scheme,l.start_offset""",(store.rid,)).fetchall()
+            self.assertEqual(len(locators),3)
+            self.assertEqual({l['path_scheme'] for l in locators},{'html_anchor_ordinal','html_jsonld_script'})
+            for loc in locators:
+                text=bytes(loc['stored_bytes']).decode('utf-8-sig')
+                self.assertEqual(loc['offset_unit'],'unicode_codepoint')
+                self.assertIsNone(loc['source_locator'])  # direct source, not a derived locator
+                self.assertEqual(text[loc['start_offset']:loc['end_offset']],loc['exact_quote'])
+            native=next(l for l in locators if l['path_scheme']=='html_jsonld_script')
+            self.assertEqual(native['field_path'],'3:0')
+            self.assertEqual(json.loads(native['exact_quote'])['@type'],'JobPosting')
             run=conn.execute('SELECT * FROM jobwatch.acquisition_runs WHERE acquisition_run_id=%s',(store.rid,)).fetchone()
             self.assertEqual((run['status'],run['publication_status']),('completed','not_published'))
             coverage=conn.execute('SELECT * FROM jobwatch.coverage_assessments WHERE run=%s',(store.rid,)).fetchone()
@@ -68,6 +83,14 @@ class FocusedDiscoveryTests(DatabaseTest):
             self.assertEqual(route_registration(conn,rid),{'status':'review_required'})
             self.assertEqual(conn.execute("SELECT count(*) AS n FROM jobwatch.document_derivations").fetchone()['n'],1)
             self.assertEqual(conn.execute("SELECT count(*) AS n FROM jobwatch.execution_input_documents").fetchone()['n'],1)
+            lineage=conn.execute("""SELECT d.derived_from_document_version_id AS parent_document,
+                       i.input_documents_document_version_id AS document
+                FROM jobwatch.employer_registrations r
+                JOIN jobwatch.document_derivations d ON d.document_version_id=r.projection
+                JOIN jobwatch.execution_input_documents i ON i.execution_id=r.produced_by
+                WHERE r.registration_id=%s""",(rid,)).fetchone()
+            self.assertEqual(lineage['parent_document'],ats['document_version_id'])
+            self.assertEqual(lineage['document'],ats['document_version_id'])
         self.assertEqual(self.scalar('SELECT count(*) FROM jobwatch.fetch_attempts'),3)
         self.assertEqual(self.scalar('SELECT count(*) FROM jobwatch.coverage_evidence_attempts'),3)
         self.assertEqual(self.scalar('SELECT count(*) FROM jobwatch.coverage_evidence_captures'),3)

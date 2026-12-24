@@ -80,7 +80,9 @@ class Page(HTMLParser):
         self.heading_text,self.nearby="",""
         self.script,self.jsonld=False,[]
         self.script_start=None
+        self.script_start_tag=None
         self.jobposting=None
+        self.jobposting_start_tag=None
         self.truncated=False
 
     def handle_starttag(self,tag,attrs):
@@ -94,6 +96,7 @@ class Page(HTMLParser):
         if tag=='script' and attrs.get('type','').lower()=='application/ld+json':
             self.script,self.jsonld=True,[]
             self.script_start=self.getpos()
+            self.script_start_tag=self.get_starttag_text()
         if tag=='a':
             self.close_link()
             ordinal=self.ordinal
@@ -134,6 +137,7 @@ class Page(HTMLParser):
                         (x.get('@type')=='JobPosting' or isinstance(x.get('@type'),list) and 'JobPosting' in x['@type'])
                         for x in rows):
                     self.jobposting=(self.script_start,raw)
+                    self.jobposting_start_tag=self.script_start_tag
             except (ValueError,RecursionError):
                 pass
 

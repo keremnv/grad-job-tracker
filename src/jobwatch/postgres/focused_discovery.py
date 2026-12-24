@@ -11,6 +11,37 @@ from .acquisition_http import canonical, key, CaptureError
 from .acquisition import _header, _now
 
 
+def _html_offsets(text, positions):
+    """Translate HTMLParser's one-based lines / zero-based columns.
+
+    The parser counts LF, not arbitrary Unicode line separators. Traverse only
+    once to the few requested positions instead of allocating an offset array
+    for every line of a bounded but potentially newline-heavy HTML response.
+    """
+    offsets={}
+    line,start=1,0
+    for target,column in sorted(set(positions)):
+        if target<1 or column<0:
+            raise CaptureError('invalid_html_locator')
+        while line<target:
+            end=text.find('\n',start)
+            if end<0:
+                raise CaptureError('invalid_html_locator')
+            line,start=line+1,end+1
+        offset=start+column
+        if offset>len(text):
+            raise CaptureError('invalid_html_locator')
+        offsets[(target,column)]=offset
+    return offsets
+
+
+def _exact_span(text,start,quote):
+    end=start+len(quote)
+    if not quote or text[start:end]!=quote:
+        raise CaptureError('html_locator_quote_mismatch')
+    return start,end
+
+
 class Store:
     """Owns one fresh run. No re-dispatch on restart or ambiguous reservation."""
     def __init__(self,conn,*,actor):
@@ -132,6 +163,13 @@ class Store:
         c=self.conn
         body=response.body
         digest=sha256(body).hexdigest()
+        # Locators address decoded UTF-8(-BOM) source, not a derived
+        # document. source_locator is an FK to another locator, never a path.
+        text=body.decode('utf-8-sig',errors='strict')
+        positions=[(link.line,link.column) for link in page.links]
+        if page.jobposting:
+            positions.append(page.jobposting[0])
+        offsets=_html_offsets(text,positions)
         doc=key('focused-html',capture,digest)
         operation=key('transformation','focused-html-anchor-projection-v1')
         execution=key('execution',doc,operation)
@@ -152,10 +190,11 @@ class Store:
             for link in page.links:
                 lid=key('html-link',doc,link.ordinal)
                 loc=key('locator',lid)
+                start,end=_exact_span(text,offsets[(link.line,link.column)],link.quote)
                 c.execute("""INSERT INTO jobwatch.evidence_locators
-                  (evidence_locator_id,document,field_path,exact_quote,path_scheme,source_locator)
-                  VALUES (%s,%s,%s,%s,'html_anchor_ordinal',%s)""",
-                  (loc,doc,str(link.ordinal),link.quote,canonical({'line':link.line,'column':link.column})))
+                  (evidence_locator_id,document,field_path,exact_quote,path_scheme,start_offset,end_offset,offset_unit)
+                  VALUES (%s,%s,%s,%s,'html_anchor_ordinal',%s,%s,'unicode_codepoint')""",
+                  (loc,doc,str(link.ordinal),link.quote,start,end))
                 destination=self.resource(link.url)
                 c.execute("""INSERT INTO jobwatch.link_occurrences
                    (link_occurrence_id,document,locator,destination,href,anchor_text,ordinal)
@@ -164,8 +203,13 @@ class Store:
             if page.jobposting:
                 (line,column),raw=page.jobposting
                 loc=key('jsonld',doc,line,column)
-                c.execute("""INSERT INTO jobwatch.evidence_locators(evidence_locator_id,document,exact_quote,path_scheme,source_locator)
-                   VALUES (%s,%s,%s,'html_jsonld_script',%s)""",(loc,doc,raw,canonical({'line':line,'column':column})))
+                tag_start=offsets[(line,column)]
+                _,body_start=_exact_span(text,tag_start,page.jobposting_start_tag)
+                start,end=_exact_span(text,body_start,raw)
+                c.execute("""INSERT INTO jobwatch.evidence_locators
+                   (evidence_locator_id,document,field_path,exact_quote,path_scheme,start_offset,end_offset,offset_unit)
+                   VALUES (%s,%s,%s,%s,'html_jsonld_script',%s,%s,'unicode_codepoint')""",
+                   (loc,doc,f'{line}:{column}',raw,start,end))
                 self._outcome(row['resource'],loc,execution,decision)
         return ids
 
