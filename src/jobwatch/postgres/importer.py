@@ -9,8 +9,8 @@ from .collection import iso
 from .evidence import encode_evidence
 from .git_snapshot import ImportProblem
 from .import_plan import TABLES, digest, stamp
-from .migrate import MIGRATION_LOCK, load_migrations
-from .ontology_schema import ONTOLOGY_TABLES, ANALYSIS_TABLES, RESOLUTION_TABLES, REGISTRATION_TABLES, SOURCE_REGISTRATION_TABLES
+from .migrate import MIGRATION_LOCK
+from .schema_contract import approved_inventory, expected_tables
 
 JSON_COLUMNS = {'details','provenance','source_dates','deadlines','extra_fields','changes','legacy_details','coverage'}
 KEYS = {'employers':'slug','sources':'identity','collection_runs':'id','postings':'posting_key',
@@ -36,16 +36,8 @@ def primitive(value):
 
 
 def check_migrations(conn):
-    expected = [(m.version,m.filename,m.checksum) for m in load_migrations()]
-    actual = [tuple(r.values()) for r in conn.execute('SELECT version,filename,sha256 FROM jobwatch.schema_migrations ORDER BY version')]
-    if actual != expected:
-        raise ImportProblem('Target must have exactly the approved packaged migrations; apply them separately')
-    ontology_tables = ONTOLOGY_TABLES + (ANALYSIS_TABLES if expected[-1][0] >= 18 else ()) + (RESOLUTION_TABLES if expected[-1][0] >= 19 else ()) + (REGISTRATION_TABLES if expected[-1][0] >= 21 else ()) + (SOURCE_REGISTRATION_TABLES if expected[-1][0] >= 22 else ())
-    tables={r['relname'] for r in conn.execute("SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='jobwatch' AND c.relkind IN ('r','p')")}
-    if tables != {*TABLES,'owner_audit','schema_migrations','embedding_chunks','calendar_selections',
-                  'discovery_candidates','discovery_candidate_snapshots','discovered_boards',
-                  'agent_evidence_budgets','agent_evidence_observations','agent_evidence_corroborations',*ontology_tables}:
-        raise ImportProblem('Unexpected tables in jobwatch schema; refusing import/reconciliation')
+    _, tables = approved_inventory(conn)
+    ontology_tables = tuple(t for t in tables if t not in expected_tables(15))
     # Legacy snapshots contain none of the ontology extension. Never report a
     # complete legacy reconciliation or import into a database with these rows.
     if any(conn.execute('SELECT EXISTS(SELECT 1 FROM jobwatch.'+table+') AS present').fetchone()['present']

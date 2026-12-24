@@ -118,12 +118,51 @@ class AWSBackupTests(unittest.TestCase):
                         source.execute("SELECT set_config('jobwatch.actor','agent:synthetic',true)")
                         source.execute("INSERT INTO jobwatch.leads(lead_key,kind,company,title,state,url,official,source_note,checked_at,checked_by) VALUES ('vacancy:a','vacancy','Synthetic','Role','listed','https://example.org/a',true,'n',now(),'agent:synthetic')")
                         source.execute("INSERT INTO jobwatch.calendar_selections(lead_key,mode,recorded_by) VALUES ('vacancy:a','exclude','agent:synthetic')")
+                    # Exercise real ontology data, binary bodies and exact decimals
+                    # alongside an owner-private record and its audit trail.
+                    from datetime import datetime, timezone
+                    from decimal import Decimal
+                    from hashlib import sha256
+                    from jobwatch.discovery.employer_seeds import candidate_from_row
+                    from jobwatch.postgres.employer_registration import register_candidate
+                    candidate=candidate_from_row('gender_pay_gap',{'EmployerName':'Synthetic','CompanyNumber':'00123456'},
+                        source_uri='https://example.org/public.csv',snapshot_sha256='a'*64,
+                        row_locator='record:1',observed_at=datetime(2026,10,23,tzinfo=timezone.utc))
+                    rid,_=register_candidate(source,candidate,actor='fixture:backup')
+                    binary=bytes.fromhex('00ffc3a9')
+                    amount=Decimal('0.12345678901234567890')
+                    owner_private="SYNTHETIC PRIVATE LEAD NOTE"
+                    with source.transaction():
+                        source.execute("SELECT set_config('jobwatch.actor','agent:synthetic',true)")
+                        source.execute("UPDATE jobwatch.leads SET source_note=%s WHERE lead_key='vacancy:a'",(owner_private,))
+                        employer=source.execute("INSERT INTO jobwatch.employers(slug,name) VALUES ('synthetic','Synthetic') RETURNING id").fetchone()['id']
+                        source.execute("INSERT INTO jobwatch.payloads VALUES (%s,%s,%s)",(sha256(binary).hexdigest(),len(binary),binary))
+                        source.execute("""INSERT INTO jobwatch.acquisition_plans
+                            (acquisition_plan_id,plan_key,revision,mode,employer,scope_key,scope_definition,contract_revision,decision_budget_usd)
+                            VALUES ('synthetic-plan','synthetic','1','exploration',%s,'scope','{}','fixture',%s)""",(employer,amount))
+                    with self.assertRaisesRegex(database_backup.BackupError,'Legacy fingerprint'):
+                        database_backup.fingerprint(source,mode=database_backup.LEGACY_STREAMING)
                     manifest=database_backup.backup(source,archive,execute=utility(names[0]))
+                    self.assertEqual(manifest['fingerprint_mode'],database_backup.FINGERPRINT_MODE)
                     self.assertEqual(manifest['fingerprint']['tables']['calendar_selections']['count'],1)
+                    self.assertEqual(manifest['fingerprint']['tables']['employer_registrations']['count'],1)
+                    self.assertNotIn(owner_private,json.dumps(manifest))
+                    self.assertNotIn(binary.hex(),json.dumps(manifest))
                 with connect(config(names[1])) as restored:
                     # restore() itself refuses any difference in rows, schema, grants or sequences.
                     self.assertTrue(database_backup.restore(restored,archive,manifest,execute=utility(names[1]))['exact_rows_schema_and_sequences'])
                     self.assertEqual(restored.execute('SELECT mode FROM jobwatch.calendar_selections').fetchone()['mode'],'exclude')
+                    self.assertEqual(restored.execute("SELECT registration_id FROM jobwatch.employer_registrations").fetchone()['registration_id'],rid)
+                    self.assertEqual(bytes(restored.execute("SELECT stored_bytes FROM jobwatch.payloads WHERE sha256=%s",(sha256(binary).hexdigest(),)).fetchone()['stored_bytes']),binary)
+                    self.assertEqual(restored.execute("SELECT decision_budget_usd FROM jobwatch.acquisition_plans").fetchone()['decision_budget_usd'],amount)
+                    self.assertEqual(restored.execute("SELECT source_note FROM jobwatch.leads WHERE lead_key='vacancy:a'").fetchone()['source_note'],owner_private)
+                    with self.assertRaisesRegex(database_backup.BackupError,'Unknown backup fingerprint'):
+                        database_backup.fingerprint_for_manifest(restored,dict(manifest,fingerprint_mode='unknown'))
+                    # Verify a one-unit change beyond ordinary double precision
+                    # necessarily changes the receipt; no lossy float conversion.
+                    restored.execute("UPDATE jobwatch.acquisition_plans SET decision_budget_usd=decision_budget_usd+0.00000000000000000001")
+                    self.assertNotEqual(database_backup.fingerprint(restored)['tables']['acquisition_plans'],
+                                        manifest['fingerprint']['tables']['acquisition_plans'])
                     self.assertEqual(restored.execute("SELECT count(*) AS n FROM jobwatch.owner_audit WHERE table_name='calendar_selections'").fetchone()['n'],1)
         finally:
             for db in names:
@@ -159,6 +198,7 @@ class AWSBackupTests(unittest.TestCase):
                     v=source.execute('SELECT * FROM jobwatch.posting_versions ORDER BY id LIMIT 1').fetchone()
                     items=chunks(v,Tokenizer());write_chunks(source,v,items,[unit()]*len(items))
                     before=database_backup.fingerprint(source)
+                    legacy=database_backup.fingerprint(source,mode=database_backup.LEGACY_STREAMING)
                     manifest=database_backup.backup(source,archive,execute=utility(names[0]))
                     # Real dump start, not upload/manifest time, bounds recoverable age.
                     from datetime import datetime
@@ -199,6 +239,8 @@ class AWSBackupTests(unittest.TestCase):
                     result=database_backup.restore(restored,archive,manifest,execute=utility(names[1]))
                     self.assertTrue(result['exact_rows_schema_and_sequences'])
                     self.assertTrue(reconcile(restored,plan)['reconciliation']['ok'])
+                    self.assertEqual(database_backup.fingerprint_for_manifest(restored,
+                        dict(manifest,fingerprint_mode=database_backup.LEGACY_STREAMING)),legacy)
                     with self.assertRaisesRegex(database_backup.BackupError,'fresh'):
                         database_backup.restore(restored,archive,manifest,execute=utility(names[1]))
                 archive.write_bytes(archive.read_bytes()+b'corrupt')
