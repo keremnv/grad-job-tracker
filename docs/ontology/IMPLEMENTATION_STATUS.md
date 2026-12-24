@@ -76,6 +76,7 @@ flowchart TD
 | Backup candidate | [`d16f863`](https://github.com/keremnv/grad-job-tracker/commit/d16f863bd4360a9ce0d20dfc11013f9316cba622) | Ontology-aware fingerprint implemented. Real synthetic dump/restore tests subsequently passed on M6c CI, but overall qualification failed and production-sized recovery remains open. [Contract](m6/BACKUP_RECOVERY.md). |
 | M6c | [`e1bf6ed`](https://github.com/keremnv/grad-job-tracker/commit/e1bf6ed60a3e46620e61e5d326480a523f935abf) | Focused discovery implemented, not qualified. [Implementation](m6/M6C.md). |
 | Qualification harness | [`64fc42d`](https://github.com/keremnv/grad-job-tracker/commit/64fc42d30d4faa666df1fd74d174884282a653d0) on `qualify/m6c-ci` | Child of M6c, only adds disposable CI workflow. [Run and outstanding errors](m6/qualification-m6c-pg17.md). Continue from this branch instead of restarting from main or M6b. |
+| Corrected qualification | [`320de41`](https://github.com/keremnv/grad-job-tracker/commit/320de418c4d213ecb86daf11b73d64ca8f30dba7) | Both CI runs passed; all 460 optional-dependency offline tests, 263 of 265 PG tests passed with two opt-in real-model skips. All three first-run failures fixed and retested. Separate 23-migration SQL rehearsal, live acquisition and production recovery still open. |
 
 The M6 employer-population research and aggregate feasibility are published in
 [research/employer-population-sources at 66a2139](https://github.com/keremnv/grad-job-tracker/tree/66a21390bbacd845e156e7dbfa58b13705920a1d/docs/employer_sources).
@@ -85,8 +86,6 @@ distinct boards and 342 of 880 priority names are **candidate addresses**, not
 verified employers, authorised sources or successful collections. The 880 names
 were approximately 780 employers after a single manual deduplication pass.
 The registered initial sample is neither exhaustive nor the full employer market.
-
-| Corrected qualification | [`320de41`](https://github.com/keremnv/grad-job-tracker/commit/320de418c4d213ecb86daf11b73d64ca8f30dba7) | Both CI runs passed; all 460 optional-dependency offline tests, 263 of 265 PG tests passed with two opt-in real-model skips. All three first-run failures fixed and retested. Separate 23-migration SQL rehearsal, live acquisition and production recovery still open. |
 
 ## Ordered continuation (proposed engineering sequence, not a new architecture decision)
 
