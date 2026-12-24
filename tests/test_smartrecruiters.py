@@ -4,7 +4,10 @@ import unittest
 
 from jobwatch import smartrecruiters as sr
 from jobwatch.analysis.retained import validate_identity, fields
-from jobwatch.analysis.projection import direct
+try:
+    from jobwatch.analysis.projection import direct
+except ImportError:
+    direct=None
 from jobwatch.postgres.collection import fetch_records, replay_native
 from jobwatch.postgres.material import compare
 
@@ -47,12 +50,23 @@ class SmartRecruitersTests(unittest.TestCase):
         validate_identity(row.raw,provider='smartrecruiters',origin='collector',board='Acme',native_id='123')
         fields_selected = fields(row.raw,'smartrecruiters','collector')
         self.assertIn(('/detail/jobAd/sections/qualifications/text','html'),fields_selected)
-        self.assertTrue(direct({'record':row.raw,'source_fields':fields_selected,'provider':'smartrecruiters',
-                                'retained_document':'x'})['fields'])
         changed = copy.deepcopy(row.raw)
         changed['detail']['jobAd']['sections']['qualifications']['text'] = 'A different degree.'
         events,_ = compare('smartrecruiters',row.raw,changed,sr.REQUEST_VERSION,sr.REQUEST_VERSION)
         self.assertIn('qualifications.text',events)
+
+    @unittest.skipUnless(direct,'Install .[analysis] for retained HTML projection')
+    def test_retained_analysis_projection(self):
+        def get(url):
+            if 'offset=0' in url:
+                return {'limit':1,'offset':0,'totalFound':1,'content':[summary()]}
+            return detail()
+        rows,_,_,_,_=fetch_records(ENTRY,get_json=get,pause=lambda _:None,
+                                   clock=lambda:datetime.now(timezone.utc))
+        raw=rows[0].raw
+        fields_selected=fields(raw,'smartrecruiters','collector')
+        self.assertTrue(direct({'record':raw,'source_fields':fields_selected,'provider':'smartrecruiters',
+                                'retained_document':'x'})['fields'])
 
     def test_pagination_fails_closed(self):
         for bad in ({'limit':50,'offset':0,'totalFound':501,'content':[]},
