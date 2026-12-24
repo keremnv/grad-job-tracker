@@ -77,6 +77,8 @@ flowchart TD
 | M6c | [`e1bf6ed`](https://github.com/keremnv/grad-job-tracker/commit/e1bf6ed60a3e46620e61e5d326480a523f935abf) | Focused discovery implemented, not qualified. [Implementation](m6/M6C.md). |
 | Qualification harness | [`64fc42d`](https://github.com/keremnv/grad-job-tracker/commit/64fc42d30d4faa666df1fd74d174884282a653d0) on `qualify/m6c-ci` | Child of M6c, only adds disposable CI workflow. [Run and outstanding errors](m6/qualification-m6c-pg17.md). Continue from this branch instead of restarting from main or M6b. |
 | Corrected qualification | [`320de41`](https://github.com/keremnv/grad-job-tracker/commit/320de418c4d213ecb86daf11b73d64ca8f30dba7) | Both CI runs passed; all 460 optional-dependency offline tests, 263 of 265 PG tests passed with two opt-in real-model skips. All three first-run failures fixed and retested. Separate 23-migration SQL rehearsal, live acquisition and production recovery still open. |
+| M6c local rehearsals | `qualify/m6c-pg17` | Standalone SQL, fingerprint and independent populated recovery rehearsals passed on PG17; three crawler defects fixed, including robots.txt handling. [Report](m6/qualification-m6c-pg17.md). [Live pilot](m6/PILOT_M6C.md) designed, awaiting approval. |
+| Identity verification | [`c522d8a`](https://github.com/keremnv/grad-job-tracker/commit/c522d8a178a969864f0565eb95d74f6cdff26dca) on `feat/m2-identity-verification` | Published unchanged, unmerged. Needs migration 0024 and a combined gate. [Requirements](m6/IDENTITY_RECONCILIATION.md). |
 
 The M6 employer-population research and aggregate feasibility are published in
 [research/employer-population-sources at 66a2139](https://github.com/keremnv/grad-job-tracker/tree/66a21390bbacd845e156e7dbfa58b13705920a1d/docs/employer_sources).
@@ -100,9 +102,9 @@ The registered initial sample is neither exhaustive nor the full employer market
    record shapes, independent restore, and resource/duration measurement on
    an authorised disposable production-sized copy. Confirm scheduled backup
    compatibility before any production import. Retain the production hold.
-3. **Reconcile employer/source identity.** The repository-side
-   `feat/m2-identity-verification` commit is still not published; obtain its
-   publication-safe code/report before merging, use migration 0024 or later,
+3. **Reconcile employer/source identity.** The
+   `feat/m2-identity-verification` commit is published at `c522d8a`, unmerged.
+   Follow its reconciliation requirements, use migration 0024 or later,
    combine the activation and website verification gates (including late
    disputes), and extend the reviewed backup inventory. Do not recreate it
    from conversation or merge wholesale. Group reviews and refresh duplicate

@@ -4,7 +4,8 @@
 disposable PG17 CI run were corrected at `320de41`. Regression suites pass:
 460/460 offline, 263/265 PostgreSQL (two opt-in real-model skips).
 See [both CI results and remaining qualification](qualification-m6c-pg17.md).
-Standalone full SQL rehearsal and live qualification still open; do not deploy.
+The standalone SQL, fingerprint and independent recovery rehearsals have since passed, with three
+crawler fixes. The [live pilot](PILOT_M6C.md) is designed and awaits approval; do not deploy.
 Direct source locators now preserve verified Unicode codepoint spans in
 UTF-8-sig decoded HTML with ordinal/script selectors (no fabricated parent FK).
 The local results below remain historical.
@@ -47,7 +48,7 @@ No training, learning from crawl experience, distillation, or LLM-generated URLs
 
 Default 24 total fetch attempts (including robots and redirects), 16 MiB
 cumulative received-body budget, 2 MiB retained per response, 120s nominal time,
-4 link depths, 72 retained anchor occurrences per document, 24 Jev batches,
+4 link depths, 72 retained anchor occurrences per document (ATS links have a separate limit of 72), 24 Jev batches,
 $0.05 conservative estimated model budget and at least one second between
 requests to a host. All values explicitly frozen with model/policy and the
 employer name and canonical careers URL. Up to four exact approved hosts.
@@ -83,11 +84,10 @@ counted before dispatch. Denied robots, ambiguous responses, rate-limit/bot
 failures and unsupported encodings are not bypassed. Query-bearing links can
 be retained/fetched within scope if safe; recognized secret-like query keys
 are rejected. Jev receives bounded public anchor/context and URL without query.
-The implementation uses a conservative stdlib robotparser subset: unsupported
-wildcard/percent rules, overlapping specific groups, redirects, oversized or
-unparseable robots files defer the host instead of guessing. Some real sites
-will be deferred unnecessarily. DNS/TLS validation and network egress policy
-must be integration-tested before live use.
+Robots rules follow RFC 9309, including merged groups, wildcards and longest
+match. Redirected, oversized or unparseable robots files, and delays longer
+than the plan's, defer the host instead of guessing. Hostname checks passed
+over real local TLS; real DNS and network egress policy are not yet tested.
 
 Limitations: request count is strict, retained bytes are bounded; actual
 received bytes can exceed the remaining byte cap by a final transport chunk,

@@ -1,6 +1,12 @@
 from dataclasses import replace
+import http.server
 import json
+import shutil
 import socket
+import ssl
+import subprocess
+import tempfile
+import threading
 import time
 import unittest
 
@@ -149,6 +155,23 @@ class CrawlerTests(unittest.TestCase):
         self.assertEqual(result['reason'],'model_unavailable_or_exhausted')
         self.assertEqual(s.batches[0][2]['status'],'failed')
 
+    def test_robots_rules_after_a_blank_line_are_obeyed(self):
+        for text in ('User-agent: *\n\nDisallow: /careers','User-agent: *\nDisallow: /x\n\nUser-agent: *\nDisallow: /careers',
+                     'User-agent: *\nDisallow: /*careers$'):
+            _,s,t=run({ROBOTS:response(text,'text/plain'),ROOT:response('<a href="/careers">Careers</a>')})
+            self.assertEqual(t.calls,[ROBOTS,ROOT],text)
+            self.assertTrue(s.final[1])
+
+    def test_board_link_below_the_link_limit_and_padded_addresses(self):
+        body='<a href=" /careers\n">Careers</a>'+''.join(f'<a href="/n{i}">n</a>' for i in range(5))+f'<a href="{BOARD}">Jobs</a>'
+        page=html_page(ROOT,response(body),3)
+        self.assertEqual([l.url for l in page.links],[CAREERS,ROOT+'n0',ROOT+'n1',BOARD])
+        self.assertEqual(page.links[0].href,' /careers\n')
+        self.assertEqual(page.links[-1].ordinal,6)
+        self.assertTrue(page.truncated)
+        many=html_page(ROOT,response(''.join(f'<a href="{BOARD}{i}">J</a>' for i in range(9))),3)
+        self.assertEqual(len(many.links),3)
+
     def test_partial_capture_not_parsed(self):
         _,s,t=run({ROBOTS:response('',status=404),ROOT:response(b'x'*2000)},
                   p=plan(byte_limit=1500,page_limit=1500))
@@ -186,6 +209,52 @@ class CrawlerTests(unittest.TestCase):
         r=PublicTransport(mixed,httpx.MockTransport(lambda _:self.fail('unsafe dispatch'))).fetch(
             ROOT,byte_limit=10,deadline=time.monotonic()+3)
         self.assertEqual(r.reason,'non_public_address')
+
+    @unittest.skipUnless(httpx and shutil.which('openssl'),"Install .[acquisition] and OpenSSL for the TLS test")
+    def test_pinned_connection_authenticates_the_original_hostname(self):
+        """Real TLS over loopback: only the socket is redirected, so SNI and certificate checks are the real ones."""
+        import httpcore
+        with tempfile.TemporaryDirectory() as d:
+            cert,key=d+'/c.pem',d+'/k.pem'
+            subprocess.run(['openssl','req','-x509','-newkey','ec','-pkeyopt','ec_paramgen_curve:prime256v1','-nodes',
+                '-keyout',key,'-out',cert,'-days','2','-subj','/CN=example.org','-addext','subjectAltName=DNS:example.org'],
+                check=True,capture_output=True)
+            server_tls=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);server_tls.load_cert_chain(cert,key)
+            names,hosts=[],[]
+            server_tls.sni_callback=lambda sock,name,ctx:names.append(name)
+            class Handler(http.server.BaseHTTPRequestHandler):
+                def do_GET(self):
+                    hosts.append(self.headers['host'])
+                    self.send_response(200);self.send_header('content-type','text/html');self.send_header('content-length','2')
+                    self.end_headers();self.wfile.write(b'ok')
+                def log_message(self,*args):pass
+            class Server(http.server.HTTPServer):
+                def handle_error(self,*args):pass  # refused handshakes are expected
+            server=Server(('127.0.0.1',0),Handler)
+            server.socket=server_tls.wrap_socket(server.socket,server_side=True)
+            threading.Thread(target=server.serve_forever,daemon=True).start()
+            dialled=[]
+            class Loopback(httpcore.SyncBackend):
+                def connect_tcp(self,host,port,**kwargs):
+                    dialled.append((host,port))
+                    return super().connect_tcp('127.0.0.1',server.server_port,**kwargs)
+            def fetch(url,trust):
+                context=ssl.create_default_context(cafile=cert) if trust else ssl.create_default_context()
+                transport=httpx.HTTPTransport(verify=context)
+                transport._pool._network_backend=Loopback()
+                dns=lambda *a,**k:[(socket.AF_INET,socket.SOCK_STREAM,6,'',('8.8.8.8',443))]
+                return PublicTransport(dns,transport).fetch(url,byte_limit=10,deadline=time.monotonic()+5)
+            try:
+                good=fetch(ROOT,True)
+                self.assertEqual((good.status,good.body,good.complete),(200,b'ok',True))
+                self.assertEqual((names,hosts,dialled),(['example.org'],['example.org'],[('8.8.8.8',443)]))
+                # Certificate for another name, then an untrusted issuer: no response is accepted.
+                for url,trust in (('https://other.example/',True),(ROOT,False)):
+                    bad=fetch(url,trust)
+                    self.assertEqual((bad.status,bad.body,bad.reason),(None,None,'transport_failure'))
+                self.assertEqual(hosts,['example.org'])
+            finally:
+                server.shutdown();server.server_close()
 
     @unittest.skipUnless(httpx,"Install .[acquisition] for HTTPX Jev tests")
     def test_jev_batch_uses_existing_budgeted_client(self):

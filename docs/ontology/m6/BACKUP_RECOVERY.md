@@ -8,6 +8,10 @@ Production-sized independent populated-ontology restoration, historical archive
 compatibility beyond fixtures, capacity and remaining recovery gates stay open.
 This is partial evidence, not recovery clearance.
 
+**Later the same day:** independent recovery of a populated 467 MB ontology database passed on PG17 within 1 GiB
+of memory. See the [third qualification](qualification-m6c-pg17.md). Real owner rows, a production-era archive and
+the production host itself remain untested.
+
 M6a/M6b proved the registration and routing paths in disposable PostgreSQL.
 The existing production backup gate rejects every database containing ontology
 records. Removing that gate alone is not sufficient: the legacy row

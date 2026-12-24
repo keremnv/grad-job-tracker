@@ -10,10 +10,10 @@ import json
 import math
 import time
 from urllib.parse import urljoin, urlsplit, urlunsplit
-from urllib.robotparser import RobotFileParser
 
 from jobwatch.discovery.board_addresses import PROVIDERS, from_url
 from .focused_http import ROBOTS_AGENT, url_identity
+from .robots import Robots
 from jobwatch.postgres.acquisition_http import CaptureError, single
 
 POLICY='jev-target-hub-focused-v1'
@@ -74,6 +74,7 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.url,self.limit=url,limit
         self.links,self.open_link=[],None
+        self.boards=0
         self.ordinal,self.title,self.in_title=0,'',False
         self.context_depth=0
         self.heading=False
@@ -104,8 +105,16 @@ class Page(HTMLParser):
             href=attrs.get('href')
             if not href or not isinstance(href,str) or len(href)>2048:
                 return
-            target=url_identity(urljoin(self.url,href))
-            if target and len(self.links)<self.limit:
+            try:
+                # Browsers ignore surrounding whitespace; the stored href keeps it.
+                target=url_identity(urljoin(self.url,href.strip(' \t\r\n\f')))
+            except ValueError:
+                return
+            # A job-board link is the outcome sought, so navigation links must not
+            # crowd it out. It is never scored, and gets its own equal bound.
+            board=target and ats(target) is not None
+            if target and (self.boards if board else len(self.links)-self.boards)<self.limit:
+                self.boards+=board
                 line,column=self.getpos()
                 self.open_link=[target,href,'',ordinal,self.get_starttag_text(),line,column,
                                 (self.heading_text+' '+self.nearby).strip()[:400]]
@@ -288,37 +297,18 @@ class Crawler:
                     text=result.body.decode('utf-8-sig')
                     if '<html' in text.lower() or '<!doctype' in text.lower():
                         raise ValueError()
-                    # urllib.robotparser does not implement all RFC 9309
-                    # rule precedence and wildcard details. Refuse rule sets
-                    # whose semantics it cannot represent safely. An explicit
-                    # deny also wins over any overlapping allow in this slice.
-                    if any(line.partition(':')[0].strip().lower() in ('allow','disallow')
-                           and any(ch in line.partition(':')[2].split('#',1)[0] for ch in '*$%')
-                           for line in text.splitlines()):
-                        raise ValueError()
-                    policy=RobotFileParser(robots)
-                    policy.parse(text.splitlines())
-                    entries=[*policy.entries]+([policy.default_entry] if policy.default_entry else [])
-                    matching=[e for e in entries if e.applies_to(ROBOTS_AGENT)]
-                    if len(matching)>1:
-                        # A specific and default group can coexist; select only
-                        # the specific group. Multiple matching specific groups
-                        # need merged semantics, so defer.
-                        matching=[e for e in matching if e is not policy.default_entry] or matching
-                    if len(matching)>1:
-                        raise ValueError()
-                    if matching:
-                        matching[0].rulelines.sort(key=lambda r:r.allowance)
+                    policy=Robots(text,ROBOTS_AGENT)
                     # Fail closed for requested delays outside this bounded plan.
-                    delay=policy.crawl_delay(ROBOTS_AGENT)
-                    rate=policy.request_rate(ROBOTS_AGENT)
-                    if delay is not None and delay>self.plan.delay_seconds or rate is not None:
+                    if (policy.crawl_delay is not None and policy.crawl_delay>self.plan.delay_seconds
+                            or policy.request_rate):
                         policy=None
-                except (ValueError,UnicodeError,AttributeError,CaptureError):
+                except (ValueError,UnicodeError,CaptureError):
                     policy=None
             self.robots[host]=policy
         policy=self.robots[host]
-        return host not in self.blocked and (policy is True or isinstance(policy,RobotFileParser) and policy.can_fetch(ROBOTS_AGENT,url))
+        u=urlsplit(url)
+        return host not in self.blocked and (policy is True or isinstance(policy,Robots)
+                                             and policy.allowed(u.path+('?'+u.query if u.query else '')))
 
     def page(self,url,decision):
         parent=None

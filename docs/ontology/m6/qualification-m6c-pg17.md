@@ -81,3 +81,67 @@ regression-suite qualified in disposable PG17. Keep production on hold.
 The separate full SQL and fingerprint rehearsals, live endpoint/transport
 qualification, real-size recovery, authority and deployment checks remain
 open. Refer to the [continuation roadmap](../IMPLEMENTATION_STATUS.md).
+
+## Third qualification: local PG17 rehearsals and real saved pages, 24 December 2026
+
+Branch `qualify/m6c-pg17`, from `5b35d92`. PostgreSQL 17.11, pgvector 0.8.7, Python 3.13.12. No live requests, model calls, production change or activation.
+
+**The database side passes. The crawler had three defects, now fixed; the first broke robots.txt rules. The live pilot is designed but not run.**
+
+| Check | `5b35d92` | After fixes |
+| --- | --- | --- |
+| Offline suite | 460 of 460 | 468 of 468 |
+| PostgreSQL suite, same script and image split over four containers | 263 passed, 2 opt-in skips | 263 passed, 2 opt-in skips |
+| `rehearse_sql.py`, 23 migrations, 15 rejection checks | pass | not repeated: no SQL changed |
+| `rehearse_backup_hash.py` on PostgreSQL 17 | pass | not repeated: no backup code changed |
+
+### Defects fixed
+
+Each has a test that fails on `5b35d92`.
+
+1. **Forbidden pages could be fetched.** Python's robots parser drops rules after a blank line, keeps only the first `*` group and misses a group that
+   names this crawler with a version. It allowed a forbidden page in 6 of 12 probe files. [`robots.py`](../../../src/jobwatch/discovery/robots.py) now
+   implements RFC 9309 groups, wildcards, longest match and escapes. It agrees with an independent regular-expression version on 4,000 random rule sets.
+   Files with wildcards no longer rule out a whole site.
+2. **Navigation could crowd out the job board link.** 3,959 of 5,302 saved employer pages have more than 72 usable links, and two pages lost their
+   ATS link that way. ATS links now have their own limit of 72.
+3. **Links with spaces around the address were dropped:** 677 on the saved pages.
+
+### Crawler on saved pages
+
+- **Reading:** all 5,302 pages from 35 employers were processed without a crash, and every stored quote matched its page exactly.
+- **Full path:** 41 employers replayed through the real crawler, database writer and limits, with keyword scores in place of Jev: 778 requests, 294
+  scoring calls. Of 13 evidence checks, 12 found no violations. Request spacing cannot be judged on a simulated clock.
+- **Yield:** 5 of 41 employers led to an ATS board. This is not a recall figure: robots rules were not saved, 120 requested pages were missing, and many
+  of these employers run their own job sites.
+
+### Transport
+
+- **TLS:** over a real local TLS connection, the pinned connection sent and checked the original hostname. A certificate for another name and an untrusted
+  issuer were both refused.
+- **Addresses:** six ways of writing a private address, including IPv6 forms that embed IPv4, were refused.
+- **Not tested:** real DNS and real employer sites.
+
+### Independent recovery at realistic size
+
+`rehearse_recovery.py` ran the unmodified backup code on a disposable copy holding the public production tables, 13,274 registrations and 778 crawl captures
+(467 MB, 68 tables, 179,733 rows), then restored it into a **separate container without networking**.
+
+| Step | Time | Peak memory, 1 GiB container |
+| --- | ---: | ---: |
+| Fingerprint | 5 s | included below |
+| Whole backup step, 118 MB archive | 26 s | 265 MB |
+| Restore and verify | 37 s | 166 MB |
+
+Rows, schema, permissions and sequences matched. A second restore was refused, and a change of 0.000001 to one budget was detected. Changing a stored
+page was refused by the database itself. The computer is much faster than the production host, and private owner rows were left empty.
+
+### Remaining defects and open checks
+
+1. **A careers link that redirects to an ATS board is not recorded as a candidate.** The redirect is stored, but a candidate needs a link on a page. The pilot counts these.
+2. **Boards named only in scripts or frames are missed.** One saved employer had its board only in page scripts.
+3. **Most pages exceed 72 links,** so Jev never sees the later ones and nearly every run is marked partial. The pilot will show whether this costs results.
+4. **A `Crawl-delay` above the plan's delay rules out the host,** as does a redirected robots.txt.
+5. **The older board checker does not read robots.txt.** The pilot wraps it; production use of it is unchanged.
+6. **Recovery:** real owner rows, a real production-era archive and the production host's own speed and memory remain untested.
+7. **Live behaviour** is untested until the [pilot](PILOT_M6C.md) is approved.
