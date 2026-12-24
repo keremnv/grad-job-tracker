@@ -176,6 +176,19 @@ class WorkdayCollectionTests(unittest.TestCase):
                           cov['dataset_leads_outside_sitemap'], cov['dataset_leads_positive']), (4, 2, 1, 1))
         self.assertFalse(stats['coverage']['absence']['absence_safe'])
 
+    def test_unavailable_leads_neither_fail_nor_loosen_the_sitemap_collection(self):
+        leads = [{'registration_id': f'{i:064x}', 'url': f'{BASE}/job/Leeds/Old_{i}'} for i in range(1, 31)]
+        def broken(count):
+            # Every lead page fails, together with `count` of the four sitemap pages.
+            down = [x['url'] for x in leads] + sorted(self.urls.values())[:count]
+            return {**self.pages, **{u: HTTPStatusError(503) for u in down}}
+        rows, stats, _ = self.collect(broken(0), {**ENTRY, 'workday_leads': leads})
+        self.assertEqual({r.external_id for r in rows}, {r.external_id for r in self.collect()[0]})
+        self.assertEqual(stats['coverage']['enumeration']['dataset_leads_failed'], 30)
+        self.assertEqual(stats['coverage']['vacancy_evidence']['unavailable'], 0)
+        with self.assertRaisesRegex(ValueError, 'too many'):
+            self.collect(broken(3), {**ENTRY, 'workday_leads': leads})
+
     def test_invalid_lead_is_rejected_before_any_http(self):
         fake = FakeText(self.pages)
         with self.assertRaises(ValueError):
@@ -304,6 +317,14 @@ class WorkdayPipelineContractTests(unittest.TestCase):
         self.assertEqual(baseline, {})
         same, _ = compare('workday', before, json.loads(json.dumps(before)), workday.REQUEST_VERSION, workday.REQUEST_VERSION)
         self.assertEqual(same, {})
+
+    def test_route_and_site_spelling_are_not_material_changes(self):
+        listed = {'job_url': BASE + '/job/Leeds/Role_1-1', 'sitemap_url': BASE + '/siteMap.xml', 'json_ld': ld()}
+        lead = {'job_url': BASE.replace('Graduate_careers', 'graduate_careers') + '/job/Leeds/Role_1-1',
+                'registration_id': 'a' * 64, 'json_ld': ld()}
+        self.assertEqual(compare('workday', listed, lead, 'v2', 'v2'), ({}, {}))
+        moved = {**lead, 'job_url': BASE + '/job/London/Role_1-1'}
+        self.assertEqual(list(compare('workday', listed, moved, 'v2', 'v2')[0]), ['job_url'])
 
     def test_other_providers_keep_empty_extra_fields_and_unchanged_digest_shape(self):
         posting = feeds.Posting('Co', 'greenhouse', 'co', '1', 'T', 'London', 'https://job-boards.greenhouse.io/co/jobs/1')

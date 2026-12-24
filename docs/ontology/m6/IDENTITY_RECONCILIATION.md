@@ -7,6 +7,32 @@
 - **The branch:** does this ATS board belong to the employer whose official site links to it?
 - **M6a:** which employer does this dataset row describe?
 
+## Update for M6b (24 December 2026)
+
+M6b (`8645b20`, qualified in [qualification-m6b-pg17.md](qualification-m6b-pg17.md)) uses migration 0022 and changes the same activation code. The branch is
+still unpushed, unchanged and unmerged. A test merge in Git, without running the result, now conflicts in three files: `auto_activation.py`, `importer.py`
+and `test_schema.py`. The first is new, and is a design conflict rather than a list to combine. The rest of this document describes the M6a trial.
+
+| Requirement below | After M6b |
+| --- | --- |
+| 1. Renumber the migration | **Open.** Now 0023 or later |
+| 2. Gate the branch's tables | **Open.** Gate at its new number, not 22 |
+| 3. Employers without a careers URL | **Settled in M6b.** Name-only links are gone; an accepted review also needs a matching website. The branch must adopt this |
+| 4. One authority for board to employer | **Open.** Registration links and reviews are now a further input |
+| 5. Separate review histories | **Open.** An accepted registration review alone still cannot activate a board; keep it so |
+| 6. Backup coverage | **Open.** 0022 adds one more table |
+
+New work when merging:
+
+- **Combine two employer checks into one.** M6b has `resolve_board_employer`; the branch has `stage_employer`. Keep M6b's review rules and its re-check before
+  activation (`review_block`), and add the branch's identity tiers and owner decisions. `stage_employer` accepts `discovered_boards.employer_id` first,
+  which would bypass a disputed registration review.
+- **Combine two website verifiers.** M6b tightened the existing one: exact board address and region, no cross-host redirects. The branch adds a separate crawler
+  with retries. Its Workday and SmartRecruiters handling predates M6b: it records Workday links as unsupported.
+- **Choose one website comparison.** M6b compares exact hosts and the branch compares registrable domains, so the same board could pass one and fail the other.
+- **Compare Workday sites without regard to spelling.** Datasets lower-case them.
+- **Add a test covering both features:** registration, routing, verification, review, staging, a late dispute, and refusal to activate.
+
 ## Trial merge
 
 In a throwaway worktree I merged the branch into the corrected M6a code, resolved the conflicts and renamed its migration to 0022.

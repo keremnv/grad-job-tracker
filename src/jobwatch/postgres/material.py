@@ -135,8 +135,9 @@ def material(provider, raw):
         else:
             take('releasedDate', 'detail.releasedDate')
     elif provider == 'workday':
-        # Sitemap and dataset-led routes are provenance, not posting material.
-        take('job_url')
+        # Sitemap and dataset-led routes are provenance, not posting material. Datasets may lower-case the site.
+        from jobwatch.workday import comparable_job_url
+        take('job_url', transform=comparable_job_url)
         for field in ('title', 'datePosted', 'validThrough', 'employmentType', 'identifier.value',
                       'hiringOrganization.name', 'baseSalary', 'directApply'):
             take(field, 'json_ld.' + field)

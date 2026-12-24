@@ -8,7 +8,7 @@ from support import DatabaseTest, actor
 from jobwatch.discovery.employer_seeds import candidate_from_row
 from jobwatch.postgres.employer_registration import register_candidate, review_registration
 from jobwatch.postgres.source_registration import route_registration, workday_leads, stage_verified_board
-from jobwatch.postgres.auto_activation import stage_auto_candidates
+from jobwatch.postgres.auto_activation import activate_validated_candidates, stage_auto_candidates, validate_staged_candidates
 from jobwatch.postgres.publisher import Collector
 from jobwatch.postgres.collection import fetch
 from test_discovery_m0_m1_pg import sitemap, page
@@ -52,6 +52,25 @@ class SourceRegistrationTests(DatabaseTest):
         self.rejected(psycopg.errors.InsufficientPrivilege,
                       'DELETE FROM jobwatch.employer_registration_board_links',user='jobwatch_collector')
 
+    def test_dataset_spelling_routes_to_the_monitored_workday_source(self):
+        # Real dataset rows lower-case the career site; the monitored source keeps its verified spelling.
+        with self.target.connect('jobwatch_owner') as conn, conn.transaction():
+            actor(conn)
+            sid=conn.execute("""INSERT INTO jobwatch.sources(provider,board,region,employer_id,status)
+                VALUES ('workday','acme.wd3.Graduate','global',%s,'candidate') RETURNING id""",(self.employer,)).fetchone()['id']
+        url=BASE.replace('Graduate','graduate')+'/job/London/Role_123-1'
+        rid=self.register('workday',url)
+        other=self.register('workday','https://acme.wd3.myworkdayjobs.com/Interns/job/London/Role_1-1')
+        clash=self.register('workday','https://acme.wd3.myworkdayjobs.com/interns/job/London/Role_2-1')
+        with self.target.connect('jobwatch_collector') as conn:
+            self.assertEqual(route_registration(conn,rid),{'status':'routed','board_key':'workday:acme.wd3.graduate'})
+            self.assertEqual(workday_leads(conn,'acme.wd3.Graduate'),[{'registration_id':rid,'url':url}])
+            # Without a source neither spelling is established, so a second one is still deferred.
+            self.assertEqual(route_registration(conn,other)['status'],'routed')
+            self.assertEqual(route_registration(conn,clash)['status'],'conflicting_scope')
+        self.assertEqual(self.scalar("SELECT board FROM jobwatch.discovered_boards WHERE source_id=%s",(sid,)),'acme.wd3.Graduate')
+        self.assertEqual(self.scalar("SELECT board FROM jobwatch.sources WHERE id=%s",(sid,)),'acme.wd3.Graduate')
+
     def test_reviewed_employer_without_website_cannot_use_name_alone(self):
         rid=self.register('ashby','https://jobs.ashbyhq.com/acme/abc',website='')
         with self.target.connect('jobwatch_collector') as conn:
@@ -70,6 +89,33 @@ class SourceRegistrationTests(DatabaseTest):
             sid=stage_verified_board(conn,'ashby:acme',employer_id=self.employer,actor=ACTOR)
             self.assertEqual(stage_verified_board(conn,'ashby:acme',employer_id=self.employer,actor=ACTOR),sid)
         self.assertEqual(self.scalar('SELECT status FROM jobwatch.sources WHERE id=%s',(sid,)),'candidate')
+
+    def test_review_changed_after_staging_blocks_automatic_activation(self):
+        rid=self.register('greenhouse','https://job-boards.greenhouse.io/acme/jobs/1')
+        with self.target.connect('jobwatch_collector') as conn:
+            route_registration(conn,rid)
+        self.verify_fixture('greenhouse:acme')
+        with self.target.connect('jobwatch_owner') as conn:
+            review=lambda status,employer,expected: review_registration(conn,rid,employer_id=employer,status=status,
+                reason='fixture',actor=ACTOR,expected_review_id=expected)
+            last=review('accepted',self.employer,None)
+            self.assertEqual(len(stage_auto_candidates(conn,dry_run=False)['staged']),1)
+            job={'id':1,'internal_job_id':1,'title':'Graduate Engineer','content':'x','location':{'name':'London'},
+                 'absolute_url':'https://job-boards.greenhouse.io/acme/jobs/1'}
+            collector=Collector(self.target.config('jobwatch_collector'),actor=ACTOR)
+            checked=validate_staged_candidates(collector,get_json=lambda _:{'jobs':[job],'meta':{'total':1}},pause=lambda _:None,fixture=True)
+            self.assertEqual(len(checked['validated']),1)
+            with conn.transaction():
+                actor(conn)
+                other=conn.execute("INSERT INTO jobwatch.employers(slug,name) VALUES ('other','Other') RETURNING id").fetchone()['id']
+            activate=lambda: activate_validated_candidates(conn,dry_run=False,fixture=True)
+            for status,employer,reason in (('disputed',None,'conflicting_registration_reviews'),
+                                           ('rejected',None,'registration_review_rejected'),
+                                           ('accepted',other,'conflicting_registration_reviews')):
+                last=review(status,employer,last)
+                self.assertEqual(activate()['deferral_reasons'],{reason:1})
+            review('accepted',self.employer,last)
+            self.assertEqual(len(activate()['activated']),1)
 
     def test_workday_frozen_lead_and_positive_publication(self):
         first = BASE+'/job/London/Role_123-1'

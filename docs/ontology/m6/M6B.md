@@ -4,6 +4,8 @@ Implementation candidate on top of qualified M6a (`52e01be`). No production
 writes, network collection, paid inference, new scheduler or monitoring changes.
 This does not supersede the M6a qualification report.
 
+**Qualified on PostgreSQL 17.11 with four corrections:** [qualification-m6b-pg17.md](qualification-m6b-pg17.md).
+
 ## Decisions
 
 * The source population remains static datasets and explicit registrations.
@@ -49,7 +51,8 @@ and `route_registration` for a single row. Report reused, routed, unresolved,
 conflicting-scope counts. Unresolved records remain registrations; do not
 guess company domains. Workday keys preserve career site casing; the existing
 case-insensitive posting namespace cannot represent two scope-conflicting
-boards, so defer instead of rewriting. For Greenhouse and Lever, slug-only
+boards, so defer instead of rewriting. A registered source fixes the spelling, because
+datasets often lower-case it. For Greenhouse and Lever, slug-only
 hints lack a region and are not routed. A Workable /j/ URL alone lacks the board.
 
 `verify_routed_board(dev_collector, board_key, get_bytes=approved_transport)`
@@ -86,7 +89,7 @@ Sitemap is still mandatory. Deduplicate overlaps by native posting ID, prefer
 the sitemap route when both sources have it. Added links must identify the
 exact configured tenant/instance/site, and their live job pages must carry
 valid schema.org JobPosting evidence. The existing safety limits and rate-limit
-failure behaviour apply. Old v1 retained raw records remain replayable. Added
+failure behaviour apply; failed lead pages are counted separately from sitemap pages. Old v1 retained raw records remain replayable. Added
 lead records carry `registration_id` rather than claiming `sitemap_url`;
 the publisher checks that ID and URL against the frozen run plan. Coverage
 reports number of sitemap URLs, offered leads, added lead IDs, positive

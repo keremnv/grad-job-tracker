@@ -1,5 +1,5 @@
 """Route M6a evidence to the existing board registry; no network or activation."""
-from jobwatch.discovery.board_addresses import from_registration
+from jobwatch.discovery.board_addresses import BoardAddress, from_registration
 
 ROUTING_POLICY = "exact-provider-address-v1"
 MAX_WORKDAY_LEADS = 50
@@ -10,6 +10,8 @@ def route_registration(conn, registration_id):
 
     The existing board namespace cannot distinguish equal slugs in different
     regions. Do not overwrite a known region from a later directory hint.
+    A registered Workday source fixes the career-site spelling, because datasets
+    often lower-case it. Two unregistered spellings remain a conflict.
     """
     from psycopg.types.json import Jsonb
     with conn.transaction():
@@ -27,14 +29,16 @@ def route_registration(conn, registration_id):
         if prev:
             return {"status": "reused", "board_key": prev["board_key"]}
         # Source region/case is authoritative for an established namespace.
+        source = conn.execute("SELECT id,board,region FROM jobwatch.sources WHERE provider=%s AND lower(board)=%s",
+                              (address.provider,address.board.lower())).fetchone()
+        if source and address.provider == "workday":
+            address = BoardAddress(address.provider, source["board"], address.region)
         for table in ("sources", "discovered_boards"):
             prior = conn.execute(f"SELECT board,region FROM jobwatch.{table} WHERE provider=%s AND lower(board)=%s",
                                  (address.provider,address.board.lower())).fetchone()
             if prior and (prior["region"] != address.region or
-                          (address.provider=="workday" and prior["board"]!=address.board)):
+                          (address.provider=="workday" and not source and prior["board"]!=address.board)):
                 return {"status":"conflicting_scope","board_key":address.key}
-        source = conn.execute("SELECT id FROM jobwatch.sources WHERE provider=%s AND lower(board)=%s",
-                              (address.provider,address.board.lower())).fetchone()
         # This stable summary is not a substitute for the per-row immutable
         # association/evidence. No dataset claims become official_website.
         directory_source = "registration:"+c["source_kind"]
@@ -49,7 +53,7 @@ def route_registration(conn, registration_id):
         # Recheck after insert/possible race with old directory ingestion.
         board=conn.execute("SELECT board,region FROM jobwatch.discovered_boards WHERE board_key=%s FOR UPDATE",
                            (address.key,)).fetchone()
-        if board["region"] != address.region or (address.provider=="workday" and board["board"]!=address.board):
+        if board["region"] != address.region or (address.provider=="workday" and not source and board["board"]!=address.board):
             return {"status":"conflicting_scope","board_key":address.key}
         conn.execute("""UPDATE jobwatch.discovered_boards SET
           uk_hint=uk_hint OR %s, last_directory_seen_at=greatest(last_directory_seen_at,clock_timestamp()),
@@ -154,6 +158,24 @@ def resolve_board_employer(conn, board, slug):
     if reviews:
         return None, "registration_identity_review_required"
     return None, None
+
+
+def review_block(conn, source_id):
+    """Reason the latest registration reviews forbid automatic activation of a staged source, or None."""
+    if not conn.execute("SELECT to_regclass('jobwatch.employer_registration_board_links') AS rel").fetchone()["rel"]:
+        return None
+    rows = conn.execute("""SELECT DISTINCT x.status,x.employer,s.employer_id
+        FROM jobwatch.sources s JOIN jobwatch.discovered_boards b ON b.source_id=s.id
+        JOIN jobwatch.employer_registration_board_links l ON l.board_key=b.board_key
+        JOIN LATERAL (SELECT status,employer FROM jobwatch.employer_registration_reviews
+          WHERE registration=l.registration ORDER BY review_id DESC LIMIT 1) x ON true
+        WHERE s.id=%s""", (source_id,)).fetchall()
+    accepted = [r for r in rows if r["status"] == "accepted"]
+    if any(r["status"] == "disputed" for r in rows) or any(r["employer"] != r["employer_id"] for r in accepted):
+        return "conflicting_registration_reviews"
+    if rows and not accepted:
+        return "registration_review_rejected"
+    return None
 
 
 def stage_verified_board(conn, board_key, *, employer_id, actor):

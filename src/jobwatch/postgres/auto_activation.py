@@ -430,6 +430,10 @@ def activate_validated_candidates(
                 reasons.append("fleet_posting_cap_reached")
             if not fixture and r["evidence_kind"] != "live":
                 reasons.append("non_live_validation_evidence")
+            # Validation can take several runs; a review may have changed since staging.
+            from .source_registration import review_block
+            if blocked := review_block(owner_conn, r["id"]):
+                reasons.append(blocked)
             if reasons:
                 report["deferred"].append({"board_key": bk, "source_id": r["id"], "reasons": reasons})
                 continue

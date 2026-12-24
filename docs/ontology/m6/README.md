@@ -130,6 +130,7 @@ Do not treat the result as a verified identifier.
   disposable restore: [qualification-pg17.md](qualification-pg17.md).
 - **Do not import into production yet:** the first registration would make the production backup check fail.
 - The identity branch and what it needs to work with 0021: [IDENTITY_RECONCILIATION.md](IDENTITY_RECONCILIATION.md).
+- M6b routing is qualified separately: [qualification-m6b-pg17.md](qualification-m6b-pg17.md).
 - No production deployment, paid inference or network crawling has been run.
 
 M6b: reconcile overlapping unpushed/legacy identity branch; fix the discovery

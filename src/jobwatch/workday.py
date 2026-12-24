@@ -209,6 +209,17 @@ def requisition_id(job_posting: dict) -> str | None:
     return value if isinstance(value, str) and _REQUISITION.fullmatch(value) else None
 
 
+def comparable_job_url(value):
+    """Job URL without the optional locale and with a lower-case site, so two routes to one posting compare equal."""
+    if not isinstance(value, str) or not public_url(value):
+        return value
+    u = urlsplit(value)
+    parts = u.path.strip('/').split('/')
+    if _LOCALE.fullmatch(parts[0]):
+        parts = parts[1:]
+    return u._replace(path='/' + '/'.join([*(p.lower() for p in parts[:1]), *parts[1:]])).geturl()
+
+
 def validate_raw_route(raw, site):
     if not isinstance(raw, dict):
         raise ValueError('invalid Workday evidence')
@@ -290,7 +301,8 @@ def collect_workday(entry: dict, *, get_text, pause=time.sleep, stats: dict | No
 
     The sitemap is mandatory: any failure there fails the collection, and nothing is published.
     Individual job pages are positive-only evidence. Pages that are gone, or carry no JobPosting,
-    are skipped. Unavailable or malformed pages are tolerated up to a bound. HTTP 429 always fails
+    are skipped. Unavailable or malformed sitemap pages are tolerated up to a bound; failed dataset
+    leads are only counted, so stale leads can neither fail nor loosen it. HTTP 429 always fails
     the collection.
     """
     site = parse_board(entry.get('board'))
@@ -323,15 +335,16 @@ def collect_workday(entry: dict, *, get_text, pause=time.sleep, stats: dict | No
                 raise ValueError('Workday site served a bot challenge; not circumvented, collection refused') from None
             if exc.status == 429:
                 raise ValueError('Workday rate limited job-page retrieval (HTTP 429)') from None
-            counts['gone_since_enumeration' if exc.status in (404, 410) else 'unavailable'] += 1
+            counts['gone_since_enumeration' if exc.status in (404, 410) else
+                   'lead_failed' if posting_id in supplemental else 'unavailable'] += 1
             continue
         except (ValueError, OSError):
-            counts['unavailable'] += 1
+            counts['lead_failed' if posting_id in supplemental else 'unavailable'] += 1
             continue
         try:
             job_posting = extract_job_posting(page)
         except ValueError:
-            counts['malformed'] += 1
+            counts['lead_failed' if posting_id in supplemental else 'malformed'] += 1
             continue
         if job_posting is None:
             counts['no_job_posting'] += 1
@@ -341,7 +354,7 @@ def collect_workday(entry: dict, *, get_text, pause=time.sleep, stats: dict | No
                      else {'sitemap_url': site.sitemap_url})
             posting = workday_posting(entry, {'job_url': url, **route, 'json_ld': job_posting})
         except ValueError:
-            counts['malformed'] += 1
+            counts['lead_failed' if posting_id in supplemental else 'malformed'] += 1
             continue
         if posting.external_id != posting_id:
             raise ValueError('Workday posting identity changed during collection')
@@ -352,7 +365,7 @@ def collect_workday(entry: dict, *, get_text, pause=time.sleep, stats: dict | No
         if posting_id in supplemental:
             counts['supplemental_positive'] += 1
     failed = counts['unavailable'] + counts['malformed']
-    if failed > max(UNAVAILABLE_TOLERANCE_MIN, int(len(jobs) * UNAVAILABLE_TOLERANCE_FRACTION)):
+    if failed > max(UNAVAILABLE_TOLERANCE_MIN, int(sitemap_count * UNAVAILABLE_TOLERANCE_FRACTION)):
         raise ValueError('too many unavailable or malformed Workday job pages; refusing partial publication')
     if stats is not None:
         stats['source_records'] = len(postings) + counts['no_job_posting']
@@ -366,6 +379,7 @@ def collect_workday(entry: dict, *, get_text, pause=time.sleep, stats: dict | No
                 'dataset_leads_offered': len(leads),
                 'dataset_leads_outside_sitemap': len(supplemental),
                 'dataset_leads_positive': counts['supplemental_positive'],
+                'dataset_leads_failed': counts['lead_failed'],
                 'non_job_urls': non_job,
                 'known_cap': SITEMAP_KNOWN_CAP,
                 'status': 'at_known_cap_possibly_truncated' if sitemap_count >= SITEMAP_KNOWN_CAP else 'below_known_cap_unverified',
