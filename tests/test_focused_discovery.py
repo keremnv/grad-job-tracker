@@ -319,6 +319,16 @@ class CrawlerTests(unittest.TestCase):
         r,s,t=run(silent,p=plan(boards=boards,board_checks=3,request_limit=7))
         self.assertEqual((r['reason'],CAREERS in t.calls,r['board_pages']['ashby:two']),('fetch_budget_exhausted',False,'same_site'))
 
+    def test_an_unread_site_never_looks_like_a_finished_search(self):
+        gone=Response(None,{'headers':[],'omitted_names':[]},None,False,'transport_failure')
+        for pages in ({ROBOTS:gone,ROOT:gone},{ROBOTS:response('',status=404),ROOT:response('',status=500)}):
+            r,s,_=run(pages)
+            self.assertEqual((r['reason'],s.final[:2]),('site_unreadable',('site_unreadable',True)))
+        class Lost:
+            offline=True
+            def fetch(self,url,**_):return gone
+        self.assertEqual(Crawler(plan(),Recorder(),Lost(),KeywordScorer(),clock=lambda:0.0,sleep=lambda _:None).run()['reason'],'connection_lost')
+
     def test_board_pages_need_an_explicit_allowance(self):
         board='https://jobs.ashbyhq.com/example'
         p=plan(boards=((board,'operator'),),board_checks=1)

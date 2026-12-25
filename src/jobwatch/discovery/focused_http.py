@@ -8,6 +8,7 @@ import threading
 import time
 from urllib.parse import urlsplit, urlunsplit
 
+from .employer_seeds import site
 from jobwatch.postgres.acquisition_http import Response, safe_headers, single, CaptureError
 
 USER_AGENT = 'PersonalGradJobWatch/0.2 (public recruitment discovery)'
@@ -40,10 +41,14 @@ class HostPacer:
     """One transport for every run in a process: one request at a time per host, `delay` seconds after the last one ended.
 
     Job-board hosts serve many employers, so a delay kept inside each run would not limit them. A host that refuses is not asked again.
+    When OFFLINE_AFTER different sites in a row do not answer, our own connection is the likely cause and nothing more is sent.
     """
+    OFFLINE_AFTER=5
+
     def __init__(self,inner,delay=1.0,*,clock=time.monotonic,sleep=time.sleep):
         self.inner,self.delay,self.clock,self.sleep=inner,delay,clock,sleep
         self.guard,self.hosts,self.refused=threading.Lock(),{},set()
+        self.silent,self.offline,self.last_answer=set(),False,clock()
 
     @contextmanager
     def turn(self,url,deadline):
@@ -53,7 +58,7 @@ class HostPacer:
             slot=self.hosts.setdefault(host,[threading.RLock(),float('-inf')])
         with slot[0]:
             wait=max(0,self.delay-(self.clock()-slot[1]))
-            reason='host_refused' if host in self.refused else 'time_limit' if self.clock()+wait>=deadline else None
+            reason='connection_lost' if self.offline else 'host_refused' if host in self.refused else 'time_limit' if self.clock()+wait>=deadline else None
             if reason is None and wait:
                 self.sleep(wait)
             try:
@@ -69,6 +74,13 @@ class HostPacer:
             result=self.inner.fetch(url,byte_limit=byte_limit,deadline=deadline)
             if result.status in (401,403,429,503):
                 self.refused.add(urlsplit(url).hostname)
+            with self.guard:
+                if result.status is not None:
+                    self.silent.clear()
+                    self.last_answer=self.clock()
+                elif result.reason=='transport_failure':
+                    self.silent.add(site(url))
+                    self.offline|=len(self.silent)>=self.OFFLINE_AFTER
             return result
 
 

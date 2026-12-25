@@ -318,7 +318,7 @@ class Store:
                  SELECT %s,captured_representation_id FROM jobwatch.captured_representations WHERE run=%s""",(cov,self.rid))
             c.execute("""UPDATE jobwatch.acquisition_runs SET status=%s,publication_status='not_published',
                     finished_at=%s,result_recorded_at=%s,termination_reason=%s WHERE acquisition_run_id=%s""",
-                    ('failed' if reason=='run_failure' else 'completed',at,at,reason,self.rid))
+                    ('failed' if reason in ('run_failure','connection_lost') else 'completed',at,at,reason,self.rid))
 
 
 def run_focused(conn,plan,client=None,*,actor,transport=None):

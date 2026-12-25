@@ -42,6 +42,25 @@ class PacerTests(unittest.TestCase):
         self.assertEqual((get('https://a.example/4').reason, len(sent)), ('host_refused', 4))
         self.assertEqual(get('https://b.example/2').status, 200)
 
+    def test_a_lost_connection_stops_every_run(self):
+        now, up, sent = [0.0], [True], []
+
+        class Inner:
+            def fetch(self, url, **_):
+                sent.append(url)
+                meta = {'headers': [], 'omitted_names': []}
+                return Response(200, meta, b'', True, None) if up[0] and 'dead' not in url else Response(None, meta, None, False, 'transport_failure')
+        pacer = HostPacer(Inner(), clock=lambda: now[0], sleep=lambda s: now.__setitem__(0, now[0] + s))
+        get = lambda host: pacer.fetch('https://' + host + '/', byte_limit=1, deadline=999).reason
+        for host in ('www.dead.example', 'jobs.dead.example', 'careers.dead.example', 'a.dead.example', 'dead.example', 'dead2.example', 'fine.example'):
+            get(host)  # one unreachable employer has several hosts and must not look like an outage
+        self.assertEqual((pacer.offline, pacer.silent), (False, set()))
+        up[0] = False
+        for n in range(5):
+            self.assertEqual(get(f'site{n}.example'), 'transport_failure')
+        count = len(sent)
+        self.assertEqual((pacer.offline, get('fine.example'), len(sent)), (True, 'connection_lost', count))
+
     def test_a_receipt_opened_in_a_turn_has_the_real_send_time(self):
         now = [0.0]
 

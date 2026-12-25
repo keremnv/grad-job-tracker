@@ -606,6 +606,10 @@ class Crawler:
                     self.check_board(address)
                     if self.checked.get(address.key)=='same_site':
                         break
+            if getattr(self.transport,'offline',False):
+                result,self.partial='connection_lost',True  # says nothing about the employer; the run may be repeated
+            elif not self.read and result!='board_confirmed_both_ways':
+                result,self.partial='site_unreadable',True
         except Exception:
             self.store.finish('run_failure',True,self.requests,self.bytes,self.calls)
             raise

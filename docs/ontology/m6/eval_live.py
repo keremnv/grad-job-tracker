@@ -102,29 +102,43 @@ def plan_for(conn, employer, e):
     return replace(plan, boards=tuple(first + rest)[:plan.board_checks], time_limit_ms=300_000)
 
 
+def void(work):
+    """Runs cut short by our own connection. They stay stored, are left out of the report and may be repeated."""
+    f = work / 'void.json'
+    return set(json.loads(f.read_text())) if f.exists() else set()
+
+
 def run(work, approval, transport=None):
     employers = work / 'employers.json'
     budget, people = Budget(work, employers, approval), json.loads(employers.read_text())
     pacer = HostPacer(transport or PublicTransport())
     with connect(m5.config(work, 'jobwatch_owner')) as conn:
         ids = {e['id']: employer_row(conn, e) for e in people}
-        done = {r['employer'] for r in conn.execute('SELECT DISTINCT employer FROM jobwatch.acquisition_plans').fetchall()}
+        done = {r['employer'] for r in conn.execute('SELECT p.employer,r.acquisition_run_id id FROM jobwatch.acquisition_runs r JOIN jobwatch.acquisition_plans p ON p.acquisition_plan_id=r.plan')
+                if str(r['id']) not in void(work)}
+    ended = []
 
     def one(e):
         if ids[e['id']] in done:
-            return e['id'], 'already run'  # never repeated automatically
+            return e['id'], 'already run'  # repeated only when our own connection failed
+        if pacer.offline:
+            return e['id'], 'not started: connection lost'
         with connect(m5.config(work, 'jobwatch_collector')) as conn:
             plan = plan_for(conn, ids[e['id']], e)
             if not budget.add(e['id'], requests=plan.request_limit):
                 return e['id'], 'not started: approved budget would be exceeded'
             r = run_focused(conn, plan, actor=ACTOR, transport=pacer)
+        ended.append((pacer.clock(), str(r['run_id'])))
         budget.add(e['id'] + ' unused', requests=r['requests'] - plan.request_limit)
         return e['id'], r['reason']
     order = random.Random(SEED).sample(people, len(people))  # an early stop still leaves every stratum represented
     with ThreadPoolExecutor(8) as pool:
         for ident, result in pool.map(one, order):
             print(ident, result, flush=True)
-    print('requests', budget.used['requests'], 'refusing hosts', len(pacer.refused))
+    if pacer.offline:
+        # Anything that ended after the last answer from any site may have been cut short.
+        (work / 'void.json').write_text(json.dumps(sorted(void(work) | {r for at, r in ended if at >= pacer.last_answer})))
+    print('requests', budget.used['requests'], 'refusing hosts', len(pacer.refused), 'connection lost' if pacer.offline else '')
 
 
 def report(work):
@@ -136,7 +150,7 @@ def report(work):
                 EXISTS(SELECT 1 FROM jobwatch.fetch_attempts f JOIN jobwatch.captured_representations c ON c.origin_attempt=f.fetch_attempt_id
                   JOIN jobwatch.document_versions d ON d.origin_capture=c.captured_representation_id WHERE f.run=r.acquisition_run_id AND f.purpose<>'board_page') readable
                 FROM jobwatch.acquisition_runs r JOIN jobwatch.acquisition_plans p ON p.acquisition_plan_id=r.plan JOIN jobwatch.employers x ON x.id=p.employer
-                WHERE x.slug=%s""", ('pilot-' + e['id'].lower(),)).fetchone()
+                WHERE x.slug=%s AND r.acquisition_run_id::text<>ALL(%s)""", ('pilot-' + e['id'].lower(), list(void(work)))).fetchone()
             t = totals[e['stratum']]
             t['employers'] += 1
             if found is None:
