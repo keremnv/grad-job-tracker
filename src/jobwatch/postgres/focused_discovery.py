@@ -5,7 +5,7 @@ import json
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-from jobwatch.discovery.focused import Crawler, JevScorer, POLICY, ats
+from jobwatch.discovery.focused import Crawler, JevScorer, KeywordScorer, KEYWORD_POLICY, POLICY, ats
 from jobwatch.discovery.focused_http import PublicTransport, USER_AGENT, url_identity
 from .acquisition_http import canonical, key, CaptureError
 from .acquisition import _header, _now
@@ -57,6 +57,8 @@ class Store:
     def start(self,plan,model):
         c=self.conn
         self.plan=plan
+        # The receipts name the scorer that really ran.
+        self.policy,self.ranker=(KEYWORD_POLICY,'keywords') if model==KeywordScorer.model else (POLICY,'jev')
         self.scope='employer:'+str(plan.employer)
         with c.transaction():
             # First-party root must already be registered; no inference from a
@@ -67,9 +69,9 @@ class Store:
             if not root or urlsplit(root).hostname!=urlsplit(plan.seed).hostname:
                 raise ValueError('reviewed employer careers host required')
             definition=canonical({**asdict(plan),'employer_name':employer['name'],
-                                  'canonical_careers_url':root,'model':model,'policy':POLICY})
+                                  'canonical_careers_url':root,'model':model,'policy':self.policy})
             self.definition=definition
-            revision=key(POLICY,definition)
+            revision=key(self.policy,definition)
             self.pid=key(self.scope,revision)
             c.execute("SELECT set_config('jobwatch.actor',%s,true)",(self.actor,))
             c.execute("""INSERT INTO jobwatch.acquisition_plans
@@ -77,7 +79,7 @@ class Store:
                contract_revision,request_limit,byte_limit,time_limit_ms,decision_budget_usd)
               VALUES (%s,%s,%s,'exploration',%s,%s,%s,%s,%s,%s,%s,%s)
               ON CONFLICT(acquisition_plan_id) DO NOTHING""",
-              (self.pid,self.scope,revision,plan.employer,self.scope,definition,POLICY,
+              (self.pid,self.scope,revision,plan.employer,self.scope,definition,self.policy,
                plan.request_limit,plan.byte_limit,plan.time_limit_ms,str(plan.decision_budget_usd)))
             c.execute("""INSERT INTO jobwatch.acquisition_runs
               (acquisition_run_id,plan,scope_key,scope_definition,status,publication_status,registered_at,started_at)
@@ -259,8 +261,8 @@ class Store:
                (acquisition_decision_id,plan,kind,outcome,within_run,eligible_candidates_ref,reason,
                 policy_parameters,decided_at,recorded_at)
                VALUES (%s,%s,'link_selection','deferred',%s,%s,%s,%s,clock_timestamp(),clock_timestamp())""",
-               (bid,self.pid,self.rid,canonical(links),'jev_scored_batch',
-                canonical({'policy':POLICY,'depth':depth,'request':request,'receipt':receipt})))
+               (bid,self.pid,self.rid,canonical(links),self.ranker+'_scored_batch',
+                canonical({'policy':self.policy,'depth':depth,'request':request,'receipt':receipt})))
         return [(bid,lid) for lid in links]
 
     def select(self,ref,others,remaining_requests,remaining_bytes):
@@ -272,9 +274,9 @@ class Store:
             c.execute("""INSERT INTO jobwatch.acquisition_decisions
                (acquisition_decision_id,plan,kind,outcome,within_run,chosen_link,eligible_candidates_ref,reason,
                 policy_parameters,remaining_requests,remaining_bytes,decided_at,recorded_at)
-               VALUES (%s,%s,'link_selection','selected',%s,%s,%s,'best_first_jev',
+               VALUES (%s,%s,'link_selection','selected',%s,%s,%s,%s,
                   %s,%s,%s,clock_timestamp(),clock_timestamp())""",
-               (ident,self.pid,self.rid,lid,canonical([ref,*others]),canonical({'policy':POLICY,'batch':batch}),
+               (ident,self.pid,self.rid,lid,canonical([ref,*others]),'best_first_'+self.ranker,canonical({'policy':self.policy,'batch':batch}),
                 remaining_requests,remaining_bytes))
         return ident
 
@@ -288,7 +290,7 @@ class Store:
               (coverage_assessment_id,run,scope_key,scope_definition,contract_revision,capture_validity,
                enumeration,absence_safe,basis,provider_details,assessed_at,recorded_at)
               VALUES (%s,%s,%s,%s,%s,%s,'not_applicable',false,'focused exploration',%s,%s,%s)""",
-              (cov,self.rid,self.scope,self.definition,POLICY,'partial' if partial else 'valid',
+              (cov,self.rid,self.scope,self.definition,self.policy,'partial' if partial else 'valid',
                canonical({'requests':requests,'bytes_received':received,'model_batches':model_batches,'reason':reason}),at,at))
             c.execute("""INSERT INTO jobwatch.coverage_evidence_attempts
                  SELECT %s,fetch_attempt_id FROM jobwatch.fetch_attempts WHERE run=%s""",(cov,self.rid))
@@ -299,16 +301,17 @@ class Store:
                     ('failed' if reason=='run_failure' else 'completed',at,at,reason,self.rid))
 
 
-def run_focused(conn,plan,client,*,actor,transport=None):
+def run_focused(conn,plan,client=None,*,actor,transport=None):
     """Explicit opt-in entry point only; caller must approve paid and live budgets.
 
+    Links are ranked by free keyword rules unless a fresh JevClient is given.
     No CLI/scheduler registration. Construct a fresh JevClient per plan. Inject
     mock transports for development. A run can never publish a job or source.
     """
-    if client.calls!=0 or client.max_calls>plan.model_calls or client.usd_limit>plan.decision_budget_usd:
+    if client is not None and (client.calls!=0 or client.max_calls>plan.model_calls or client.usd_limit>plan.decision_budget_usd):
         raise ValueError('fresh Jev client bounded by this plan required')
     store=Store(conn,actor=actor)
-    result=Crawler(plan,store,transport or PublicTransport(),JevScorer(client)).run()
+    result=Crawler(plan,store,transport or PublicTransport(),KeywordScorer() if client is None else JevScorer(client)).run()
     return {'run_id':store.rid,**result}
 
 
@@ -336,7 +339,7 @@ def crawl_board_match(conn,outcome_id):
     The capture proves site -> board; the last identity check recorded board -> site. `other_site` means the board
     belongs to someone else (a customer, portfolio company or former name), even if that check says verified.
     """
-    from jobwatch.discovery.employer_seeds import host
+    from jobwatch.discovery.employer_seeds import site
     row=conn.execute("""SELECT r.uri board,parent.uri page FROM jobwatch.discovery_outcomes o
           JOIN jobwatch.resources r ON r.resource_id=o.resource
           JOIN jobwatch.discovery_outcome_support s ON s.discovery_outcome_id=o.discovery_outcome_id
@@ -354,9 +357,8 @@ def crawl_board_match(conn,outcome_id):
         return 'not_checked'
     if not found['w']:
         return 'no_link_back'
-    # Exact host, or a careers/jobs host directly beside the website.
-    site,page=host(found['w']),host(row['page'])
-    return 'same_site' if site and page and page.removeprefix('careers.').removeprefix('jobs.')==site.removeprefix('careers.').removeprefix('jobs.') else 'other_site'
+    board_site,page_site=site(found['w']),site(row['page'])
+    return 'same_site' if board_site and page_site==board_site else 'other_site'
 
 
 def register_crawl_candidate(conn,outcome_id,*,actor):

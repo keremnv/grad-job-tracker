@@ -70,6 +70,12 @@ def host(value):
     return urlsplit(value).hostname.removeprefix("www.").lower() if value else None
 
 
+def site(value):
+    """A website's host without www; a careers or jobs host directly beside it is the same site."""
+    value = host(value)
+    return value.removeprefix("careers.").removeprefix("jobs.") if value else None
+
+
 def _text(value):
     return value if isinstance(value, str) else ""
 

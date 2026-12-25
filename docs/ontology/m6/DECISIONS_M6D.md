@@ -76,7 +76,7 @@ elsewhere; 6 saw a careers link but did not read it; 6 had the board address in 
 | 12 | Page limit raised from 2 MB to 4 MB; the 16 MB run limit is unchanged | 3 pages were cut off |
 | 13 | Operators should approve `careers.` and `jobs.` hosts beside the website | Several employers keep vacancies there. No code change: a plan already allows 4 hosts, and the crawler still never widens them itself |
 | 14 | HTTP 403 on robots.txt still means do not crawl | The standard would allow it, but a refusal is respected here. Cost: 6 of 100 employers |
-| 15 | No guessing of board names from employer names | It would find more, but breaks the rule that identity is never inferred from a name |
+| 15 | *Replaced by decision 21.* No guessing of board names from employer names | It would find more, but breaks the rule that identity is never inferred from a name |
 
 An investor's page also listed boards of companies it owns (S075). Candidates are not proof of identity; review and two-way verification stay necessary.
 
@@ -108,6 +108,31 @@ pages, not repeated live); 5 robots.txt; 4 no careers link; 4 first page refused
 | 17 | The identity checker reads 2 MB of a page instead of 512 KB | Lever puts the employer's link after long job lists. With this, 38 of 67 verified instead of 34 |
 | 18 | `crawl_board_match`: the board must link back to the very site that was crawled | Confirms 56 of 63 known boards in pilot 4. It also separates boards of other companies: T031's site names two, and the older check calls both verified because each links to its own owner |
 | 19 | No migration, no new activation path | The match is read-only; review is still required before routing |
+
+## Decisions of the owner, 25 December 2026, after pilot 4
+
+The owner cannot add compute, so there will be no browser on the server. They accepted keyword ranking and chose guess-and-check for boards that load by JavaScript.
+
+| # | Decision | Why |
+| --- | --- | --- |
+| 20 | Keyword rules are the default ranking (`KeywordScorer`); Jev stays available when a client is passed to `run_focused` | Same yield as Jev at no cost. Receipts now name the scorer that really ran |
+| 21 | Board addresses may be guessed from an employer's name and website (`board_guess.py`). Replaces decision 15 | 27 of the 29 boards hidden by JavaScript have a name that can be made this way, 79 of all 90 misses. The rule behind decision 15 stands: a name is never evidence |
+| 22 | A guess counts only when the board's own page links to the employer's website | That link is set by whoever runs the board. Another company of the same name fails the test |
+| 23 | A confirmed guess is registered as an `agent` claim with the link as its quote, and needs review before routing | Uses the existing path, no migration. `agent` rows were routable without review, so guesses are now gated like crawl candidates |
+| 24 | Keyword rules match whole words and include common German, French, Dutch and Spanish careers words | `intern` also matched "internal" and "international": 55 of 575 top-ranked links. On the saved pages of 229 employers the old and new rules both find 143 known boards, in 1,344 and 1,334 requests |
+
+Alternatives not chosen now: reading script files as text (never saved, so untested), a browser on the owner's laptop for what remains, and GitHub Actions (free for a public repository, but its logs are public and it adds a second place where jobs run).
+
+## Pilot 5, fixed before the first request
+
+- **Question:** how many known boards does guess-and-check confirm, and how often does it confirm a wrong one?
+- **Sample:** the 90 employers whose board the Jev run missed in pilots 3 and 4 (S and T), and the 173 employers of the same list never used before (U001 to U173). The rules were made
+  while looking at S and T, so **U is the fair test**; S and T show what is recovered.
+- **Runs:** `pilot_guess.py`, every guess at Ashby and Lever, also after a confirmation, so that wrong matches can be counted. No model, no database, no employer site is contacted.
+- **Main measure:** share of U whose known board is confirmed. **Second:** confirmed boards that are not the known one, each checked by hand.
+- **Limits:** 2,000 requests, of which 7 were used to learn how the two sites answer; one request per second per host; a host that refuses is not asked again.
+- **Limits of the sample:** every known board is on Ashby or Lever, so this cannot say how often an employer picked at random would be found. Names in the list may partly come from
+  the boards themselves, so the result from the website's name alone is reported too.
 
 ## For the owner to decide
 

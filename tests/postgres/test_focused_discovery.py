@@ -5,9 +5,10 @@ import json
 import psycopg
 
 from support import DatabaseTest, actor
+from jobwatch.discovery.board_guess import check
 from jobwatch.discovery.focused import Crawler, Plan
-from jobwatch.postgres.focused_discovery import Store,candidate_sources,crawl_board_match,register_crawl_candidate
-from jobwatch.postgres.source_registration import route_registration
+from jobwatch.postgres.focused_discovery import Store,candidate_sources,crawl_board_match,register_crawl_candidate,run_focused
+from jobwatch.postgres.source_registration import register_board_guess,route_registration
 from jobwatch.postgres.employer_registration import review_registration
 from jobwatch.postgres.acquisition_http import Response
 
@@ -140,6 +141,36 @@ class FocusedDiscoveryTests(DatabaseTest):
             self.assertEqual(route_registration(conn,rid),{'status':'review_required'})
             with self.assertRaises(ValueError):
                 register_crawl_candidate(conn,found['own_job_list']['discovery_outcome_id'],actor='fixture:handoff')
+
+    def test_keyword_run_is_the_default_and_its_receipts_say_so(self):
+        root='https://example.org/'
+        with self.target.connect('jobwatch_owner') as conn,conn.transaction():
+            actor(conn)
+            conn.execute('UPDATE jobwatch.employers SET careers_url=%s WHERE id=%s',(root,self.employer))
+        transport=Transport({root+'robots.txt':response(b'',status=404),root:response(b'<a href="/careers">Careers</a><a href="/international">International</a>'),
+                             root+'careers':response(b'<a href="https://jobs.lever.co/example">Jobs</a>')})
+        with self.target.connect('jobwatch_collector') as conn:
+            r=run_focused(conn,Plan(self.employer,root,('example.org',)),actor='fixture:keywords',transport=transport)
+            self.assertEqual((r['requests'],r['reason']),(3,'only_low_scores_left'))
+            rows=conn.execute("SELECT reason,policy_parameters p FROM jobwatch.acquisition_decisions WHERE within_run=%s ORDER BY recorded_at",(r['run_id'],)).fetchall()
+            self.assertEqual([x['reason'] for x in rows],['keywords_scored_batch','best_first_keywords'])
+            self.assertEqual({json.loads(x['p'])['policy'] for x in rows},{'keyword-target-hub-focused-v1'})
+
+    def test_confirmed_guess_needs_review_before_routing(self):
+        def guess(site):
+            return check('ashby','example',('https://example.org/',),get_bytes=lambda url,**_:(200,f'{{"publicWebsite":"{site}"}}'.encode(),url))
+        with self.target.connect('jobwatch_collector') as conn:
+            with self.assertRaises(ValueError):register_board_guess(conn,guess('https://other.example'),name='Example',actor='fixture:guess')
+            good=guess('https://www.example.org')
+            rid,inserted=register_board_guess(conn,good,name='Example',actor='fixture:guess')
+            self.assertEqual((inserted,register_board_guess(conn,good,name='Example',actor='fixture:guess')),(True,(rid,False)))
+            self.assertEqual(route_registration(conn,rid),{'status':'review_required'})
+        self.assertEqual(self.scalar('SELECT count(*) FROM jobwatch.discovered_boards'),0)
+        with self.target.connect('jobwatch_owner') as conn:
+            review_registration(conn,rid,employer_id=self.employer,status='accepted',reason='Synthetic review',actor='fixture:owner',expected_review_id=None)
+        with self.target.connect('jobwatch_collector') as conn:
+            self.assertEqual(route_registration(conn,rid),{'status':'routed','board_key':'ashby:example'})
+        self.assertEqual(self.scalar('SELECT count(*) FROM jobwatch.sources'),1)
 
     def test_no_crawl_for_unregistered_careers_host(self):
         plan=Plan(self.employer,'https://example.org/',('example.org',),request_limit=1)

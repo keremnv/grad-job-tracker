@@ -18,6 +18,7 @@ from .robots import Robots
 from jobwatch.postgres.acquisition_http import CaptureError, single
 
 POLICY='jev-target-hub-focused-v2'
+KEYWORD_POLICY='keyword-target-hub-focused-v1'
 GOAL='Find UK graduate software engineering, data and AI job listings and early careers application portals.'
 
 
@@ -76,7 +77,7 @@ EMBED_ORDINAL=1_000_000
 # A complete quoted address anywhere in the source: script text, page data or an attribute, also JSON- or HTML-escaped.
 QUOTED_BOARD=re.compile(r"""(?<=["'`;])https:(?:\\?/){2}[a-z0-9.-]*(?:greenhouse\.io|ashbyhq\.com|lever\.co|workable\.com|"""
                         r"""myworkdayjobs\.com|smartrecruiters\.com)(?:\\?/[^"'`\\\s<>${}&]{1,200}){1,6}(?=\\?["'`]|&quot;|&amp;|&\w)""")
-CAREERS=re.compile(r"career|vacanc|\bjobs?\b|\bhiring\b|\b(join|work (with|for|at)) (us|our)\b|open (roles|positions)|early talent|graduates?\b",re.I)
+CAREERS=re.compile(r"career|karriere|carri[eè]re|\bstellen|vacature|\bemplois?\b|recrutement|empleo|vacanc|\bjobs?\b|\bhiring\b|\b(join|work (with|for|at)) (us|our)\b|open (roles|positions)|early talent|graduates?\b",re.I)
 CAREER_LINKS=24  # navigation must not crowd these out either; many sites put them in a long footer
 LANGUAGES=frozenset('ar bg cs da de el en es et fi fr he hi hu id ja ko lt lv nb nl no pl pt ro ru sk sl sv th tr uk vi zh'.split())
 
@@ -311,6 +312,25 @@ class JevScorer:
         return max(target,.6*hub)*.9*.9**(depth+1)
 
 
+class KeywordScorer:
+    """Free, fixed ranking by the words in a link's text and address; the default. No model and no network.
+
+    Three groups: early-career words first, other recruitment words next, everything else below `min_score`.
+    """
+    model='keyword-rules-v1'
+    EARLY=re.compile(r"graduat|\bearly (careers?|talent)\b|\bintern(s|ships?)?\b|\bplacements?\b|\bapprentic|\bstudents?\b|\bpraktik(um|a|ant)|\bstagiair",re.I)
+    JOBS=re.compile(CAREERS.pattern+r"|\bjob|\bjoin\b|\bwork (with|for|at)\b|\bopenings?\b|\bpositions?\b|\bopportunit",re.I)
+
+    def score(self,page,links,depth):
+        rows=[link.anchor+' '+unquote(urlsplit(link.url).path) for link in links]
+        scores={}
+        for i,row in enumerate(rows):
+            text=re.sub(r'[-_/.+]+',' ',row)
+            target,hub=(.9,.9) if self.EARLY.search(text) else (.3,.6) if self.JOBS.search(text) else (.02,.02)
+            scores[f'L{i}_target'],scores[f'L{i}_hub']=target,hub
+        return {'model':self.model,'links':rows},{'status':'ok','scores':scores}
+
+
 def ats(url):
     for provider in PROVIDERS:
         address=from_url(provider,url)
@@ -325,8 +345,8 @@ class Crawler:
     The only input for URL authorization is the explicit immutable Plan.
     Jev cannot create URLs, widen scope, alter robots policy, or assert closure.
     """
-    def __init__(self,plan,store,transport,scorer,*,clock=time.monotonic,sleep=time.sleep):
-        self.plan,self.store,self.transport,self.scorer=plan,store,transport,scorer
+    def __init__(self,plan,store,transport,scorer=None,*,clock=time.monotonic,sleep=time.sleep):
+        self.plan,self.store,self.transport,self.scorer=plan,store,transport,scorer or KeywordScorer()
         self.clock,self.sleep=clock,sleep
         self.requests,self.bytes,self.calls=0,0,0
         self.robots,self.last={},{}

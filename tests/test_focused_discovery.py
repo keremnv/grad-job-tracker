@@ -15,7 +15,7 @@ try:
 except ImportError:
     httpx=None
 
-from jobwatch.discovery.focused import Crawler, Plan, JevScorer, ats, html_page, job_list
+from jobwatch.discovery.focused import Crawler, KeywordScorer, Plan, JevScorer, ats, html_page, job_list
 from jobwatch.discovery.focused_http import PublicTransport, resolve_public, url_identity
 from jobwatch.postgres.acquisition_http import CaptureError, Response
 from jobwatch.resolution.jev import JevClient
@@ -255,6 +255,23 @@ class CrawlerTests(unittest.TestCase):
         _,s,_=run({ROBOTS:response('',status=404),ROOT:response('<a href="/careers">Careers</a>'),CAREERS:response(body),
                    **{ROOT+h[1:]:response(body) for h,_ in roles}})
         self.assertEqual(s.lists,[CAREERS+'#0'])
+
+    def test_keyword_rules_rank_whole_words_and_are_the_default(self):
+        def group(anchor,path='x'):
+            page=html_page(ROOT,response(f'<a href="/{path}">{anchor}</a>'),9)
+            _,r=KeywordScorer().score(page,page.links,0)
+            return {.9:'early',.3:'jobs',.02:'other'}[r['scores']['L0_target']]
+        for args in (('Graduates',),('x','early-careers'),('Internships',),('x','summer_interns'),('Apprenticeships',),('Praktikum',)):
+            self.assertEqual(group(*args),'early',args)
+        for args in (('Careers',),('Join us',),('x','work-with-us'),('Open positions',),('Karriere',),('x','carri%C3%A8res'),('Stellenangebote',)):
+            self.assertEqual(group(*args),'jobs',args)
+        for args in (('International',),('Internal tools',),('Replacement parts',),('Joint ventures',),('Composition',),('Internet',)):
+            self.assertEqual(group(*args),'other',args)
+        s,t,clock=Recorder(),Transport({ROBOTS:response('',status=404),CAREERS:response('x'),GRAD:response('y'),
+            ROOT:response('<a href="/international">International</a><a href="/careers">Careers</a><a href="/graduate">Graduates</a>')}),FakeClock()
+        r=Crawler(plan(),s,t,clock=clock,sleep=clock.sleep).run()
+        self.assertEqual(t.calls,[ROBOTS,ROOT,GRAD,CAREERS])
+        self.assertEqual((s.events[0],r['reason']),(('start','keyword-rules-v1'),'only_low_scores_left'))
 
     def test_partial_capture_not_parsed(self):
         _,s,t=run({ROBOTS:response('',status=404),ROOT:response(b'x'*2000)},
