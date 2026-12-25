@@ -3,6 +3,7 @@
 No learned crawler, distillation, agentic search, or authority to activate sources.
 The transport, persistence and scorer dependencies are deliberately separable.
 """
+from contextlib import nullcontext
 from dataclasses import asdict, dataclass
 from html.parser import HTMLParser
 import heapq
@@ -418,12 +419,17 @@ class Crawler:
             self.sleep(delay)
         if not self.budget():
             return None,None
-        attempt=self.store.reserve(url,purpose,decision,parent)
-        self.requests+=1
-        response=self.transport.fetch(url,byte_limit=min(self.plan.page_limit,self.plan.byte_limit-self.bytes),
-                                      deadline=self.deadline)
-        self.bytes+=response.nbytes
-        capture=self.store.record(attempt,url,response)
+        turn=getattr(self.transport,'turn',None)  # a transport shared by several runs waits here, before the receipt is opened
+        with turn(url,self.deadline) if turn else nullcontext() as reason:
+            if reason:
+                self.partial=True
+                return None,None
+            attempt=self.store.reserve(url,purpose,decision,parent)
+            self.requests+=1
+            response=self.transport.fetch(url,byte_limit=min(self.plan.page_limit,self.plan.byte_limit-self.bytes),
+                                          deadline=self.deadline)
+            self.bytes+=response.nbytes
+            capture=self.store.record(attempt,url,response)
         self.last[host]=self.clock()  # after saving, so stored times show the full delay too
         if response.status in (401,403,429,503):
             self.blocked.add(host)

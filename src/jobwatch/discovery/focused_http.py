@@ -1,4 +1,5 @@
 """Opt-in bounded, public-HTTPS crawler transport. No browser, proxy or auto redirects."""
+from contextlib import contextmanager
 from dataclasses import dataclass
 import ipaddress
 import re
@@ -44,21 +45,34 @@ class HostPacer:
         self.inner,self.delay,self.clock,self.sleep=inner,delay,clock,sleep
         self.guard,self.hosts,self.refused=threading.Lock(),{},set()
 
-    def fetch(self,url,*,byte_limit,deadline):
+    @contextmanager
+    def turn(self,url,deadline):
+        """Hold the host until its delay has passed; yields the reason when it may not be asked. A receipt opened inside has the true send time."""
         host=urlsplit(url).hostname
         with self.guard:
-            slot=self.hosts.setdefault(host,[threading.Lock(),float('-inf')])
+            slot=self.hosts.setdefault(host,[threading.RLock(),float('-inf')])
         with slot[0]:
             wait=max(0,self.delay-(self.clock()-slot[1]))
-            if host in self.refused or self.clock()+wait>=deadline:
-                return Response(None,{'headers':[],'omitted_names':[]},None,False,'host_refused' if host in self.refused else 'time_limit')
-            if wait:
+            reason='host_refused' if host in self.refused else 'time_limit' if self.clock()+wait>=deadline else None
+            if reason is None and wait:
                 self.sleep(wait)
+            try:
+                yield reason
+            finally:
+                if reason is None:
+                    slot[1]=self.clock()
+
+    def fetch(self,url,*,byte_limit,deadline):
+        with self.turn(url,deadline) as reason:
+            if reason:
+                return Response(None,{'headers':[],'omitted_names':[]},None,False,reason)
             result=self.inner.fetch(url,byte_limit=byte_limit,deadline=deadline)
-            slot[1]=self.clock()
             if result.status in (401,403,429,503):
-                self.refused.add(host)
+                self.refused.add(urlsplit(url).hostname)
             return result
+
+
+NAT64=ipaddress.ip_network('64:ff9b::/96')  # RFC 6052: how IPv6-only networks reach an IPv4 address, which is the last 32 bits
 
 
 def resolve_public(host, resolver=socket.getaddrinfo):
@@ -66,7 +80,8 @@ def resolve_public(host, resolver=socket.getaddrinfo):
     addresses=[]
     for item in results:
         ip=ipaddress.ip_address(item[4][0])
-        if not ip.is_global or ip.is_multicast or ip.is_reserved or getattr(ip,'ipv4_mapped',None):
+        real=ipaddress.IPv4Address(int(ip)&0xffffffff) if ip.version==6 and ip in NAT64 else ip
+        if not real.is_global or real.is_multicast or real.is_reserved or getattr(real,'ipv4_mapped',None):
             raise CaptureError('non_public_address')
         addresses.append(ip)
     if not addresses:

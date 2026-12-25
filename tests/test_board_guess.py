@@ -41,3 +41,22 @@ class PacerTests(unittest.TestCase):
         self.assertEqual(get('https://a.example/stop').status, 429)
         self.assertEqual((get('https://a.example/4').reason, len(sent)), ('host_refused', 4))
         self.assertEqual(get('https://b.example/2').status, 200)
+
+    def test_a_receipt_opened_in_a_turn_has_the_real_send_time(self):
+        now = [0.0]
+
+        class Inner:
+            def fetch(self, url, **_):
+                now[0] += .5
+                return Response(200, {'headers': [], 'omitted_names': []}, b'', True, None)
+        pacer = HostPacer(Inner(), clock=lambda: now[0], sleep=lambda s: now.__setitem__(0, now[0] + s))
+        opened = []
+        for _ in range(2):
+            with pacer.turn('https://a.example/', 99) as reason:
+                self.assertIsNone(reason)
+                opened.append(now[0])
+                pacer.fetch('https://a.example/', byte_limit=1, deadline=99)
+                now[0] += .1  # saving; the next delay starts after it
+        self.assertEqual([round(t, 6) for t in opened], [0, 1.6])
+        with pacer.turn('https://a.example/', now[0] + .5) as reason:
+            self.assertEqual(reason, 'time_limit')

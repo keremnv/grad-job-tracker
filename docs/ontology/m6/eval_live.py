@@ -98,7 +98,8 @@ def plan_for(conn, employer, e):
     urls = {'https://jobs.ashbyhq.com/' + b if p == 'ashby' else 'https://jobs.lever.co/' + b for p, b in (x.split(':', 1) for x in e['on_list'])}
     first = [(u, 'listed_name') for u in sorted(urls)] if e['stratum'] == 'ambiguous' else []
     rest = [(u, why) for u, why in plan.boards if u.lower() not in {x for x, _ in first}]
-    return replace(plan, boards=tuple(first + rest)[:plan.board_checks])
+    # Eight workers share the two board hosts, so waiting for a turn needs more than the default two minutes.
+    return replace(plan, boards=tuple(first + rest)[:plan.board_checks], time_limit_ms=300_000)
 
 
 def run(work, approval, transport=None):

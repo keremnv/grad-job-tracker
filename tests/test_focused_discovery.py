@@ -365,6 +365,11 @@ class CrawlerTests(unittest.TestCase):
         def mixed(*args,**kwargs):
             return [*dns(),(socket.AF_INET,socket.SOCK_STREAM,6,'',('127.0.0.1',443))]
         with self.assertRaises(CaptureError):resolve_public('example.org',mixed)
+        # IPv6-only networks wrap an IPv4 address; the wrapped address decides.
+        wrapped=lambda ip:(lambda *_,**__:[(None,None,None,None,(ip,443,0,0))])
+        self.assertEqual(str(resolve_public('example.org',wrapped('64:ff9b::808:808'))),'64:ff9b::808:808')
+        for private in ('64:ff9b::a00:1','64:ff9b::7f00:1','64:ff9b::a9fe:a9fe','64:ff9b:1::808:808','::ffff:8.8.8.8'):
+            with self.assertRaises(CaptureError,msg=private):resolve_public('example.org',wrapped(private))
         r=PublicTransport(mixed,httpx.MockTransport(lambda _:self.fail('unsafe dispatch'))).fetch(
             ROOT,byte_limit=10,deadline=time.monotonic()+3)
         self.assertEqual(r.reason,'non_public_address')
