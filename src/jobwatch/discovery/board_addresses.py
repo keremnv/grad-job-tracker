@@ -87,6 +87,8 @@ def from_url(provider, url, *, posting=False):
             region = hosts[host]
             if len(parts) == 3 and parts[-1] in ("apply", "application"):
                 parts = parts[:-1]
+            if provider == "ashby" and len(parts) == 3 and parts[1] == "form" and not posting:
+                parts = parts[:1]  # an employer's general application form names its board
             if len(parts) == 2 or (not posting and len(parts) == 1):
                 board = parts[0]
     elif provider == "workable" and host == "apply.workable.com":

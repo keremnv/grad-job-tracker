@@ -330,6 +330,35 @@ def candidate_sources(conn,run_id):
             for row in rows]
 
 
+def crawl_board_match(conn,outcome_id):
+    """Does the board's own website link lead back to the site whose captured page named the board? Read-only.
+
+    The capture proves site -> board; the last identity check recorded board -> site. `other_site` means the board
+    belongs to someone else (a customer, portfolio company or former name), even if that check says verified.
+    """
+    from jobwatch.discovery.employer_seeds import host
+    row=conn.execute("""SELECT r.uri board,parent.uri page FROM jobwatch.discovery_outcomes o
+          JOIN jobwatch.resources r ON r.resource_id=o.resource
+          JOIN jobwatch.discovery_outcome_support s ON s.discovery_outcome_id=o.discovery_outcome_id
+          JOIN jobwatch.evidence_locators l ON l.evidence_locator_id=s.support_evidence_locator_id
+          JOIN jobwatch.document_versions d ON d.document_version_id=l.document
+          JOIN jobwatch.captured_representations cap ON cap.captured_representation_id=d.origin_capture
+          JOIN jobwatch.resources parent ON parent.resource_id=cap.resource
+          WHERE o.discovery_outcome_id=%s AND o.kind='candidate_source'""",(outcome_id,)).fetchone()
+    address=ats(row['board']) if row else None
+    if address is None:
+        raise ValueError('outcome does not identify an ATS board')
+    found=conn.execute("""SELECT official_website w,identity_checked_at at FROM jobwatch.discovered_boards
+                          WHERE provider=%s AND lower(board)=lower(%s) AND region=%s""",(address.provider,address.board,address.region)).fetchone()
+    if not found or not found['at']:
+        return 'not_checked'
+    if not found['w']:
+        return 'no_link_back'
+    # Exact host, or a careers/jobs host directly beside the website.
+    site,page=host(found['w']),host(row['page'])
+    return 'same_site' if site and page and page.removeprefix('careers.').removeprefix('jobs.')==site.removeprefix('careers.').removeprefix('jobs.') else 'other_site'
+
+
 def register_crawl_candidate(conn,outcome_id,*,actor):
     """Opt-in handoff to M6a/M6b; no new employer, review, board or source.
 

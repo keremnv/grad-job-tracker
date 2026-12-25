@@ -6,7 +6,7 @@ import psycopg
 
 from support import DatabaseTest, actor
 from jobwatch.discovery.focused import Crawler, Plan
-from jobwatch.postgres.focused_discovery import Store,candidate_sources,register_crawl_candidate
+from jobwatch.postgres.focused_discovery import Store,candidate_sources,crawl_board_match,register_crawl_candidate
 from jobwatch.postgres.source_registration import route_registration
 from jobwatch.postgres.employer_registration import review_registration
 from jobwatch.postgres.acquisition_http import Response
@@ -51,6 +51,7 @@ class FocusedDiscoveryTests(DatabaseTest):
             self.assertEqual(len(candidates),2)
             self.assertEqual(result['requests'],3)
             ats=next(c for c in candidates if c['board_address'])
+            native_outcome=next(c['discovery_outcome_id'] for c in candidates if not c['board_address'])
             self.assertEqual(ats['board_address']['provider'],'smartrecruiters')
             self.assertEqual(ats['exact_quote'],'<a href="https://jobs.smartrecruiters.com/Test">')
             self.assertEqual(transport.called,[root+'robots.txt',root,root+'careers'])
@@ -105,6 +106,14 @@ class FocusedDiscoveryTests(DatabaseTest):
             self.assertEqual(route_registration(conn,rid)['status'],'routed')
             self.assertEqual(route_registration(conn,rid)['status'],'reused')
         self.assertEqual(self.scalar('SELECT count(*) FROM jobwatch.discovered_boards'),1)
+        with self.target.connect('jobwatch_collector') as conn:
+            match=lambda:crawl_board_match(conn,ats['discovery_outcome_id'])
+            self.assertEqual(match(),'not_checked')
+            for site,expected in (('','no_link_back'),('https://www.example.org/about','same_site'),('https://other.example/','other_site'),
+                                  ('https://notexample.org/','other_site')):
+                conn.execute("UPDATE jobwatch.discovered_boards SET official_website=%s,identity_checked_at=clock_timestamp()",(site,))
+                self.assertEqual(match(),expected,site)
+            with self.assertRaises(ValueError):crawl_board_match(conn,native_outcome)
         self.assertEqual(self.scalar('SELECT count(*) FROM jobwatch.sources'),1)
         self.rejected(psycopg.errors.InsufficientPrivilege,'DELETE FROM jobwatch.discovery_outcomes',user='jobwatch_collector')
         self.rejected(psycopg.errors.InsufficientPrivilege,'UPDATE jobwatch.acquisition_decisions SET reason=\'changed\'',user='jobwatch_collector')

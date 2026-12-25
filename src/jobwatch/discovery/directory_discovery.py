@@ -43,7 +43,7 @@ def _excerpt(text: str, limit: int = MAX_EXCERPT_CHARS) -> str:
 USER_AGENT = "PersonalGradJobWatch/0.1 (bounded ATS directory discovery; read-only)"
 MAX_DIRECTORY_BYTES = 8 * 1024 * 1024
 MAX_BOARD_BYTES = 8 * 1024 * 1024
-MAX_SITE_BYTES = 512 * 1024
+MAX_SITE_BYTES = 2 * 1024 * 1024  # long Lever job lists put the employer link after 512 KB
 
 DEFAULT_DIRECTORIES: dict[str, dict[str, str]] = {
     "greenhouse": {

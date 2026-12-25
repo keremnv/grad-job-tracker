@@ -75,6 +75,8 @@ P23's address was wrong (HTTP 404) and P24's did not respond. Both were changed 
 
 ## Before a larger pilot
 
+**Update:** most of items 1 to 5 were addressed the same night. Still open: provider-only widgets as leads, and slower delays when robots.txt asks for them. Item 6 is partly answered. See the [M6d decisions and results](DECISIONS_M6D.md).
+
 1. Record a candidate when a script or frame address names an exact board, with the script tag as evidence. Record a provider-only widget as a lead, not a board.
 2. Stop when the best remaining score is low. Choose the limit on these saved pages first, then confirm it on new employers.
 3. Accept a Workday login address as pointing to its board.

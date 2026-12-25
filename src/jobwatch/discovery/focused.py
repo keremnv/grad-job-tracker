@@ -359,9 +359,9 @@ class Crawler:
         self.requests+=1
         response=self.transport.fetch(url,byte_limit=min(self.plan.page_limit,self.plan.byte_limit-self.bytes),
                                       deadline=self.deadline)
-        self.last[host]=self.clock()
         self.bytes+=response.nbytes
         capture=self.store.record(attempt,url,response)
+        self.last[host]=self.clock()  # after saving, so stored times show the full delay too
         if response.status in (401,403,429,503):
             self.blocked.add(host)
         if not response.complete:

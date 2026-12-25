@@ -167,6 +167,9 @@ def live(work, stage, employers, approval):
             print(ident, result, flush=True)
 
 
+GUARD, HOSTS = threading.Lock(), {}
+
+
 class Checked:
     """get_bytes for the existing board checker: pinned transport, robots rules and a hard request limit."""
 
@@ -178,6 +181,13 @@ class Checked:
         if self.requests >= self.limit:
             return None
         self.requests += 1
+        host = urlsplit(url).hostname
+        with GUARD:
+            lock = HOSTS.setdefault(host, threading.Lock())
+        with lock:   # shared by all workers: job-board hosts serve many employers
+            return self.send(url, max_bytes)
+
+    def send(self, url, max_bytes):
         self.pause(1)
         r = self.transport.fetch(url, byte_limit=max_bytes, deadline=time.monotonic() + 20)
         self.log.append((urlsplit(url).hostname, r.status, r.reason))

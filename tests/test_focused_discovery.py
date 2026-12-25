@@ -199,6 +199,16 @@ class CrawlerTests(unittest.TestCase):
         for l in links:
             self.assertEqual(body.split('\n')[l.line-1][l.column:l.column+len(l.quote)],l.quote)
 
+    def test_provider_addresses_that_name_a_board(self):
+        for url,key in (('https://jobs.ashbyhq.com/one/form/talent-community','ashby:one'),('https://api.lever.co/v0/postings/two?mode=json','lever:two'),
+                        ('https://boards.eu.greenhouse.io/embed/job_board/js?for=three','greenhouse:three'),
+                        ('https://acme.wd3.myworkdayjobs.com/Careers/userHome','workday:acme.wd3.careers'),
+                        ('https://boards-api.greenhouse.io/v1/boards/four/jobs','greenhouse:four')):
+            self.assertEqual(ats(url).key,key)
+        for url in ('https://jobs.ashbyhq.com/one/other/x','https://api.lever.co/v0/postings','https://api.ashbyhq.com/posting-api/job-board',
+                    'https://acme.wd3.myworkdayjobs.com/Careers/other','https://boards-api.greenhouse.io/v1/boards'):
+            self.assertIsNone(ats(url),url)
+
     def test_careers_link_survives_long_navigation(self):
         nav=''.join(f'<a href="/n{i}">n</a>' for i in range(9))
         page=html_page(ROOT,response(nav+'<a href="/company">We are hiring</a><a href="/careers">x</a>'),3)
