@@ -1,0 +1,22 @@
+# M6d decision log: finding more recruitment sources
+
+Work on `feat/m6d-discovery-yield`, from `348a88e`. The owner lifted the model and cost approval rule for the night of 24–25 December 2026 and allowed
+free choice of experiments. Still not allowed: production changes, merging, deployment, activation and schedule changes.
+
+| # | Decision | Why | Evidence |
+| --- | --- | --- | --- |
+| 1 | A script or frame address that names an exact board is a candidate, with the tag as its quote | Lost 2 known boards in the first pilot | Known boards on saved pages: 4 to 6 of 11 |
+| 2 | Links whose best Jev score is below 0.1 are recorded but not followed (`min_score`) | 46% of links followed scored lower | 0.1 lost no board, 0.15 lost one. Chosen on those same pages, so pilot 2 must confirm it |
+| 3 | Language versions and filtered versions of a page already read are skipped | They used up requests | With decision 2: 391 to 220 page requests, no board lost |
+| 4 | Workday `/userHome` and `/login` name their career site | P20 was missed | Parser rule, still needs review before routing |
+| 5 | An employer's own job list is a separate kind of candidate (`own_job_list`) that can never be routed as a board | Many employers have no board | 4,833 saved pages, 55 employers: all 4 own-site hits were real. Misses not measured; lists loaded by JavaScript are not seen |
+| 6 | Pilot 2 starts from the homepage and compares Jev with keyword scores | The first pilot started on careers pages, which hides the value of ranking, and had no comparison | Below |
+
+## Pilot 2, fixed before the first request
+
+- **Sample:** all 29 employers with a monitored board that neither the first pilot nor D1 used. Mostly small technology companies on Ashby, so the
+  result does not describe large or non-technology employers. Names stay outside Git; results use Q01 to Q29.
+- **Runs:** the crawler as of this commit, first with Jev, then with keyword scores from `pilot_m6c.py`. The second run reuses pages already fetched.
+- **Main measure:** known boards found, paired by employer (exact two-sided sign test on the employers where only one of the two succeeds).
+- **Also:** requests until the known board, total requests, other boards, own job lists, failures, cost, evidence checks.
+- **Limits:** 2,000 requests, $0.50, 24 requests per run, 1 request per second per host, robots.txt obeyed, blocks not retried.

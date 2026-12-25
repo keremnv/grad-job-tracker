@@ -8,8 +8,9 @@ from html.parser import HTMLParser
 import heapq
 import json
 import math
+import re
 import time
-from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 
 from jobwatch.discovery.board_addresses import PROVIDERS, from_url
 from .focused_http import ROBOTS_AGENT, url_identity
@@ -200,6 +201,35 @@ class Page(HTMLParser):
         self.links+=self.embeds
 
 
+JOB_FOLDER=re.compile(r'jobs?|roles?|vacanc(y|ies)|offers?|openings?|positions?|opportunit(y|ies)|job-(details?|openings?|description)')
+ROLE=re.compile(r'\b(engineer|developer|analyst|scientist|manager|intern(ship)?|graduate|apprentice(ship)?|consultant|designer|administrator|'
+                r'specialist|architect|technician|officer|assistant|lead|director|placement|associate|researcher|executive|advis[eo]r|accountant)s?\b',re.I)
+
+
+def job_list(page):
+    """First of at least three role links in one job-named folder on this page's own host, or None.
+
+    A hint that the employer publishes its own list, for review. It says nothing about which jobs are open.
+    """
+    groups={}
+    host=urlsplit(page.url).hostname
+    for link in page.links:
+        u=urlsplit(link.url)
+        parts=u.path.strip('/').split('/')
+        folder,leaf=(parts,u.query) if u.query else (parts[:-1],parts[-1])
+        if (link.tag!='a' or link.url==page.url or u.hostname!=host or not folder or not JOB_FOLDER.fullmatch(folder[-1].lower()) or not leaf
+                or not ROLE.search(link.anchor+' '+re.sub(r'[-_+]',' ',unquote(parts[-1])))):
+            continue
+        # Search filters (?team=engineering) are not jobs; an identifier must differ between links.
+        if u.query and not re.fullmatch(r'(id|job_?id|job|ref|gh_jid|vacancy_?id)=[\w-]+',u.query,re.I):
+            continue
+        found=groups.setdefault('/'.join(folder),{})
+        found.setdefault(link.url,link)
+        if len(found)==3:
+            return next(iter(found.values()))
+    return None
+
+
 def html_page(url,response,limit):
     if response.status!=200 or not response.complete or response.body is None:
         return None
@@ -281,6 +311,7 @@ class Crawler:
         self.sequence=0
         self.blocked=set()
         self.read,self.low=set(),0
+        self.listed=False
         self.partial=False
         self.deadline=None
 
@@ -393,6 +424,10 @@ class Crawler:
                     # No inference of vacancy absence from a script shell or
                     # an empty HTML page. Browser fallback is separate.
                     self.partial=True
+                # One hint per run; later list pages stay readable in the stored documents.
+                if not self.listed and (role:=job_list(page)) is not None:
+                    self.store.job_list(ids[page.links.index(role)],decision)
+                    self.listed=True
                 candidates=[]
                 for link,lid in zip(page.links,ids,strict=True):
                     address=ats(link.url)

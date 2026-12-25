@@ -236,6 +236,19 @@ class Store:
                 raise CaptureError('not_observed_ats_address')
             return self._outcome(row['destination'],row['locator'],row['produced_by'],decision)
 
+    def job_list(self,lid,decision):
+        """The page itself is the candidate; its first role link is the support. Never routable as an ATS board."""
+        c=self.conn
+        with c.transaction():
+            self.running()
+            row=c.execute("""SELECT cap.resource,l.locator,d.produced_by FROM jobwatch.link_occurrences l
+              JOIN jobwatch.document_versions d ON d.document_version_id=l.document
+              JOIN jobwatch.captured_representations cap ON cap.captured_representation_id=d.origin_capture
+              WHERE l.link_occurrence_id=%s AND cap.run=%s""",(lid,self.rid)).fetchone()
+            if not row:
+                raise CaptureError('not_observed_job_list')
+            return self._outcome(row['resource'],row['locator'],row['produced_by'],decision)
+
     def scores(self,links,request,receipt,depth):
         """One scored-batch record, with all links and exact input/output, even on error."""
         c=self.conn
@@ -305,14 +318,16 @@ def candidate_sources(conn,run_id):
     Explicit later verification/staging uses the existing M6b boundary. Native
     JobPosting pages remain candidate sources pending a dedicated publisher.
     """
-    rows=conn.execute("""SELECT o.discovery_outcome_id,o.employer,r.uri,l.exact_quote,d.document_version_id,
+    rows=conn.execute("""SELECT o.discovery_outcome_id,o.employer,r.uri,l.exact_quote,l.path_scheme,d.document_version_id,
              d.origin_capture, o.recorded_at
            FROM jobwatch.discovery_outcomes o JOIN jobwatch.resources r ON r.resource_id=o.resource
            JOIN jobwatch.discovery_outcome_support s ON s.discovery_outcome_id=o.discovery_outcome_id
            JOIN jobwatch.evidence_locators l ON l.evidence_locator_id=s.support_evidence_locator_id
            JOIN jobwatch.document_versions d ON d.document_version_id=l.document
            WHERE o.run=%s AND o.kind='candidate_source' ORDER BY o.recorded_at,o.discovery_outcome_id""",(run_id,)).fetchall()
-    return [{**row,'board_address':asdict(address) if (address:=ats(row['uri'])) else None} for row in rows]
+    return [{**row,'board_address':asdict(address) if (address:=ats(row['uri'])) else None,
+             'source_kind':'ats_board' if address else 'job_posting' if row['path_scheme']=='html_jsonld_script' else 'own_job_list'}
+            for row in rows]
 
 
 def register_crawl_candidate(conn,outcome_id,*,actor):

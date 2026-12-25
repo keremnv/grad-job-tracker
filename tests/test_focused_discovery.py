@@ -15,7 +15,7 @@ try:
 except ImportError:
     httpx=None
 
-from jobwatch.discovery.focused import Crawler, Plan, JevScorer, html_page
+from jobwatch.discovery.focused import Crawler, Plan, JevScorer, html_page, job_list
 from jobwatch.discovery.focused_http import PublicTransport, resolve_public, url_identity
 from jobwatch.postgres.acquisition_http import CaptureError, Response
 from jobwatch.resolution.jev import JevClient
@@ -58,6 +58,7 @@ class Recorder:
     def __init__(self):
         self.events=[]
         self.candidates=[]
+        self.lists=[]
         self.pages=[]
         self.selected=[]
         self.batches=[]
@@ -73,6 +74,7 @@ class Recorder:
         self.pages.append((url,page))
         return [url+'#'+str(l.ordinal) for l in page.links]
     def candidate(self,lid,address,decision):self.candidates.append((lid,address.key))
+    def job_list(self,lid,decision):self.lists.append(lid)
     def scores(self,ids,request,receipt,depth):
         self.batches.append((ids,request,receipt))
         return ids
@@ -199,6 +201,22 @@ class CrawlerTests(unittest.TestCase):
         self.assertTrue(s.final[1])
         self.assertEqual(len(s.batches[0][0]),5)
         with self.assertRaises(ValueError):plan(min_score=1.1)
+
+    def test_own_job_list_needs_three_role_links_in_a_job_folder(self):
+        def first(*links):
+            found=job_list(html_page(CAREERS,response(''.join(f'<a href="{h}">{t}</a>' for h,t in links)),72))
+            return found and found.url
+        roles=[('/roles/a','Data Analyst'),('/roles/graduate-engineer/','View'),('/roles/c','Software Developer')]
+        self.assertEqual(first(('/roles/faq','Questions'),*roles),ROOT+'roles/a')
+        self.assertEqual(first(*[(f'/offers/?id={i}','Engineer') for i in range(3)]),ROOT+'offers/?id=0')
+        self.assertIsNone(first(*roles[:2],roles[0]))
+        self.assertIsNone(first(*[(h.replace('roles','people'),t) for h,t in roles]))
+        self.assertIsNone(first(*[(f'/jobs/search?team={t}',t) for t in ('Engineer','Analyst','Designer')]))
+        self.assertIsNone(first(*[('https://other.example'+h,t) for h,t in roles]))
+        body=''.join(f'<a href="{h}">{t}</a>' for h,t in roles)
+        _,s,_=run({ROBOTS:response('',status=404),ROOT:response('<a href="/careers">Careers</a>'),CAREERS:response(body),
+                   **{ROOT+h[1:]:response(body) for h,_ in roles}})
+        self.assertEqual(s.lists,[CAREERS+'#0'])
 
     def test_partial_capture_not_parsed(self):
         _,s,t=run({ROBOTS:response('',status=404),ROOT:response(b'x'*2000)},

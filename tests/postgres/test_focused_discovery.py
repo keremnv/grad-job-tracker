@@ -109,6 +109,29 @@ class FocusedDiscoveryTests(DatabaseTest):
         self.rejected(psycopg.errors.InsufficientPrivilege,'DELETE FROM jobwatch.discovery_outcomes',user='jobwatch_collector')
         self.rejected(psycopg.errors.InsufficientPrivilege,'UPDATE jobwatch.acquisition_decisions SET reason=\'changed\'',user='jobwatch_collector')
 
+    def test_embedded_board_and_own_job_list_are_exact_evidence(self):
+        root='https://example.org/'
+        with self.target.connect('jobwatch_owner') as conn,conn.transaction():
+            actor(conn)
+            conn.execute('UPDATE jobwatch.employers SET careers_url=%s WHERE id=%s',(root,self.employer))
+        tag='<script src="https://boards.eu.greenhouse.io/embed/job_board/js?for=example">'
+        body=('<h1>Café roles</h1>'+''.join(f'<a href="/roles/{n}">Data Analyst</a>' for n in 'abc')+tag+'</script>').encode()
+        transport=Transport({root+'robots.txt':response(b'',status=404),root:response(body)})
+        with self.target.connect('jobwatch_collector') as conn:
+            store=Store(conn,actor='fixture:focused')
+            Crawler(Plan(self.employer,root,('example.org',),request_limit=2),store,transport,Scorer(),sleep=lambda _:None).run()
+            found={c['source_kind']:c for c in candidate_sources(conn,store.rid)}
+            self.assertEqual(set(found),{'ats_board','own_job_list'})
+            self.assertEqual((found['ats_board']['exact_quote'],found['ats_board']['path_scheme']),(tag,'html_embed_script'))
+            self.assertEqual((found['own_job_list']['uri'],found['own_job_list']['exact_quote']),(root,'<a href="/roles/a">'))
+            for loc in conn.execute("""SELECT l.*,p.stored_bytes FROM jobwatch.evidence_locators l JOIN jobwatch.document_versions d
+                    ON d.document_version_id=l.document JOIN jobwatch.payloads p ON p.sha256=d.payload""").fetchall():
+                self.assertEqual(bytes(loc['stored_bytes']).decode()[loc['start_offset']:loc['end_offset']],loc['exact_quote'])
+            rid,_=register_crawl_candidate(conn,found['ats_board']['discovery_outcome_id'],actor='fixture:handoff')
+            self.assertEqual(route_registration(conn,rid),{'status':'review_required'})
+            with self.assertRaises(ValueError):
+                register_crawl_candidate(conn,found['own_job_list']['discovery_outcome_id'],actor='fixture:handoff')
+
     def test_no_crawl_for_unregistered_careers_host(self):
         plan=Plan(self.employer,'https://example.org/',('example.org',),request_limit=1)
         with self.target.connect('jobwatch_collector') as conn:

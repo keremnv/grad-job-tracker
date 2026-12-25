@@ -346,6 +346,8 @@ def report(work, stage):
             WHERE p.request_limit=%s AND (p.scope_definition::jsonb->>'employer_name' LIKE 'Replay %%')=%s ORDER BY e.slug""",
                             (PREFLIGHT_REQUESTS if stage == 'preflight' else CRAWL_REQUESTS, stage == 'replay')).fetchall()
         for r in runs:
+            if people and r['name'] not in people:
+                continue   # another pilot in the same disposable database
             attempts, b = evidence_checks(conn, r['id'])
             bad.update(b)
             e, ident = people.get(r['name'], {}), r['slug'].removeprefix('pilot-').upper()
@@ -381,7 +383,7 @@ def report(work, stage):
         base = json.loads((work / 'baseline.json').read_text())['tables']
         now = m5.table_digests(conn, UNCHANGED)
     pct = lambda xs, p: round(statistics.quantiles(xs, n=100)[p - 1], 3) if len(xs) > 1 else None
-    out = {'stage': stage, 'employers': len(runs), 'stopped_because': dict(reasons), 'totals': dict(total), 'request_results': dict(fail),
+    out = {'stage': stage, 'employers': len(per), 'stopped_because': dict(reasons), 'totals': dict(total), 'request_results': dict(fail),
            'request_seconds': {'p50': pct(latency, 50), 'p95': pct(latency, 95)}, 'model_seconds': {'p50': pct(model_s, 50), 'p95': pct(model_s, 95)},
            'evidence_violations': dict(bad), 'monitored_data_unchanged': {t: base[t] == now[t] for t in UNCHANGED}}
     (work / f'pilot-report-{stage}.json').write_text(json.dumps({**out, 'per_employer': per, 'at': datetime.now().isoformat()}, indent=1))
