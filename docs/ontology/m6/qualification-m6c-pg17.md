@@ -84,9 +84,9 @@ open. Refer to the [continuation roadmap](../IMPLEMENTATION_STATUS.md).
 
 ## Third qualification: local PG17 rehearsals and real saved pages, 24 December 2026
 
-Branch `qualify/m6c-pg17`, from `5b35d92`. PostgreSQL 17.11, pgvector 0.8.7, Python 3.13.12. No live requests, model calls, production change or activation.
+Branch `qualify/m6c-pg17`, from `5b35d92`. PostgreSQL 17.11, pgvector 0.8.7, Python 3.13.12. This section covers offline work only; no production change or activation.
 
-**The database side passes. The crawler had three defects, now fixed; the first broke robots.txt rules. The live pilot is designed but not run.**
+**The database side passes. The crawler had three defects, now fixed; the first broke robots.txt rules. The live pilot has since run: [results](pilot-m6c-results.md).**
 
 | Check | `5b35d92` | After fixes |
 | --- | --- | --- |
@@ -120,7 +120,7 @@ Each has a test that fails on `5b35d92`.
 - **TLS:** over a real local TLS connection, the pinned connection sent and checked the original hostname. A certificate for another name and an untrusted
   issuer were both refused.
 - **Addresses:** six ways of writing a private address, including IPv6 forms that embed IPv4, were refused.
-- **Not tested:** real DNS and real employer sites.
+- **Real DNS and employer sites** worked in the [pilot](pilot-m6c-results.md).
 
 ### Independent recovery at realistic size
 
@@ -138,10 +138,10 @@ page was refused by the database itself. The computer is much faster than the pr
 
 ### Remaining defects and open checks
 
-1. **A careers link that redirects to an ATS board is not recorded as a candidate.** The redirect is stored, but a candidate needs a link on a page. The pilot counts these.
-2. **Boards named only in scripts or frames are missed.** One saved employer had its board only in page scripts.
-3. **Most pages exceed 72 links,** so Jev never sees the later ones and nearly every run is marked partial. The pilot will show whether this costs results.
+1. **A careers link that redirects to an ATS board is not recorded as a candidate.** The redirect is stored, but a candidate needs a link on a page. None occurred in the pilot.
+2. **Boards named only in scripts or frames are missed.** In the pilot this lost 3 of 11 known boards.
+3. **Most pages exceed 72 links,** so Jev never sees the later ones and nearly every run is marked partial. The pilot did not isolate its effect.
 4. **A `Crawl-delay` above the plan's delay rules out the host,** as does a redirected robots.txt.
 5. **The older board checker does not read robots.txt.** The pilot wraps it; production use of it is unchanged.
 6. **Recovery:** real owner rows, a real production-era archive and the production host's own speed and memory remain untested.
-7. **Live behaviour** is untested until the [pilot](PILOT_M6C.md) is approved.
+7. **No minimum score:** 46% of the links followed in the pilot scored below 0.1. See the [pilot's list](pilot-m6c-results.md#before-a-larger-pilot).

@@ -5,7 +5,8 @@ disposable PG17 CI run were corrected at `320de41`. Regression suites pass:
 460/460 offline, 263/265 PostgreSQL (two opt-in real-model skips).
 See [both CI results and remaining qualification](qualification-m6c-pg17.md).
 The standalone SQL, fingerprint and independent recovery rehearsals have since passed, with three
-crawler fixes. The [live pilot](PILOT_M6C.md) is designed and awaits approval; do not deploy.
+crawler fixes. The [live pilot](pilot-m6c-results.md) found 4 of 11 known boards with clean evidence and
+$0.013 of model use; embedded boards and a stopping rule need work first. Do not deploy.
 Direct source locators now preserve verified Unicode codepoint spans in
 UTF-8-sig decoded HTML with ordinal/script selectors (no fabricated parent FK).
 The local results below remain historical.

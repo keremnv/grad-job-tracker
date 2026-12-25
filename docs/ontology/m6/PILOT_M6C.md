@@ -1,6 +1,6 @@
 # M6c live pilot: design
 
-24 December 2026. **Designed and tested offline. Not run: it needs the owner's approval of the request and model limits below.**
+24 December 2026. **Approved and run on 25 December 2026: [results](pilot-m6c-results.md).** The text below is the design as approved.
 It measures the integrated crawler; it is not a comparison with upstream JevCrawl. Runner: [`pilot_m6c.py`](pilot_m6c.py).
 
 ## Sample: 26 employers

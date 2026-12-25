@@ -126,16 +126,22 @@ def live(work, stage, employers, approval):
     budget, people = Budget(work, employers, approval), json.loads(employers.read_text())
     with connect(m5.config(work, 'jobwatch_owner')) as conn:
         ids = {e['id']: employer_row(conn, e) for e in people}
-        done = {r['a'] for r in conn.execute("SELECT DISTINCT p.scope_definition::jsonb->>'employer_name' a FROM jobwatch.acquisition_runs r "
-                                             "JOIN jobwatch.acquisition_plans p ON p.acquisition_plan_id=r.plan WHERE p.request_limit=%s",
-                                             (PREFLIGHT_REQUESTS if stage == 'preflight' else CRAWL_REQUESTS,))}
+        # by name and first page, so a corrected address gets its own preflight
+        past = conn.execute("""SELECT p.request_limit cap,p.scope_definition::jsonb->>'employer_name' name,p.scope_definition::jsonb->>'seed' seed,
+            EXISTS(SELECT 1 FROM jobwatch.captured_representations c JOIN jobwatch.document_versions d ON d.origin_capture=c.captured_representation_id
+                   WHERE c.run=r.acquisition_run_id) readable
+            FROM jobwatch.acquisition_runs r JOIN jobwatch.acquisition_plans p ON p.acquisition_plan_id=r.plan""").fetchall()
+    done = {(r['name'], r['seed']) for r in past if r['cap'] == (PREFLIGHT_REQUESTS if stage == 'preflight' else CRAWL_REQUESTS)}
+    readable = {(r['name'], r['seed']) for r in past if r['cap'] == PREFLIGHT_REQUESTS and r['readable']}
 
     def one(e):
         cap = PREFLIGHT_REQUESTS if stage == 'preflight' else CRAWL_REQUESTS
         plan = Plan(ids[e['id']], e['seed'], tuple(e['hosts']), request_limit=cap)
         usd = 0 if stage == 'preflight' else plan.decision_budget_usd
-        if e['name'] in done:
+        if (e['name'], e['seed']) in done:
             return e['id'], 'already run'   # never repeated automatically
+        if stage == 'crawl' and (e['name'], e['seed']) not in readable:
+            return e['id'], 'not started: preflight could not read the first page'   # a refusal is not asked twice
         if not budget.add(f'{stage} {e["id"]}', requests=cap, usd=usd):
             return e['id'], 'not started: approved budget would be exceeded'
         with connect(m5.config(work, 'jobwatch_collector')) as conn:
@@ -156,7 +162,7 @@ def live(work, stage, employers, approval):
         return e['id'], r['reason']
     if stage == 'verify':
         return verify(work, people, ids, budget)
-    with ThreadPoolExecutor(4) as pool:   # different employers, so never two workers on one host
+    with ThreadPoolExecutor(8) as pool:   # different employers, so never two workers on one host
         for ident, result in pool.map(one, people):
             print(ident, result, flush=True)
 
