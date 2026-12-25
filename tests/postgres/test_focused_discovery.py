@@ -5,11 +5,12 @@ import json
 import psycopg
 
 from support import DatabaseTest, actor
-from jobwatch.discovery.board_guess import check
 from jobwatch.discovery.focused import Crawler, Plan
-from jobwatch.postgres.focused_discovery import Store,candidate_sources,crawl_board_match,register_crawl_candidate,run_focused
-from jobwatch.postgres.source_registration import register_board_guess,route_registration
-from jobwatch.postgres.employer_registration import review_registration
+from jobwatch.postgres.focused_discovery import (Store,board_evidence,candidate_sources,discovery_plan,listed_boards,
+    record_board_evidence,register_crawl_candidate,run_focused)
+from jobwatch.postgres.source_registration import resolve_board_employer,route_registration
+from jobwatch.postgres.employer_registration import register_candidate,review_registration
+from jobwatch.discovery.employer_seeds import candidate_from_row
 from jobwatch.postgres.acquisition_http import Response
 
 
@@ -107,14 +108,6 @@ class FocusedDiscoveryTests(DatabaseTest):
             self.assertEqual(route_registration(conn,rid)['status'],'routed')
             self.assertEqual(route_registration(conn,rid)['status'],'reused')
         self.assertEqual(self.scalar('SELECT count(*) FROM jobwatch.discovered_boards'),1)
-        with self.target.connect('jobwatch_collector') as conn:
-            match=lambda:crawl_board_match(conn,ats['discovery_outcome_id'])
-            self.assertEqual(match(),'not_checked')
-            for site,expected in (('','no_link_back'),('https://www.example.org/about','same_site'),('https://other.example/','other_site'),
-                                  ('https://notexample.org/','other_site')):
-                conn.execute("UPDATE jobwatch.discovered_boards SET official_website=%s,identity_checked_at=clock_timestamp()",(site,))
-                self.assertEqual(match(),expected,site)
-            with self.assertRaises(ValueError):crawl_board_match(conn,native_outcome)
         self.assertEqual(self.scalar('SELECT count(*) FROM jobwatch.sources'),1)
         self.rejected(psycopg.errors.InsufficientPrivilege,'DELETE FROM jobwatch.discovery_outcomes',user='jobwatch_collector')
         self.rejected(psycopg.errors.InsufficientPrivilege,'UPDATE jobwatch.acquisition_decisions SET reason=\'changed\'',user='jobwatch_collector')
@@ -156,20 +149,61 @@ class FocusedDiscoveryTests(DatabaseTest):
             self.assertEqual([x['reason'] for x in rows],['keywords_scored_batch','best_first_keywords'])
             self.assertEqual({json.loads(x['p'])['policy'] for x in rows},{'keyword-target-hub-focused-v1'})
 
-    def test_confirmed_guess_needs_review_before_routing(self):
-        def guess(site):
-            return check('ashby','example',('https://example.org/',),get_bytes=lambda url,**_:(200,f'{{"publicWebsite":"{site}"}}'.encode(),url))
+    def test_one_run_from_the_local_list_to_a_reviewed_two_way_identity(self):
+        root,ashby='https://www.example.org/','https://jobs.ashbyhq.com/'
+        with self.target.connect('jobwatch_owner') as conn,conn.transaction():
+            actor(conn)
+            conn.execute("UPDATE jobwatch.employers SET careers_url=%s,name='Example Group' WHERE id=%s",(root,self.employer))
+        def page(site):return response(('{"publicWebsite":"'+site+'"}').encode())
+        none=response(b'',status=404)
+        transport=Transport({ashby+'robots.txt':none,root+'robots.txt':none,'https://jobs.lever.co/robots.txt':none,
+            ashby+'Example-Group':page('http://example.org/about'),ashby+'example':page('https://example.net'),'https://jobs.lever.co/example':none,
+            root:response(b'<a href="/careers">Careers</a>'),root+'careers':response(b'<a href="'+ashby.encode()+b'Example-Group">Jobs</a><a href="'+ashby.encode()+b'customer">C</a>'),
+            ashby+'customer':page('https://customer.example')})
         with self.target.connect('jobwatch_collector') as conn:
-            with self.assertRaises(ValueError):register_board_guess(conn,guess('https://other.example'),name='Example',actor='fixture:guess')
-            good=guess('https://www.example.org')
-            rid,inserted=register_board_guess(conn,good,name='Example',actor='fixture:guess')
-            self.assertEqual((inserted,register_board_guess(conn,good,name='Example',actor='fixture:guess')),(True,(rid,False)))
+            for n,(provider,slug) in enumerate((('ashby','example'),('ashby','Example-Group'),('lever','example'),('ashby','examples'),('greenhouse','example'))):
+                url={'ashby':ashby,'lever':'https://jobs.lever.co/','greenhouse':'https://boards.greenhouse.io/'}[provider]+slug
+                register_candidate(conn,candidate_from_row('ats_companies',{'name':slug,'ats':provider,'slug':slug,'url':url},source_uri='https://list.example/',
+                    snapshot_sha256='0'*64,row_locator=str(n),observed_at=conn.execute('SELECT clock_timestamp() t').fetchone()['t']),actor='fixture:list')
+            self.assertEqual([(a.key,why) for a,why in listed_boards(conn,'Example Group',root)],
+                [('ashby:example-group','listed_name'),('ashby:example','listed_name'),('greenhouse:example','listed_name'),('lever:example','listed_name')])
+            plan=discovery_plan(conn,self.employer)
+            self.assertEqual([url for url,_ in plan.boards],[ashby+'Example-Group',ashby+'example','https://jobs.lever.co/example'])
+            self.assertEqual(plan.hosts,('www.example.org','example.org','careers.example.org','jobs.example.org'))
+            run=run_focused(conn,plan,actor='fixture:unified',transport=transport)
+            self.assertEqual(run['two_way'],['ashby:example-group'])
+            self.assertEqual(len(transport.called),len(set(transport.called)))
+            found=board_evidence(conn,run['run_id'])
+            self.assertEqual({k:(r['evidence'],r['picked_because']) for k,r in found.items()},{'ashby:example-group':('both_ways','listed_name'),
+                'ashby:example':('other_site','listed_name'),'lever:example':('not_confirmed','listed_name'),'ashby:customer':('conflict',None)})
+            self.assertEqual(found['ashby:example-group']['website_quote'],'http://example.org/about')
+            for loc in conn.execute("""SELECT l.*,p.stored_bytes FROM jobwatch.evidence_locators l JOIN jobwatch.document_versions d
+                    ON d.document_version_id=l.document JOIN jobwatch.payloads p ON p.sha256=d.payload WHERE l.start_offset IS NOT NULL""").fetchall():
+                self.assertEqual(bytes(loc['stored_bytes']).decode()[loc['start_offset']:loc['end_offset']],loc['exact_quote'])
+            # The board's own page is enough to register a claim, never to route it.
+            outcomes=[c for c in candidate_sources(conn,run['run_id']) if c['path_scheme']=='html_embed_board_website']
+            self.assertEqual([c['uri'] for c in outcomes],[ashby+'Example-Group'])
+            rid,_=register_crawl_candidate(conn,outcomes[0]['discovery_outcome_id'],actor='fixture:handoff')
+            self.assertEqual(conn.execute('SELECT website_hint w FROM jobwatch.employer_registrations WHERE registration_id=%s',(rid,)).fetchone()['w'],'https://example.org/about')
             self.assertEqual(route_registration(conn,rid),{'status':'review_required'})
         self.assertEqual(self.scalar('SELECT count(*) FROM jobwatch.discovered_boards'),0)
-        with self.target.connect('jobwatch_owner') as conn:
-            review_registration(conn,rid,employer_id=self.employer,status='accepted',reason='Synthetic review',actor='fixture:owner',expected_review_id=None)
+        def review(status,expected):
+            with self.target.connect('jobwatch_owner') as conn:
+                return review_registration(conn,rid,employer_id=self.employer if status=='accepted' else None,status=status,reason='Synthetic',actor='fixture:owner',expected_review_id=expected)
+        first=review('accepted',None)
+        resolve=lambda conn:resolve_board_employer(conn,conn.execute("SELECT * FROM jobwatch.discovered_boards").fetchone(),'example')
         with self.target.connect('jobwatch_collector') as conn:
-            self.assertEqual(route_registration(conn,rid),{'status':'routed','board_key':'ashby:example'})
+            self.assertEqual(route_registration(conn,rid),{'status':'routed','board_key':'ashby:example-group'})
+            self.assertEqual(resolve(conn),(None,'independent_identity_required'))
+            for key in ('ashby:example','ashby:customer','ashby:unknown'):
+                with self.assertRaises(ValueError):record_board_evidence(conn,run['run_id'],key)
+            record_board_evidence(conn,run['run_id'],'ashby:example-group')
+            row=conn.execute('SELECT * FROM jobwatch.discovered_boards').fetchone()
+            self.assertEqual((row['identity_status'],row['official_website'],row['careers_url']),('verified_official_link','https://example.org/about',root+'careers'))
+            self.assertEqual(resolve(conn),(self.employer,None))
+        review('disputed',first)
+        with self.target.connect('jobwatch_collector') as conn:
+            self.assertEqual(resolve(conn),(None,'conflicting_registration_reviews'))
         self.assertEqual(self.scalar('SELECT count(*) FROM jobwatch.sources'),1)
 
     def test_no_crawl_for_unregistered_careers_host(self):

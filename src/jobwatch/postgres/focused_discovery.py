@@ -1,11 +1,16 @@
 """Append-only focused discovery receipts on the M1/M2/M6 ontology spine."""
 from dataclasses import asdict
+from datetime import timezone
 from hashlib import sha256
 import json
+import re
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-from jobwatch.discovery.focused import Crawler, JevScorer, KeywordScorer, KEYWORD_POLICY, POLICY, ats
+from jobwatch.discovery.board_addresses import PROVIDERS, BoardAddress, from_registration
+from jobwatch.discovery.board_guess import board_keys, board_names
+from jobwatch.discovery.employer_seeds import site
+from jobwatch.discovery.focused import Crawler, JevScorer, KeywordScorer, KEYWORD_POLICY, POLICY, Plan, ats, board_page_url
 from jobwatch.discovery.focused_http import PublicTransport, USER_AGENT, url_identity
 from .acquisition_http import canonical, key, CaptureError
 from .acquisition import _header, _now
@@ -103,7 +108,7 @@ class Store:
             raise CaptureError('run_not_pending')
 
     def reserve(self,url,purpose,decision,parent):
-        if not self.plan.in_scope(url):
+        if not self.plan.may_request(url):
             raise CaptureError('outside_plan')
         c=self.conn
         attempt=str(uuid4())
@@ -238,6 +243,21 @@ class Store:
                 raise CaptureError('not_observed_ats_address')
             return self._outcome(row['destination'],row['locator'],row['produced_by'],decision)
 
+    def board_page(self,lid,address,decision):
+        """The board is the candidate and its own link to the employer's website is the support."""
+        c=self.conn
+        with c.transaction():
+            self.running()
+            row=c.execute("""SELECT cap.resource,l.locator,d.produced_by,r.uri,dest.uri website FROM jobwatch.link_occurrences l
+              JOIN jobwatch.document_versions d ON d.document_version_id=l.document
+              JOIN jobwatch.captured_representations cap ON cap.captured_representation_id=d.origin_capture
+              JOIN jobwatch.resources r ON r.resource_id=cap.resource JOIN jobwatch.resources dest ON dest.resource_id=l.destination
+              WHERE l.link_occurrence_id=%s AND cap.run=%s""",(lid,self.rid)).fetchone()
+            found=ats(row['uri']) if row else None
+            if found is None or found.key!=address.key or not self.plan.own_site(row['website']):
+                raise CaptureError('board_does_not_name_this_employer')
+            return self._outcome(row['resource'],row['locator'],row['produced_by'],decision)
+
     def job_list(self,lid,decision):
         """The page itself is the candidate; its first role link is the support. Never routable as an ATS board."""
         c=self.conn
@@ -322,43 +342,121 @@ def candidate_sources(conn,run_id):
     JobPosting pages remain candidate sources pending a dedicated publisher.
     """
     rows=conn.execute("""SELECT o.discovery_outcome_id,o.employer,r.uri,l.exact_quote,l.path_scheme,d.document_version_id,
-             d.origin_capture, o.recorded_at
+             d.origin_capture, o.recorded_at, page.uri page_uri, cap.captured_at
            FROM jobwatch.discovery_outcomes o JOIN jobwatch.resources r ON r.resource_id=o.resource
            JOIN jobwatch.discovery_outcome_support s ON s.discovery_outcome_id=o.discovery_outcome_id
            JOIN jobwatch.evidence_locators l ON l.evidence_locator_id=s.support_evidence_locator_id
            JOIN jobwatch.document_versions d ON d.document_version_id=l.document
+           JOIN jobwatch.captured_representations cap ON cap.captured_representation_id=d.origin_capture
+           JOIN jobwatch.resources page ON page.resource_id=cap.resource
            WHERE o.run=%s AND o.kind='candidate_source' ORDER BY o.recorded_at,o.discovery_outcome_id""",(run_id,)).fetchall()
     return [{**row,'board_address':asdict(address) if (address:=ats(row['uri'])) else None,
              'source_kind':'ats_board' if address else 'job_posting' if row['path_scheme']=='html_jsonld_script' else 'own_job_list'}
             for row in rows]
 
 
-def crawl_board_match(conn,outcome_id):
-    """Does the board's own website link lead back to the site whose captured page named the board? Read-only.
+def board_evidence(conn,run_id):
+    """What one run proves about each board, in both directions, from its stored pages. Read-only; a verdict is not a review.
 
-    The capture proves site -> board; the last identity check recorded board -> site. `other_site` means the board
-    belongs to someone else (a customer, portfolio company or former name), even if that check says verified.
+    both_ways        the site names the board and the board's page names the site
+    site_only        only the site names it; the board's page was not read, or names no website
+    board_only       only the board's page names the site
+    conflict         the site names it, but its page names another website
+    other_site       a listed or guessed board that names another website
+    not_confirmed    a listed or guessed board that is missing, unreadable or names no website
+
+    Another website is not another employer: in the offline evaluation 12 of 15 such boards were the same firm or group on a second domain.
     """
-    from jobwatch.discovery.employer_seeds import site
-    row=conn.execute("""SELECT r.uri board,parent.uri page FROM jobwatch.discovery_outcomes o
-          JOIN jobwatch.resources r ON r.resource_id=o.resource
-          JOIN jobwatch.discovery_outcome_support s ON s.discovery_outcome_id=o.discovery_outcome_id
-          JOIN jobwatch.evidence_locators l ON l.evidence_locator_id=s.support_evidence_locator_id
-          JOIN jobwatch.document_versions d ON d.document_version_id=l.document
-          JOIN jobwatch.captured_representations cap ON cap.captured_representation_id=d.origin_capture
-          JOIN jobwatch.resources parent ON parent.resource_id=cap.resource
-          WHERE o.discovery_outcome_id=%s AND o.kind='candidate_source'""",(outcome_id,)).fetchone()
-    address=ats(row['board']) if row else None
-    if address is None:
-        raise ValueError('outcome does not identify an ATS board')
-    found=conn.execute("""SELECT official_website w,identity_checked_at at FROM jobwatch.discovered_boards
-                          WHERE provider=%s AND lower(board)=lower(%s) AND region=%s""",(address.provider,address.board,address.region)).fetchone()
-    if not found or not found['at']:
-        return 'not_checked'
-    if not found['w']:
-        return 'no_link_back'
-    board_site,page_site=site(found['w']),site(row['page'])
-    return 'same_site' if board_site and page_site==board_site else 'other_site'
+    run=conn.execute("""SELECT scope_definition FROM jobwatch.acquisition_runs WHERE acquisition_run_id=%s""",(run_id,)).fetchone()
+    if not run:
+        raise ValueError('unknown run')
+    scope=json.loads(run['scope_definition'])
+    own={site('https://'+h+'/') for h in scope['hosts']}
+    boards={}
+    def board(uri):
+        address=ats(uri)
+        return boards.setdefault(address.key,{**asdict(address),'picked_because':None,'named_by_site':None,'named_on':None,'named_at':None,'page':'not_read','website':None,'website_quote':None})
+    for uri,why in scope.get('boards',()):
+        board(uri)['picked_because']=why
+    for r in candidate_sources(conn,run_id):
+        if r['board_address'] and r['path_scheme']!='html_embed_board_website':
+            row=board(r['uri'])
+            if not row['named_by_site']:
+                row.update(named_by_site=r['discovery_outcome_id'],named_on=r['page_uri'],named_at=r['captured_at'])
+    for r in conn.execute("""SELECT f.requested_uri uri,f.status_code status,dest.uri website,loc.exact_quote quote,d.document_version_id doc
+          FROM jobwatch.fetch_attempts f LEFT JOIN jobwatch.captured_representations cap ON cap.origin_attempt=f.fetch_attempt_id
+          LEFT JOIN jobwatch.document_versions d ON d.origin_capture=cap.captured_representation_id
+          LEFT JOIN jobwatch.link_occurrences l ON l.document=d.document_version_id
+          LEFT JOIN jobwatch.evidence_locators loc ON loc.evidence_locator_id=l.locator
+          LEFT JOIN jobwatch.resources dest ON dest.resource_id=l.destination
+          WHERE f.run=%s AND f.purpose='board_page' ORDER BY f.reserved_at""",(run_id,)).fetchall():
+        board(r['uri']).update(page='absent' if r['status'] in (404,410) else 'unreadable' if not r['doc'] else 'no_website' if not r['website']
+                               else 'same_site' if site(r['website']) in own else 'other_site',website=r['website'],website_quote=r['quote'])
+    for row in boards.values():
+        named,page=bool(row['named_by_site']),row['page']
+        row['evidence']=(('both_ways' if page=='same_site' else 'conflict' if page=='other_site' else 'site_only') if named else
+                         {'same_site':'board_only','other_site':'other_site'}.get(page,'not_confirmed'))
+    return boards
+
+
+def record_board_evidence(conn,run_id,board_key):
+    """Give a routed board the identity result that a run's stored pages already prove, without new requests.
+
+    Only two-way evidence is recorded, and the activation checks on reviews, exact hosts and caps still apply.
+    """
+    from jobwatch.discovery.directory_discovery import IdentityCheckResult
+    from .source_registration import save_identity
+    row=board_evidence(conn,run_id).get(board_key)
+    if not row or row['evidence']!='both_ways':
+        raise ValueError('run does not prove this board in both directions')
+    result=IdentityCheckResult(status='verified_official_link',official_website=row['website'],careers_url=row['named_on'],
+        evidence=f"{row['named_on']} names {board_key}; its page names {row['website']} (acquisition run {run_id})",
+        checked_at=row['named_at'].astimezone(timezone.utc).isoformat(),requests_made=0,bytes_read=0)
+    save_identity(conn,board_key,(row['provider'],row['board'].lower(),row['region']),result)
+    return result
+
+
+def listed_boards(conn,name,website):
+    """Boards already on file that may be this employer's, best reason first. Local search only; nothing here is proof."""
+    keys,own=board_keys(name,website),site(website)
+    if own is None:
+        raise ValueError('employer website required')
+    found={}
+    for r in conn.execute("""SELECT provider_hint,board_hint,board_url,posting_url,website_hint,NULL region FROM jobwatch.employer_registrations
+              WHERE provider_hint=ANY(%s) AND (strpos(lower(website_hint),%s)>0 OR regexp_replace(lower(board_hint),'[^a-z0-9]','','g')=ANY(%s))
+            UNION ALL SELECT provider,board,NULL,NULL,official_website,region FROM jobwatch.discovered_boards
+              WHERE strpos(lower(official_website),%s)>0 OR regexp_replace(lower(board),'[^a-z0-9]','','g')=ANY(%s)""",
+              (list(PROVIDERS),own,keys,own,keys)).fetchall():
+        address=BoardAddress(r['provider_hint'],r['board_hint'],r['region']) if r['region'] else from_registration(r)
+        if address:
+            why='listed_website' if r['website_hint'] and site(r['website_hint'])==own else 'listed_name'
+            if why=='listed_website' or address.key not in found and re.sub('[^a-z0-9]','',address.board.lower()) in keys:
+                found[address.key]=(address,why)
+    return sorted(found.values(),key=lambda x:(x[1]!='listed_website',keys.index(k) if (k:=re.sub('[^a-z0-9]','',x[0].board.lower())) in keys else 99,x[0].key))
+
+
+def discovery_plan(conn,employer,*,quick=False,guess=False,board_checks=6,**limits):
+    """One bounded plan for a registered employer: boards on file, then its website, then guessed names if the site named none.
+
+    quick  stop at the first board proven in both directions; otherwise look for further boards and own job lists too
+    guess  allow board names that are on no list; worthwhile for young technology firms, rarely for large employers
+    """
+    row=conn.execute('SELECT name,careers_url FROM jobwatch.employers WHERE id=%s',(employer,)).fetchone()
+    seed=url_identity(row['careers_url']) if row else None
+    if not seed or site(seed) is None:
+        raise ValueError('reviewed employer website required')
+    host=urlsplit(seed).hostname
+    base=host.removeprefix('www.')
+    boards={url:why for address,why in listed_boards(conn,row['name'],seed) if (url:=board_page_url(address))}
+    if guess:
+        for board in board_names(row['name'],seed):
+            for provider in ('ashby','lever'):
+                url=board_page_url(BoardAddress(provider,board))
+                if url.lower() not in {u.lower() for u in boards}:
+                    boards[url]='guessed_name'
+    hosts=dict.fromkeys(h for h in (host,'www.'+base,base,'careers.'+base,'jobs.'+base) if not h.startswith(('www.careers.','www.jobs.','careers.careers.','jobs.jobs.')))
+    return Plan(employer,seed,tuple(hosts)[:4],boards=tuple(boards.items())[:board_checks],board_checks=board_checks,quick=quick,
+                **{'request_limit':24+board_checks+2,**limits})
 
 
 def register_crawl_candidate(conn,outcome_id,*,actor):
@@ -372,17 +470,20 @@ def register_crawl_candidate(conn,outcome_id,*,actor):
     from jobwatch.postgres.employer_registration import register_candidate
     with conn.transaction():
         rows=conn.execute("""SELECT o.employer,o.recorded_at,r.uri AS board_url,run.scope_definition,
-             parent.uri AS parent_url,d.document_version_id,d.content_digest,
+             CASE WHEN link.destination=o.resource THEN parent.uri ELSE dest.uri END AS website,parent.uri AS parent_url,d.document_version_id,d.content_digest,
              l.exact_quote,cap.captured_at
           FROM jobwatch.discovery_outcomes o JOIN jobwatch.resources r ON r.resource_id=o.resource
           JOIN jobwatch.acquisition_runs run ON run.acquisition_run_id=o.run
           JOIN jobwatch.discovery_outcome_support s ON s.discovery_outcome_id=o.discovery_outcome_id
           JOIN jobwatch.evidence_locators l ON l.evidence_locator_id=s.support_evidence_locator_id
-          JOIN jobwatch.link_occurrences link ON link.locator=l.evidence_locator_id AND link.destination=o.resource
+          JOIN jobwatch.link_occurrences link ON link.locator=l.evidence_locator_id
+          JOIN jobwatch.resources dest ON dest.resource_id=link.destination
           JOIN jobwatch.document_versions d ON d.document_version_id=l.document
           JOIN jobwatch.captured_representations cap ON cap.captured_representation_id=d.origin_capture
           JOIN jobwatch.resources parent ON parent.resource_id=cap.resource
+          -- A site's page that links to the board, or the board's own page that links to the site.
           WHERE o.discovery_outcome_id=%s AND o.kind='candidate_source' AND o.status='candidate'
+          AND (link.destination=o.resource OR cap.resource=o.resource AND l.path_scheme='html_embed_board_website')
           AND run.status='completed' AND cap.run=o.run AND cap.completeness='complete'""",(outcome_id,)).fetchall()
         if len(rows)!=1:
             raise ValueError('one completed captured ATS-link outcome required')
@@ -390,7 +491,7 @@ def register_crawl_candidate(conn,outcome_id,*,actor):
         address=ats(r['board_url'])
         if not address:
             raise ValueError('outcome does not identify an ATS board')
-        row={'name':json.loads(r['scope_definition'])['employer_name'],'website':r['parent_url'],'provider':address.provider,'board':address.board,
+        row={'name':json.loads(r['scope_definition'])['employer_name'],'website':r['website'],'provider':address.provider,'board':address.board,
              'board_url':r['board_url'],'discovery_outcome_id':outcome_id,'parent_document_id':r['document_version_id']}
         candidate=candidate_from_row('focused_crawl',row,source_uri=r['parent_url'],
             snapshot_sha256=r['content_digest'],row_locator='discovery:'+outcome_id,observed_at=r['captured_at'])

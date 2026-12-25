@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import ipaddress
 import re
 import socket
+import threading
 import time
 from urllib.parse import urlsplit, urlunsplit
 
@@ -32,6 +33,32 @@ def url_identity(url):
         return urlunsplit(('https',host,u.path or '/',u.query,''))
     except ValueError:
         return None
+
+
+class HostPacer:
+    """One transport for every run in a process: one request at a time per host, `delay` seconds after the last one ended.
+
+    Job-board hosts serve many employers, so a delay kept inside each run would not limit them. A host that refuses is not asked again.
+    """
+    def __init__(self,inner,delay=1.0,*,clock=time.monotonic,sleep=time.sleep):
+        self.inner,self.delay,self.clock,self.sleep=inner,delay,clock,sleep
+        self.guard,self.hosts,self.refused=threading.Lock(),{},set()
+
+    def fetch(self,url,*,byte_limit,deadline):
+        host=urlsplit(url).hostname
+        with self.guard:
+            slot=self.hosts.setdefault(host,[threading.Lock(),float('-inf')])
+        with slot[0]:
+            wait=max(0,self.delay-(self.clock()-slot[1]))
+            if host in self.refused or self.clock()+wait>=deadline:
+                return Response(None,{'headers':[],'omitted_names':[]},None,False,'host_refused' if host in self.refused else 'time_limit')
+            if wait:
+                self.sleep(wait)
+            result=self.inner.fetch(url,byte_limit=byte_limit,deadline=deadline)
+            slot[1]=self.clock()
+            if result.status in (401,403,429,503):
+                self.refused.add(host)
+            return result
 
 
 def resolve_public(host, resolver=socket.getaddrinfo):

@@ -803,8 +803,8 @@ def _is_candidate_official_website(candidate: str) -> bool:
     return True
 
 
-def _official_website_link(html: str) -> tuple[str, str]:
-    """The employer website named by hosted ATS HTML (anchors or structured SPA JSON), and its exact source text.
+def _official_website_link(html: str) -> tuple[str, str, int]:
+    """The employer website named by hosted ATS HTML (anchors or structured SPA JSON), its exact source text and offset.
 
     Addresses given as http or without a scheme are returned as https, the only scheme ever fetched.
     Does NOT establish identity on its own: `verify_board_identity` still requires strict
@@ -816,8 +816,8 @@ def _official_website_link(html: str) -> tuple[str, str]:
         for match in pattern.finditer(html):
             candidate = "https://" + re.sub(r"^https?://", "", match.group(1).replace(r"\/", "/"), flags=re.I)
             if _is_candidate_official_website(candidate):
-                return candidate, match.group(1)
-    return "", ""
+                return candidate, match.group(1), match.start(1)
+    return "", "", -1
 
 
 def _extract_official_website_from_hosted_html(html: str) -> str:

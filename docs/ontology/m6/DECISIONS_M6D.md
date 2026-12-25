@@ -174,6 +174,11 @@ Alternatives not chosen now: reading script files as text (never saved, so untes
 
 1. **May `same_site` replace manual review for routing?** Not yet recommended: see the limits of pilot 5. A test on employers whose websites come from an unrelated source would settle it.
 
+## Changed later
+
+[M6e](DECISIONS_M6E.md) puts crawling, board checks and guessing into one run. Decision 22's "confirmed" is one-way evidence (31), 23 is replaced by stored pages (30), and the website
+comparison in 18 now uses registered domains (32). `pilot_guess.py`, `register_board_guess` and `crawl_board_match` remain at `43d8f6b`.
+
 ## Known limits
 
 - Boards listed in an investor's or customer's page become candidates; only review or decision 18 stops them.

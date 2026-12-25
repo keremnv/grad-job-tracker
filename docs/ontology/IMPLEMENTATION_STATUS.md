@@ -78,7 +78,8 @@ flowchart TD
 | Qualification harness | [`64fc42d`](https://github.com/keremnv/grad-job-tracker/commit/64fc42d30d4faa666df1fd74d174884282a653d0) on `qualify/m6c-ci` | Child of M6c, only adds disposable CI workflow. [Run and outstanding errors](m6/qualification-m6c-pg17.md). Continue from this branch instead of restarting from main or M6b. |
 | Corrected qualification | [`320de41`](https://github.com/keremnv/grad-job-tracker/commit/320de418c4d213ecb86daf11b73d64ca8f30dba7) | Both CI runs passed; all 460 optional-dependency offline tests, 263 of 265 PG tests passed with two opt-in real-model skips. All three first-run failures fixed and retested. Separate 23-migration SQL rehearsal, live acquisition and production recovery still open. |
 | M6c local rehearsals | `qualify/m6c-pg17` | Standalone SQL, fingerprint and independent populated recovery rehearsals passed on PG17; three crawler defects fixed, including robots.txt handling. [Report](m6/qualification-m6c-pg17.md). [Live pilot](m6/pilot-m6c-results.md) run on 22 employers: 4 of 11 known boards found, evidence clean, $0.013; not ready to deploy. |
-| M6d discovery yield | `feat/m6d-discovery-yield` | Embedded and hidden boards, careers links in long navigation, score floor, own job lists, ownership match. 63 of 100 known boards found on unseen employers; Jev no better than keywords, which are now the default. Guessing a board's address and requiring a link back confirmed 147 of 173 more (127 before two fixes). **Start with the [handover](m6/HANDOVER.md)**, then the [decisions and results](m6/DECISIONS_M6D.md). Not deployed. |
+| M6d discovery yield | `feat/m6d-discovery-yield` | Embedded and hidden boards, careers links in long navigation, score floor, own job lists, ownership match. 63 of 100 known boards found on unseen employers; Jev no better than keywords, which are now the default. Guessing a board's address and requiring a link back confirmed 147 of 173 more (127 before two fixes). [Decisions and results](m6/DECISIONS_M6D.md). Not deployed. |
+| M6e unified discovery | `feat/m6e-unified-discovery` | Crawl, board checks and guessing in one run with stored two-way evidence; offline [independent evaluation](m6/INDEPENDENT_EVALUATION.md); [assessment](m6/ASSESSMENT_M6E.md) of the whole programme. **Start with the [handover](m6/HANDOVER.md).** Live evaluation prepared, not approved. Not deployed. |
 | Identity verification | [`c522d8a`](https://github.com/keremnv/grad-job-tracker/commit/c522d8a178a969864f0565eb95d74f6cdff26dca) on `feat/m2-identity-verification` | Published unchanged, unmerged. Needs migration 0024 and a combined gate. [Requirements](m6/IDENTITY_RECONCILIATION.md). |
 
 The M6 employer-population research and aggregate feasibility are published in
@@ -92,11 +93,14 @@ The registered initial sample is neither exhaustive nor the full employer market
 
 ## Ordered continuation (proposed engineering sequence, not a new architecture decision)
 
-1. **Finish the disposable qualification baseline.** All three prior CI failures
+**25 December 2026:** the [M6e assessment](m6/ASSESSMENT_M6E.md) proposes a different order: live evaluation, reviewed merges to `main`, identity tiers, the next job system, then recovery and rollout, with step 5 below paused.
+The owner has not decided. The steps below are kept as written, except where marked.
+
+1. **Finish the disposable qualification baseline. Done on `qualify/m6c-pg17`.** All three prior CI failures
    are corrected and all regression suites passed at `320de41`; the focused
    test checks exact Unicode source spans and both document-derivation and
    actual execution-input joins. The standalone 23-migration / 15-constraint
-   SQL rehearsal and binary fingerprint rehearsal on PG17 remain to be run.
+   SQL rehearsal and binary fingerprint rehearsal on PG17 have since passed ([report](m6/qualification-m6c-pg17.md)).
    Keep the CI-only workflow on its isolated branch. No production or paid/live requests.
 2. **Complete recovery qualification.** The backup candidate must verify
    historical manifests and populated ontology data with synthetic owner

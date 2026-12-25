@@ -3,7 +3,6 @@ from jobwatch.discovery.board_addresses import BoardAddress, from_registration
 
 ROUTING_POLICY = "exact-provider-address-v1"
 MAX_WORKDAY_LEADS = 50
-BOARD_GUESS = "board-guess-v1:"
 
 
 def route_registration(conn, registration_id):
@@ -20,9 +19,9 @@ def route_registration(conn, registration_id):
                          (registration_id,)).fetchone()
         if not c:
             raise ValueError("unknown registration")
-        if c["source_kind"]=="focused_crawl" or c["row_locator"].startswith(BOARD_GUESS):
-            # Unlike bulk static inventory, crawler candidates and guessed boards
-            # do not enter the live board-check queue until explicitly reviewed.
+        if c["source_kind"]=="focused_crawl":
+            # Unlike bulk static inventory, crawler candidates do not enter
+            # the live board-check queue until explicitly reviewed.
             conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
                          ("gjw:m6:employer-registration:"+registration_id,))
             review=conn.execute("""SELECT status FROM jobwatch.employer_registration_reviews
@@ -230,21 +229,6 @@ def stage_verified_board(conn, board_key, *, employer_id, actor):
         return sid
 
 
-def register_board_guess(conn, guess, *, name, actor):
-    """Register a confirmed guess as an agent claim, with the board page's own link to the employer as its quote.
-
-    Review stays required before routing. The page is identified by digest, not stored.
-    """
-    from jobwatch.discovery.employer_seeds import candidate_from_row
-    from jobwatch.postgres.employer_registration import register_candidate
-    if guess.status != "same_site" or not guess.quote:
-        raise ValueError("only a board that links back to the employer's site can be registered")
-    row = {"name": name, "website": guess.website, "provider": guess.provider, "board": guess.board,
-           "board_url": guess.url, "evidence_quote": guess.quote}
-    return register_candidate(conn, candidate_from_row("agent", row, source_uri=guess.url, snapshot_sha256=guess.page_sha256,
-        row_locator=BOARD_GUESS+guess.provider+":"+guess.board.lower(), observed_at=guess.checked_at), actor=actor)
-
-
 def verify_routed_board(conn, board_key, *, get_bytes):
     """Explicit bounded verification through the existing static identity checker.
 
@@ -259,10 +243,16 @@ def verify_routed_board(conn, board_key, *, get_bytes):
         raise ValueError("unknown discovered board")
     scope = tuple(board[k] for k in ("provider","board","region"))
     result = verify_board_identity(scope[0],scope[1],region=scope[2],get_bytes=get_bytes)
+    save_identity(conn, board_key, scope, result)
+    return result
+
+
+def save_identity(conn, board_key, scope, result):
+    """Record one identity result on a routed board, unless its scope changed or a newer check exists."""
     with conn.transaction():
         current = conn.execute("SELECT * FROM jobwatch.discovered_boards WHERE board_key=%s FOR UPDATE",
                                (board_key,)).fetchone()
-        if not current or tuple(current[k] for k in ("provider","board","region")) != scope:
+        if not current or (current["provider"],current["board"].lower(),current["region"]) != (scope[0],scope[1].lower(),scope[2]):
             raise ValueError("board scope changed during verification")
         # Do not replace a newer concurrent check with an older receipt.
         from datetime import datetime
@@ -272,4 +262,3 @@ def verify_routed_board(conn, board_key, *, get_bytes):
         conn.execute("""UPDATE jobwatch.discovered_boards SET identity_status=%s,identity_checked_at=%s,
            identity_evidence=%s,official_website=%s,careers_url=%s WHERE board_key=%s""",
            (result.status,at,result.evidence,result.official_website,result.careers_url,board_key))
-    return result

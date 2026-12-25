@@ -13,12 +13,16 @@ import time
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 
 from jobwatch.discovery.board_addresses import PROVIDERS, from_url
+from .directory_discovery import _hosted_board_url, _official_website_link
+from .employer_seeds import site
 from .focused_http import ROBOTS_AGENT, url_identity
 from .robots import Robots
 from jobwatch.postgres.acquisition_http import CaptureError, single
 
 POLICY='jev-target-hub-focused-v2'
 KEYWORD_POLICY='keyword-target-hub-focused-v1'
+BOARD_REASONS=('listed_website','listed_name','guessed_name','operator')
+BOARD_ROBOTS=frozenset('https://'+h+'/robots.txt' for h in ('jobs.ashbyhq.com','jobs.lever.co','jobs.eu.lever.co'))
 GOAL='Find UK graduate software engineering, data and AI job listings and early careers application portals.'
 
 
@@ -37,6 +41,9 @@ class Plan:
     decision_budget_usd: float=0.05
     delay_seconds: float=1.0
     min_score: float=0.1  # links whose target and hub scores are both lower are recorded, not followed
+    boards: tuple[tuple[str,str],...]=()  # board pages to read, each with the reason it was picked; guesses wait until the site has named none
+    board_checks: int=0  # board pages one run may read, including those the site itself names
+    quick: bool=False  # end at the first board that the site names and that names the site
 
     def __post_init__(self):
         if type(self.employer) is not int or self.employer<=0 or url_identity(self.seed)!=self.seed:
@@ -55,9 +62,25 @@ class Plan:
                 or not math.isfinite(self.min_score) or not 0<=self.min_score<=1
                 or self.page_limit>self.byte_limit):
             raise ValueError('invalid crawl budget')
+        if (type(self.board_checks) is not int or not 0<=self.board_checks<=12 or len(self.boards)>self.board_checks
+                or len({url for url,_ in self.boards})!=len(self.boards)
+                or any(why not in BOARD_REASONS or not (address:=ats(url)) or board_page_url(address)!=url for url,why in self.boards)):
+            raise ValueError('board pages must be exact, distinct and within board_checks')
 
     def in_scope(self,url):
         return url_identity(url)==url and urlsplit(url).hostname in self.hosts
+
+    def may_request(self,url):
+        """The employer's own hosts, and with board_checks also the front page of a board and that host's robots.txt."""
+        if self.in_scope(url):
+            return True
+        if not self.board_checks or url_identity(url)!=url:
+            return False
+        address=ats(url)
+        return url in BOARD_ROBOTS or address is not None and board_page_url(address)==url
+
+    def own_site(self,url):
+        return site(url) in {site('https://'+h+'/') for h in self.hosts}
 
 
 @dataclass(frozen=True)
@@ -274,6 +297,24 @@ def html_page(url,response,limit):
         return None
 
 
+def board_page_url(address):
+    """The board's public front page, for the providers whose front page names the employer's website in plain HTML."""
+    return _hosted_board_url(address.provider,address.board,address.region) if address.provider in ('ashby','lever') else None
+
+
+def board_page(url,response):
+    """A board's front page reduced to one link: the website it names. Its job links are left to the collectors."""
+    if html_page(url,response,1) is None:
+        return None
+    page=Page(url,1)
+    text=response.body.decode('utf-8-sig')
+    website,quote,start=_official_website_link(text)
+    target=url_identity(website) if website else None
+    if target:
+        page.links=[Link(target,quote,'',EMBED_ORDINAL,quote,text.count('\n',0,start)+1,start-text.rfind('\n',0,start)-1,'','board_website')]
+    return page
+
+
 def model_url(url):
     u=urlsplit(url)
     return urlunsplit((u.scheme,u.netloc,u.path,'',''))
@@ -355,6 +396,8 @@ class Crawler:
         self.blocked=set()
         self.read,self.low=set(),0
         self.listed=False
+        self.checked,self.named={},set()
+        self.guesses=[ats(url) for url,why in plan.boards if why=='guessed_name']
         self.partial=False
         self.deadline=None
 
@@ -363,10 +406,10 @@ class Crawler:
                 and self.clock()<self.deadline)
 
     def fetch(self,url,purpose,decision=None,parent=None):
-        if not self.plan.in_scope(url) or not self.budget():
+        if not self.plan.may_request(url) or not self.budget():
             return None,None
         host=urlsplit(url).hostname
-        if host in self.blocked:
+        if host in self.blocked or host in getattr(self.transport,'refused',()):
             return None,None
         delay=max(0,self.plan.delay_seconds-(self.clock()-self.last.get(host,-1e9)))
         if self.clock()+delay>=self.deadline:
@@ -422,15 +465,15 @@ class Crawler:
         return host not in self.blocked and (policy is True or isinstance(policy,Robots)
                                              and policy.allowed(u.path+('?'+u.query if u.query else '')))
 
-    def page(self,url,decision):
+    def page(self,url,decision,purpose='page'):
         parent=None
         visited=set()
         for _ in range(3):
-            if url in visited or not self.plan.in_scope(url) or not self.allowed(url):
+            if url in visited or not self.plan.may_request(url) or not self.allowed(url):
                 self.partial=True
                 return None,None,None
             visited.add(url)
-            response,receipt=self.fetch(url,'page' if parent is None else 'redirect',decision,parent)
+            response,receipt=self.fetch(url,purpose if parent is None else 'redirect',decision,parent)
             if response is None:
                 self.partial=True
                 return None,None,None
@@ -445,13 +488,49 @@ class Crawler:
         self.partial=True
         return None,None,None
 
+    def check_board(self,address,decision=None):
+        """Read a board's own page once and record which website it names. A missing board is a result, not a gap."""
+        url=board_page_url(address)
+        if url is None or address.key in self.checked or len(self.checked)>=self.plan.board_checks:
+            return
+        self.checked[address.key]='unreadable'
+        actual,response,receipt=self.page(url,decision,'board_page')
+        if response is None:
+            return
+        if response.status in (404,410):
+            self.checked[address.key]='absent'
+            return
+        page=board_page(actual,response)
+        found=ats(actual)
+        if page is None or found is None or found.key!=address.key:
+            self.partial=True
+            return
+        ids=self.store.document(actual,receipt[1],response,page,decision)
+        self.checked[address.key]='no_website' if not ids else 'same_site' if self.plan.own_site(page.links[0].url) else 'other_site'
+        if self.checked[address.key]=='same_site':
+            self.store.board_page(ids[0],address,decision)
+
+    def room(self):
+        """Budget for another page of the site, keeping enough for the guesses and two robots.txt while no board is named."""
+        held=len(self.guesses)+2 if self.guesses and not self.named else 0
+        return self.budget() and self.requests+held<self.plan.request_limit
+
+    def two_way(self):
+        return sorted(k for k in self.named if self.checked.get(k)=='same_site')
+
     def run(self):
         self.deadline=self.clock()+self.plan.time_limit_ms/1000
         result='frontier_exhausted'
         self.store.start(self.plan,self.scorer.model)
         try:
+            for url,why in self.plan.boards:
+                if why!='guessed_name':
+                    self.check_board(ats(url))
             heapq.heappush(self.frontier,(-1,0,self.plan.seed,0,None))
-            while self.frontier and self.budget():
+            while self.frontier and self.room():
+                if self.plan.quick and self.two_way():
+                    result='board_confirmed_both_ways'
+                    break
                 _,_,url,depth,link_ref=heapq.heappop(self.frontier)
                 if page_key(url) in self.read and link_ref is not None:
                     self.partial=True
@@ -482,6 +561,8 @@ class Crawler:
                     address=ats(link.url)
                     if address:
                         self.store.candidate(lid,address,decision)
+                        self.named.add(address.key)
+                        self.check_board(address,decision)
                     elif depth<self.plan.depth_limit and self.plan.in_scope(link.url) and link.url not in self.seen:
                         self.seen.add(link.url)
                         candidates.append((link,lid))
@@ -510,12 +591,18 @@ class Crawler:
                         heapq.heappush(self.frontier,(-JevScorer.priority(target,hub,depth),self.sequence,link.url,depth+1,ref))
                 if result!='frontier_exhausted':
                     break
-            if result=='frontier_exhausted' and not self.budget():
+            if result=='frontier_exhausted' and not self.room():
                 result='fetch_budget_exhausted'
             elif result=='frontier_exhausted' and self.low:
                 result='only_low_scores_left'
+            if not self.named and 'same_site' not in self.checked.values():
+                for address in self.guesses:
+                    self.check_board(address)
+                    if self.checked.get(address.key)=='same_site':
+                        break
         except Exception:
             self.store.finish('run_failure',True,self.requests,self.bytes,self.calls)
             raise
         self.store.finish(result,self.partial or bool(self.frontier or self.low),self.requests,self.bytes,self.calls)
-        return {'reason':result,'requests':self.requests,'received_bytes':self.bytes,'model_batches':self.calls}
+        return {'reason':result,'requests':self.requests,'received_bytes':self.bytes,'model_batches':self.calls,
+                'board_pages':dict(self.checked),'two_way':self.two_way()}

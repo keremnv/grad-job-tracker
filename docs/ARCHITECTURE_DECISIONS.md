@@ -359,3 +359,11 @@ architecture.
 keyword rules replace Jev as the default link ranking, because Jev found no more boards (133 against 131 of 229), and Jev stays optional.
 A board's address may be guessed from an employer's name and website, but the name is never evidence: the board's own page must link back to that website, and review is still
 required before routing. There will be no browser rendering on the server; the earlier Playwright fallback is not planned for discovery. Production is unchanged.
+
+## M6e · One discovery run and an independent assessment · 25 December 2026
+
+[Decision record](ontology/m6/DECISIONS_M6E.md), 27 to 42, each marked approved, built or proposed. Built, not deployed: crawling, board checks and guessing share one plan, budget and evidence store; guesses come last;
+finding one board does not end the default run; evidence is reported for each direction, and one-way evidence never activates a source.
+
+**Proposed, not decided:** pause extraction, entity resolution and new claim types; require a writer and a reader for every new table; port the identity branch's review tiers instead of merging it; choose the next provider
+from an [independent evaluation](ontology/m6/INDEPENDENT_EVALUATION.md); bring the ontology chain into `main` in reviewed steps. Reasons: [assessment](ontology/m6/ASSESSMENT_M6E.md).

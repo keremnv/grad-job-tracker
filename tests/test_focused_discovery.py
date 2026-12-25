@@ -75,6 +75,7 @@ class Recorder:
         return [url+'#'+str(l.ordinal) for l in page.links]
     def candidate(self,lid,address,decision):self.candidates.append((lid,address.key))
     def job_list(self,lid,decision):self.lists.append(lid)
+    def board_page(self,lid,address,decision):self.candidates.append((lid,'page of '+address.key))
     def scores(self,ids,request,receipt,depth):
         self.batches.append((ids,request,receipt))
         return ids
@@ -272,6 +273,63 @@ class CrawlerTests(unittest.TestCase):
         r=Crawler(plan(),s,t,clock=clock,sleep=clock.sleep).run()
         self.assertEqual(t.calls,[ROBOTS,ROOT,GRAD,CAREERS])
         self.assertEqual((s.events[0],r['reason']),(('start','keyword-rules-v1'),'only_low_scores_left'))
+
+    def test_one_run_checks_listed_boards_the_site_and_the_boards_it_names(self):
+        ashby='https://jobs.ashbyhq.com/'
+        def page(website):return response('<script>window.x={"organization":{"publicWebsite":"'+website+'"}}</script>')
+        pages={ROBOTS:response('',status=404),ashby+'robots.txt':response('',status=404),
+               ashby+'acme':page('https://other.example/'),ashby+'acme-hq':page('http://www.example.org'),ashby+'gone':response('',status=404),
+               ROOT:response('<a href="/careers">Careers</a>'),
+               CAREERS:response(f'<a href="{ashby}acme-hq">Jobs</a><a href="{ashby}partner">Partner</a><a href="{BOARD}">More jobs</a>'),
+               ashby+'partner':page('https://partner.example/')}
+        boards=tuple((ashby+b,'listed_name') for b in ('acme','acme-hq','gone'))
+        r,s,t=run(pages,p=plan(boards=boards,board_checks=5))
+        self.assertEqual(r['board_pages'],{'ashby:acme':'other_site','ashby:acme-hq':'same_site','ashby:gone':'absent','ashby:partner':'other_site'})
+        self.assertEqual(r['two_way'],['ashby:acme-hq'])
+        # The board's page alone, then the three boards the site names; a page read once is not read again.
+        self.assertEqual([k for _,k in s.candidates],['page of ashby:acme-hq','ashby:acme-hq','ashby:partner','greenhouse:test'])
+        self.assertEqual(t.calls.count(ashby+'acme-hq'),1)
+        website=next(p for u,p in s.pages if u==ashby+'acme-hq').links[0]
+        self.assertEqual((website.url,website.quote,website.tag),('https://www.example.org/','http://www.example.org','board_website'))
+        self.assertEqual([e[2] for e in s.events if e[0]=='reserve' and 'ashby' in e[1]],['robots']+['board_page']*4)
+
+    def test_quick_run_stops_only_when_both_directions_are_proven(self):
+        board='https://jobs.lever.co/example'
+        pages={ROBOTS:response('',status=404),'https://jobs.lever.co/robots.txt':response('',status=404),
+               board:response('<a href="https://example.org">Home</a>'),GRAD:response('x'),
+               ROOT:response(f'<a href="/graduate">Graduates</a><a href="/careers">Careers</a>'),CAREERS:response(f'<a href="{board}">Jobs</a>')}
+        for quick,more in ((True,[]),(False,[CAREERS])):
+            r,s,t=run({**pages,GRAD:response(f'<a href="{board}">Jobs</a>')},p=plan(boards=((board,'listed_name'),),board_checks=1,quick=quick))
+            self.assertEqual(t.calls,['https://jobs.lever.co/robots.txt',board,ROBOTS,ROOT,GRAD]+more)
+            self.assertEqual(r['reason'],'board_confirmed_both_ways' if quick else 'frontier_exhausted')
+
+    def test_guesses_wait_for_the_site_and_keep_their_share_of_the_budget(self):
+        ashby='https://jobs.ashbyhq.com/'
+        base={ROBOTS:response('',status=404),ashby+'robots.txt':response('',status=404),ashby+'one':response('',status=404),
+              ashby+'two':response('<a href="https://example.org">Home</a>'),ashby+'three':response('x'),CAREERS:response('Nothing here')}
+        boards=tuple((ashby+b,'guessed_name') for b in ('one','two','three'))
+        silent={**base,ROOT:response('<a href="/careers">Careers</a>')}
+        r,s,t=run(silent,p=plan(boards=boards,board_checks=3))
+        # Read after the site, and no further than the first that names it.
+        self.assertEqual(t.calls,[ROBOTS,ROOT,CAREERS,ashby+'robots.txt',ashby+'one',ashby+'two'])
+        self.assertEqual((r['board_pages'],r['two_way']),({'ashby:one':'absent','ashby:two':'same_site'},[]))
+        r,s,t=run({**base,ROOT:response(f'<a href="{BOARD}">Jobs</a>')},p=plan(boards=boards,board_checks=3))
+        self.assertEqual((t.calls,r['board_pages']),([ROBOTS,ROOT],{}))
+        # Seven requests: five stay reserved for three guesses and robots.txt, so the careers page is left unread.
+        r,s,t=run(silent,p=plan(boards=boards,board_checks=3,request_limit=7))
+        self.assertEqual((r['reason'],CAREERS in t.calls,r['board_pages']['ashby:two']),('fetch_budget_exhausted',False,'same_site'))
+
+    def test_board_pages_need_an_explicit_allowance(self):
+        board='https://jobs.ashbyhq.com/example'
+        p=plan(boards=((board,'operator'),),board_checks=1)
+        for url,allowed in ((board,True),('https://jobs.ashbyhq.com/robots.txt',True),('https://jobs.ashbyhq.com/example/123',False),('https://jobs.ashbyhq.com/',False),
+                            ('https://boards.greenhouse.io/test',False),('https://other.example/robots.txt',False)):
+            self.assertEqual((p.may_request(url),plan().may_request(url),p.in_scope(url)),(allowed,False,False),url)
+        for bad in (dict(boards=((board,'operator'),)),dict(boards=((board,'a hunch'),),board_checks=1),dict(boards=((board+'/123','operator'),),board_checks=1),
+                    dict(boards=((BOARD,'operator'),),board_checks=1),dict(board_checks=13)):
+            with self.assertRaises(ValueError,msg=str(bad)):plan(**bad)
+        _,s,t=run({ROBOTS:response('',status=404),ROOT:response(f'<a href="{board}">Jobs</a>')})
+        self.assertEqual((t.calls,[k for _,k in s.candidates]),([ROBOTS,ROOT],['ashby:example']))
 
     def test_partial_capture_not_parsed(self):
         _,s,t=run({ROBOTS:response('',status=404),ROOT:response(b'x'*2000)},

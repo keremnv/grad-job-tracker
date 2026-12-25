@@ -1,54 +1,43 @@
+import threading
 import unittest
 
-from jobwatch.discovery.board_guess import board_names, check, find_boards
-
-SITE = 'https://www.acme.ai/'
-
-
-def pages(found):
-    calls = []
-
-    def get(url, **_):
-        calls.append(url)
-        body = found.get(url)
-        if isinstance(body, int):
-            return body, b'', url
-        return (404, b'<a href="https://help.example/">Help</a>', url) if body is None else (200, body.encode(), url)
-    return get, calls
+from jobwatch.discovery.board_guess import board_keys, board_names
+from jobwatch.discovery.employer_seeds import site
+from jobwatch.discovery.focused_http import HostPacer
+from jobwatch.postgres.acquisition_http import Response
 
 
 class BoardGuessTests(unittest.TestCase):
     def test_names_come_from_the_name_then_the_website(self):
-        self.assertEqual(board_names("The Acme & Sons' Labs Ltd", SITE), ['acmeandsonslabs', 'acme-and-sons-labs', 'acme', 'acmeai', 'acme.ai'])
+        self.assertEqual(board_names("The Acme & Sons' Labs Ltd", 'https://www.acme.ai/'), ['acmeandsonslabs', 'acme-and-sons-labs', 'acme', 'acmeai', 'acme.ai'])
         self.assertEqual(board_names('Acme', 'https://careers.acme.co.uk/x'), ['acme', 'acmeco', 'acme.co.uk'])
         self.assertEqual(board_names('Škoda', 'not a url'), ['skoda'])
+        self.assertEqual(board_keys('Acme-Works Group (UK) Limited', 'https://acme.example/'), ['acmeworksgroupuk', 'acme', 'acmeexample', 'acmeworks'])
 
-    def test_only_a_link_back_to_the_employer_confirms(self):
-        url = 'https://jobs.ashbyhq.com/acme'
-        for body, status in (('<a href="https://x.com/acme">X</a><a href="http://www.Acme.ai">Home</a>', 'same_site'), ('{"publicWebsite":"acme.ai"}', 'same_site'),
-                             (r'{"publicWebsite":"https:\/\/acme.ai\/about"}', 'same_site'), ('{"publicWebsite":"https://careers.acme.ai"}', 'same_site'),
-                             ('{"publicWebsite":"https://acme.com"}', 'other_site'), ('{"publicWebsite":"https://notacme.ai"}', 'other_site'),
-                             ('<title>Acme AI jobs</title>', 'no_website'), (None, 'absent'), (403, 'unreadable'), (0, 'unreadable')):
-            get, _ = pages({url: body})
-            guess = check('ashby', 'acme', (SITE,), get_bytes=get)
-            self.assertEqual(guess.status, status, body)
-            if status == 'same_site':
-                self.assertTrue(guess.quote and guess.quote in body)
-        moved = check('ashby', 'acme', (SITE,), get_bytes=lambda url, **_: (200, b'{"publicWebsite":"https://acme.ai"}', 'https://jobs.ashbyhq.com/other'))
-        self.assertEqual(moved.status, 'unreadable')
+    def test_a_site_is_its_registered_domain_except_on_shared_hosting(self):
+        for url, expected in (('https://corporate.acme.co.uk/x', 'acme.co.uk'), ('http://www.acme.com', 'acme.com'), ('https://acme.github.io/', 'acme.github.io'),
+                              ('https://github.io/', None), ('https://www.acme.co.id', 'acme.co.id'), ('https://co.id', None), ('https://go.com', 'go.com'), ('https://notacme.com', 'notacme.com'), ('acme.com', None), (None, None)):
+            self.assertEqual(site(url), expected, url)
 
-    def test_a_name_ending_in_x_is_not_the_site_x(self):
-        for website, status in (('https://www.acmebox.com', 'same_site'), ('https://x.com/acmebox', 'no_website'), ('https://uk.linkedin.com/acmebox', 'no_website'),
-                                ('https://www.glassdoor.co.uk/acmebox', 'no_website')):
-            get, _ = pages({'https://jobs.ashbyhq.com/acmebox': f'{{"publicWebsite":"{website}"}}'})
-            self.assertEqual(check('ashby', 'acmebox', ('https://www.acmebox.com/',), get_bytes=get).status, status, website)
 
-    def test_another_company_with_the_same_name_does_not_stop_the_search(self):
-        get, calls = pages({'https://jobs.ashbyhq.com/acme': '{"publicWebsite":"https://acme.com"}',
-                            'https://jobs.ashbyhq.com/acmeai': '{"publicWebsite":"https://acme.ai"}', 'https://jobs.lever.co/acme': 429})
-        out = find_boards('Acme', SITE, get_bytes=get)
-        self.assertEqual([(g.provider, g.board, g.status) for g in out],
-                         [('ashby', 'acme', 'other_site'), ('ashby', 'acmeai', 'same_site'), ('lever', 'acme', 'unreadable')])
-        self.assertEqual(len(calls), 3)
-        with self.assertRaises(ValueError):
-            find_boards('Acme', '', get_bytes=get)
+class PacerTests(unittest.TestCase):
+    def test_runs_share_one_delay_per_host_and_a_refusal_ends_it(self):
+        now, sent, lock = [0.0], [], threading.Lock()
+
+        class Inner:
+            def fetch(self, url, **_):
+                with lock:
+                    sent.append((url, now[0]))
+                now[0] += .25
+                return Response(429 if url.endswith('/stop') else 200, {'headers': [], 'omitted_names': []}, b'', True, None)
+
+        def sleep(seconds):
+            now[0] += seconds
+        pacer = HostPacer(Inner(), clock=lambda: now[0], sleep=sleep)
+        get = lambda url, deadline=99: pacer.fetch(url, byte_limit=1, deadline=deadline)
+        get('https://a.example/1'), get('https://b.example/1'), get('https://a.example/2')
+        self.assertEqual([t for _, t in sent], [0, .25, 1.25])
+        self.assertEqual(get('https://a.example/3', deadline=now[0] + .5).reason, 'time_limit')
+        self.assertEqual(get('https://a.example/stop').status, 429)
+        self.assertEqual((get('https://a.example/4').reason, len(sent)), ('host_refused', 4))
+        self.assertEqual(get('https://b.example/2').status, 200)

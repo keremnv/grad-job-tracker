@@ -70,10 +70,18 @@ def host(value):
     return urlsplit(value).hostname.removeprefix("www.").lower() if value else None
 
 
+# Endings with two labels, and services where each subdomain is somebody else's site. Country endings such as co.uk or com.sg follow a rule instead.
+SECOND_LEVEL = frozenset("ac co com edu go gob gov gouv ne net or org".split())
+SUFFIXES = frozenset("""ltd.uk plc.uk me.uk nhs.uk sch.uk police.uk uk.com eu.com github.io gitlab.io pages.dev netlify.app vercel.app webflow.io
+    framer.website framer.app wixsite.com squarespace.com wordpress.com blogspot.com notion.site myshopify.com carrd.co azurewebsites.net herokuapp.com
+    web.app firebaseapp.com hs-sites.com substack.com weebly.com teamtailor.com""".split())
+
+
 def site(value):
-    """A website's host without www; a careers or jobs host directly beside it is the same site."""
-    value = host(value)
-    return value.removeprefix("careers.").removeprefix("jobs.") if value else None
+    """The registered domain of a website: careers.example.co.uk and corporate.example.co.uk are both example.co.uk."""
+    parts = (host(value) or "").split(".")
+    keep = 3 if ".".join(parts[-2:]) in SUFFIXES or len(parts[-1]) == 2 and parts[-2:-1] and parts[-2] in SECOND_LEVEL else 2
+    return ".".join(parts[-keep:]) if len(parts) >= keep else None
 
 
 def _text(value):
