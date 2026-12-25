@@ -352,3 +352,10 @@ See the [ordered continuation](ontology/IMPLEMENTATION_STATUS.md) for
 qualification, recovery, identity, acquisition coverage, and extraction and
 retrieval quality. These decisions extend rather than reopen the earlier
 architecture.
+
+## M6d · Discovery yield · 25 December 2026
+
+[Decision record](ontology/m6/DECISIONS_M6D.md), decisions 1 to 26 with evidence; [handover](ontology/m6/HANDOVER.md). Three change earlier positions:
+keyword rules replace Jev as the default link ranking, because Jev found no more boards (133 against 131 of 229), and Jev stays optional.
+A board's address may be guessed from an employer's name and website, but the name is never evidence: the board's own page must link back to that website, and review is still
+required before routing. There will be no browser rendering on the server; the earlier Playwright fallback is not planned for discovery. Production is unchanged.

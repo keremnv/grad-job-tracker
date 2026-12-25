@@ -1,7 +1,7 @@
 # M6d decision log: finding more recruitment sources
 
 Work on `feat/m6d-discovery-yield`, from `348a88e`. The owner lifted the model and cost approval rule for the night of 24–25 December 2026 and allowed
-free choice of experiments. Still not allowed: production changes, merging, deployment, activation and schedule changes.
+free choice of experiments. Decisions 20 to 26 followed on 25 December, on the owner's instruction. Still not allowed: production changes, merging, deployment, activation and schedule changes.
 
 ## Summary, 25 December 2026
 
@@ -20,6 +20,9 @@ free choice of experiments. Still not allowed: production changes, merging, depl
 - **Who this describes:** employers hiring in the UK that use Ashby or Lever, mostly technology companies. Every known board in pilots 3 and 4 was on one of those two; Greenhouse, Workable and Workday were tested on only a few employers. It says nothing
   about employers with no such board. The list may be out of date, and boards that have since moved count as misses.
 - **Totals for pilots 2 to 4:** 2,311 live requests, $0.057 of model use. Nothing activated; monitored tables unchanged.
+
+**Guess-and-check, added later that day (pilot 5):** on 173 more unseen employers, guessing the board's address and requiring a link back confirmed the known board
+for **127 in the live run, and 147 once two faults in reading websites were fixed**. It recovers 72 of the 90 boards the crawler missed, including 26 of the 29 hidden by JavaScript.
 
 | # | Decision | Why | Evidence |
 | --- | --- | --- | --- |
@@ -134,15 +137,47 @@ Alternatives not chosen now: reading script files as text (never saved, so untes
 - **Limits of the sample:** every known board is on Ashby or Lever, so this cannot say how often an employer picked at random would be found. Names in the list may partly come from
   the boards themselves, so the result from the website's name alone is reported too.
 
+### Pilot 5 result, 25 December 2026
+
+| | Live run, as designed | Saved pages re-read after decisions 25 and 26 |
+| --- | ---: | ---: |
+| **U, never used before: known board confirmed** | **127 of 173 (73%)** | **147 of 173 (85%)** |
+| U, from the website's name alone | 105 | 124 |
+| S and T, missed by the crawler: known board confirmed | 69 of 90 | 72 of 90 |
+
+- **Not confirmed in U (26):** 15 have a name the rules do not produce; 11 boards no longer exist (404), so the list is out of date there.
+- **Crawler and guessing together on S and T:** 110 + 72 = 182 of 200. The rules were made while looking at these employers, so U is the better guide.
+- **Recovered misses by cause:** JavaScript 26 of 29, no careers link 13 of 16, robots.txt 12 of 16, address present but unread 9 of 12, careers link unread 6 of 8, first page refused 6 of 9.
+- **Wrong matches: none among 221 confirmed boards.** Two were not in the list and belong to the same employers (U026, U050). Ten guesses found a board naming another website and were
+  refused: mostly other companies of the same name, but S017 and U060 look like the same group on another domain, so the test can also refuse a right board.
+- **Requests:** 1,911 of 2,000, with 7 for the first look and 56 to ask again where the answer was unclear. Closest two requests to one host: 1.2 s. No refusals. 20 Lever requests failed in
+  transit; all were answered on the second try. Stopping at the first match would need about 5 requests per employer instead of 7.
+
+**What this does not show**
+- **The wrong-match rate is not independently proven.** The list has websites only for providers whose boards publish one, so its website column was probably copied from the boards. Agreement
+  between the two is then expected. The independent evidence is smaller: of 38 monitored Ashby and Lever boards with a separately recorded website, the rules produce 37 names, and all
+  26 with a recorded board website link to the right employer. Those boards were already accepted once, which also favours them.
+- The 147 comes from re-reading pages after seeing the failures. It has not been repeated on new employers.
+- Every employer here has an Ashby or Lever board. How often an employer picked at random would be found is unknown. Greenhouse, Workable, Workday and Lever's EU site are not guessed.
+
+| # | Decision | Why |
+| --- | --- | --- |
+| 25 | Hosts are compared as whole domains when skipping social and job-board sites | `x.com` was matched inside any host that ends that way, such as an invented `acmebox.com`, so companies whose name ends in x were refused (6 in pilot 5). The fault was in the existing identity checker and affected the crawler's ownership check too |
+| 26 | A website given as `http://` or without a scheme is read as `https://` | Many Lever boards still link that way and were reported as naming no website. Only https is ever fetched |
+
+## Settled
+
+- **Keyword ranking is the default** (decision 20).
+- **No browser on the server** (owner: no more compute). Guessing covers most of that gap.
+
 ## For the owner to decide
 
-1. **Use keyword scores by default?** Recommended: same yield, no cost, no outside service. The scorer is still only in the pilot runner.
-2. **Render JavaScript pages?** It is now the largest cause of misses (29 of the 90 in pilots 3 and 4). It means running a browser, away from the 2 GB production host.
-3. **May `same_site` replace manual review for routing?** The evidence is good but comes from 86 boards.
+1. **May `same_site` replace manual review for routing?** Not yet recommended: see the limits of pilot 5. A test on employers whose websites come from an unrelated source would settle it.
 
 ## Known limits
 
 - Boards listed in an investor's or customer's page become candidates; only review or decision 18 stops them.
+- A guess is recorded as an `agent` claim with the page's digest and quote; the page itself is not stored.
 - `own_job_list` is recorded but nothing collects jobs from it yet. It appeared at 4 of the 229 employers.
 - The keyword run reuses pages fetched moments earlier, so it had the same chances but was not timed.
 - The production host, real owner rows and the identity-branch merge remain as described in the M6c report.

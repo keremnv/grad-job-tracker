@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 from jobwatch import feeds
 from .board_addresses import from_url
-from .directory_discovery import MAX_SITE_BYTES, _extract_official_website_from_hosted_html, _hosted_board_url
+from .directory_discovery import MAX_SITE_BYTES, _hosted_board_url, _official_website_link
 from .employer_seeds import site
 
 PROVIDERS = ("ashby", "lever")  # both answer 404 for a missing board and name the employer's website in plain HTML
@@ -50,13 +50,11 @@ def check(provider, board, websites, *, get_bytes):
     address = from_url(provider, final)
     if status != 200 or address is None or address.board.lower() != board.lower() or address.region != "global":
         return Guess(status="unreadable", **result)
-    html = body.decode("utf-8", "replace")
-    found = _extract_official_website_from_hosted_html(html)
+    found, quote = _official_website_link(body.decode("utf-8", "replace"))
     if not found:
         return Guess(status="no_website", **result)
-    quote = found if found in html else found.replace("/", r"\/")
     same = site(found) in {site(w) for w in websites} - {None}
-    return Guess(status="same_site" if same else "other_site", website=found, quote=quote if quote in html else "", **result)
+    return Guess(status="same_site" if same else "other_site", website=found, quote=quote, **result)
 
 
 def find_boards(name, website, *, get_bytes, hosts=(), providers=PROVIDERS):
