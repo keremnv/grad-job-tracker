@@ -5,12 +5,21 @@ from jobwatch.discovery.directory_discovery import _html_corroborates_board, ver
 
 
 class AddressTests(unittest.TestCase):
+    def test_older_and_part_company_addresses(self):
+        self.assertEqual(from_url('smartrecruiters', 'https://careers.smartrecruiters.com/AcmeResorts/north-coast').board, 'AcmeResorts')
+        for provider, url in (('smartrecruiters', 'https://jobs.smartrecruiters.com/AcmeResorts/north-coast'), ('smartrecruiters', 'https://careers.smartrecruiters.com/a/b/c'),
+                              ('workable', 'https://www.workable.com/jobs/about'), ('workable', 'https://help.workable.com/hc/en-us'), ('workable', 'https://acme.workable.com/'),
+                              ('workable', 'https://a.b.workable.com/jobs/1')):
+            self.assertIsNone(from_url(provider, url), url)
+
     def test_exact_provider_scope(self):
         examples = [
             ('greenhouse', 'https://job-boards.eu.greenhouse.io/acme/jobs/123', 'acme', 'eu'),
             ('ashby', 'https://jobs.ashbyhq.com/acme/abcd-1234', 'acme', 'global'),
             ('lever', 'https://jobs.eu.lever.co/acme/abcd-1234/apply', 'acme', 'eu'),
             ('workable', 'https://apply.workable.com/acme/j/1AB23/', 'acme', 'global'),
+            ('workable', 'https://acme-ltd.workable.com/jobs/6289', 'acme-ltd', 'global'),
+            ('workable', 'https://acme-ltd.workable.com/jobs/6289/candidates/new', 'acme-ltd', 'global'),
             ('workday', 'https://acme.wd3.myworkdayjobs.com/en-US/Graduate/job/London/Role_123-1', 'acme.wd3.Graduate', 'global'),
             ('smartrecruiters', 'https://jobs.smartrecruiters.com/Acme/123-Role', 'Acme', 'global'),
         ]

@@ -133,12 +133,26 @@ class CrawlerTests(unittest.TestCase):
 
     def test_robots_failed_closed_and_budget_includes_robots(self):
         for robots in (response('Blocked',status=403),response('',status=302,redirect=ROOT+'other'),
-                       response('<html>challenge</html>','text/html'),response('User-agent: *\nCrawl-delay: 10','text/plain')):
+                       response('<html>challenge</html>','text/html'),response('User-agent: *\nCrawl-delay: 11','text/plain'),
+                       response('User-agent: *\nCrawl-delay: 5\nRequest-rate: 1/60','text/plain')):
             _,s,t=run({ROBOTS:robots})
             self.assertEqual(t.calls,[ROBOTS])
             self.assertTrue(s.final[1])
         _,_,t=run({ROBOTS:response('',status=404)},p=plan(request_limit=1))
         self.assertEqual(t.calls,[ROBOTS])
+
+    def test_a_requested_delay_is_kept_and_shared(self):
+        from jobwatch.discovery.focused_http import HostPacer
+        clock,sent=FakeClock(),[]
+        inner=Transport({ROBOTS:response('User-agent: *\nCrawl-delay: 10','text/plain'),ROOT:response('<a href="/careers">Careers</a>'),CAREERS:response('x')})
+        class Timed:
+            def fetch(self,url,**k):
+                sent.append(clock())
+                return inner.fetch(url,**k)
+        pacer=HostPacer(Timed(),clock=clock,sleep=clock.sleep)
+        for _ in range(2):  # the second run asks for robots.txt again and must already wait
+            Crawler(plan(),Recorder(),pacer,Ranker(),clock=clock,sleep=clock.sleep).run()
+        self.assertEqual([round(b-a) for a,b in zip(sent,sent[1:])],[10]*5)
 
     def test_same_host_redirect_counts_and_respects_robots(self):
         pages={ROBOTS:response('',status=404),ROOT:response('',status=302,redirect=CAREERS),

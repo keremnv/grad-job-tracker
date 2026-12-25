@@ -362,8 +362,8 @@ required before routing. There will be no browser rendering on the server; the e
 
 ## M6e · One discovery run and an independent assessment · 25 December 2026
 
-[Decision record](ontology/m6/DECISIONS_M6E.md), 27 to 42, each marked approved, built or proposed. Built, not deployed: crawling, board checks and guessing share one plan, budget and evidence store; guesses come last;
+[Decision record](ontology/m6/DECISIONS_M6E.md), 27 to 49, each marked approved, built or proposed. Built, not deployed: crawling, board checks and guessing share one plan, budget and evidence store; guesses come last;
 finding one board does not end the default run; evidence is reported for each direction, and one-way evidence never activates a source.
 
-**Proposed, not decided:** pause extraction, entity resolution and new claim types; require a writer and a reader for every new table; port the identity branch's review tiers instead of merging it; choose the next provider
-from an [independent evaluation](ontology/m6/INDEPENDENT_EVALUATION.md); bring the ontology chain into `main` in reviewed steps. Reasons: [assessment](ontology/m6/ASSESSMENT_M6E.md).
+**Proposed, not decided:** pause extraction, entity resolution and new claim types; require a writer and a reader for every new table; port the identity branch's review tiers instead of merging it; add Teamtailor next, as
+the [independent evaluation](ontology/m6/INDEPENDENT_EVALUATION.md) suggests; consider routing boards proven both ways without review; bring the ontology chain into `main` in reviewed steps. Reasons: [assessment](ontology/m6/ASSESSMENT_M6E.md).

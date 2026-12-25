@@ -25,15 +25,27 @@ One-way evidence never activates a source (29 November). No browser on the serve
 
 Removed: `register_board_guess`, `crawl_board_match`, `find_boards` and `pilot_guess.py`, all replaced by the above. They remain at `43d8f6b`, which reproduces pilot 5. No migration was needed.
 
+### Added after the live evaluation
+
+| # | Decision | Why |
+| --- | --- | --- |
+| 43 | A `64:ff9b::/96` address is judged by the IPv4 address inside it | IPv6-only networks use it for ordinary sites. A private address inside is still refused |
+| 44 | When five different sites in a row do not answer, the shared pacer stops everything and the runs end as failed, `connection_lost` | An outage had been stored as 185 finished searches |
+| 45 | A run that never read the employer's site ends as `site_unreadable` | "Finished, nothing found" was untrue |
+| 46 | A delay of up to 10 s requested in robots.txt is kept, in the run and across runs. Longer ones still end it | Largest single cause of unread sites: 11 of 41. More polite, not less |
+| 47 | Two more address forms for Workable and SmartRecruiters | 3 of 51 known boards were linked but not recognised |
+| 48 | Guessing stays off by default for large employers | 0 of 74 confirmed, for 36% of the requests |
+
 ## Proposed
 
 | # | Proposal | Main reason |
 | --- | --- | --- |
-| 37 | Run the live evaluation: 204 employers, at most 3,000 requests | The only way to measure coverage and wrong matches on new employers |
+| 37 | *Approved and done, 25 December.* Live evaluation: 204 employers, at most 3,000 requests | [Results](INDEPENDENT_EVALUATION.md#part-2-results) |
 | 38 | Port the identity branch's tiers, review queue and retry rules as migration 0024 or later; drop its fetcher; retire the branch | Its fetching is now covered, and it conflicts in four files |
-| 39 | Choose the next provider, or a general reader for `JobPosting` pages, from the live result | The earlier ranking came from job-board data |
+| 39 | Add Teamtailor next; study employers' own vacancy pages as a separate experiment | Teamtailor leads in both independent samples. Own pages are more common, but only 3 of about 14 carry `JobPosting` data |
 | 40 | Pause M5 backfill, new claim types and entity resolution | Little to extract or join yet, and nothing reads the results |
 | 41 | A new table needs a writer and a reader in the same change | 13 of 48 ontology tables have no writer, none has a reader |
+| 49 | Let `both_ways` boards be routed without manual review. Activation keeps its own checks | 14 of 14 right live, 64 of 64 offline by the website rule. A small sample, so the owner may prefer to wait |
 | 42 | Bring the ontology chain into `main` through several reviewed pull requests, without deployment | Unmerged work was built twice |
 
 ## Engineering checks, not validation

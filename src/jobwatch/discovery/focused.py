@@ -22,6 +22,7 @@ from jobwatch.postgres.acquisition_http import CaptureError, single
 
 POLICY='jev-target-hub-focused-v2'
 KEYWORD_POLICY='keyword-target-hub-focused-v1'
+MAX_CRAWL_DELAY=10.0  # seconds; common on large sites, and about ten pages in a default run
 BOARD_REASONS=('listed_website','listed_name','guessed_name','operator')
 BOARD_ROBOTS=frozenset('https://'+h+'/robots.txt' for h in ('jobs.ashbyhq.com','jobs.lever.co','jobs.eu.lever.co'))
 GOAL='Find UK graduate software engineering, data and AI job listings and early careers application portals.'
@@ -395,6 +396,7 @@ class Crawler:
         self.frontier,self.seen=[],{plan.seed}
         self.sequence=0
         self.blocked=set()
+        self.slower={}
         self.read,self.low=set(),0
         self.listed=False
         self.checked,self.named={},set()
@@ -412,7 +414,7 @@ class Crawler:
         host=urlsplit(url).hostname
         if host in self.blocked or host in getattr(self.transport,'refused',()):
             return None,None
-        delay=max(0,self.plan.delay_seconds-(self.clock()-self.last.get(host,-1e9)))
+        delay=max(0,max(self.plan.delay_seconds,self.slower.get(host,0))-(self.clock()-self.last.get(host,-1e9)))
         if self.clock()+delay>=self.deadline:
             return None,None
         if delay:
@@ -459,10 +461,12 @@ class Crawler:
                     if '<html' in text.lower() or '<!doctype' in text.lower():
                         raise ValueError()
                     policy=Robots(text,ROBOTS_AGENT)
-                    # Fail closed for requested delays outside this bounded plan.
-                    if (policy.crawl_delay is not None and policy.crawl_delay>self.plan.delay_seconds
-                            or policy.request_rate):
+                    # A requested delay is kept; one too long for a bounded run, or any other rate rule, ends it.
+                    if policy.request_rate or (policy.crawl_delay or 0)>MAX_CRAWL_DELAY:
                         policy=None
+                    elif (policy.crawl_delay or 0)>self.plan.delay_seconds:
+                        self.slower[host]=policy.crawl_delay
+                        getattr(self.transport,'slower',{})[host]=policy.crawl_delay
                 except (ValueError,UnicodeError,CaptureError):
                     policy=None
             self.robots[host]=policy

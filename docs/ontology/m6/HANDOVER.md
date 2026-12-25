@@ -2,7 +2,7 @@
 
 For the next agent. 25 December 2026, branch `feat/m6e-unified-discovery`, based on `feat/m6d-discovery-yield` (`43d8f6b`). Not merged, not deployed.
 
-**Read in this order:** `AGENTS.md`, this page, [decisions 27 to 42](DECISIONS_M6E.md) with their status, then the [assessment](ASSESSMENT_M6E.md) for priorities. Background: [M6d decisions and pilots](DECISIONS_M6D.md).
+**Read in this order:** `AGENTS.md`, this page, [decisions 27 to 49](DECISIONS_M6E.md) with their status, then the [assessment](ASSESSMENT_M6E.md) for priorities. Background: [M6d decisions and pilots](DECISIONS_M6D.md).
 Add to the records; do not rewrite old entries, mark them replaced.
 
 ## What exists now
@@ -35,20 +35,20 @@ Every page is stored with exact quotes. `board_evidence` then says, for each boa
 
 ## Next step
 
-**The live evaluation** is ready and waits for approval: [protocol](INDEPENDENT_EVALUATION.md), `eval_live.py`. After approval, write the approval file, then `start`, `run`, `report`, and judge `judge.json` by hand. It decides which job system to add next
-and whether routing without review can be proposed. The runner was tested end to end with invented sites only.
+The live evaluation is done: [results](INDEPENDENT_EVALUATION.md#part-2-results). Discovery works where we can read the board (18 of 19 at Ashby and Lever, no wrong match), but only 3% of random large employers have a board we handle.
 
-Then follow the order in the [assessment](ASSESSMENT_M6E.md).
+The owner has open choices: Teamtailor as the next provider, routing `both_ways` without review, and splitting this chain into pull requests for `main`. See proposals 38 to 42 and 49 in the [decisions](DECISIONS_M6E.md) and the order in the
+[assessment](ASSESSMENT_M6E.md).
 
 ## Not proven
 
-- Coverage and wrong matches on new employers. Offline, 64 of 64 boards naming the same website were right.
-- That one run finds as much live as on saved pages.
+- Recall after the fixes that followed the live test (decisions 46 and 47); only checked on stored pages and on the affected sites.
+- A wrong-match rate below about 14%: 23 of 23 live is a small sample.
 - Only Ashby and Lever board pages are read. Greenhouse, Workable, SmartRecruiters and Workday boards can be `site_only` at best.
 
 ## Checking the work
 
-- Offline: `PYTHONPATH=src python -m unittest discover -s tests -p 'test_*.py'` (483 pass).
+- Offline: `PYTHONPATH=src python -m unittest discover -s tests -p 'test_*.py'` (488 pass).
 - Database: `scripts/test_postgres.sh`, disposable containers only (268 run, 2 need a real model and are skipped).
 - Offline evaluation: `eval_independent.py`. Pilots 1 to 4: `pilot_m6c.py`, `pilot_m6d.py`; pilot 5: `pilot_guess.py` at `43d8f6b`.
-- Private results on the owner's machine under `.local-reports/`: `m6c` to `m6g` (pilots 1 to 5), `m6h` (offline evaluation, advert counts, replay), `m6i` (sample for the live evaluation).
+- Private results on the owner's machine under `.local-reports/`: `m6c` to `m6g` (pilots 1 to 5), `m6h` (offline evaluation, advert counts, replay), `m6i` and `m6j` (live evaluation, with database dumps).

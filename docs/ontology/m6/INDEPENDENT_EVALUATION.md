@@ -1,6 +1,6 @@
 # Independent evaluation of board discovery
 
-25 December 2026. Part 1 is done, offline. **Part 2 needs the owner's approval; no request has been made.**
+25 December 2026. Part 1 used saved data. Part 2 was run live the same day with the owner's approval; [results](#part-2-results).
 
 Earlier pilots drew employers and websites from job-board data, so agreement between the two was partly built in. Here employers and websites come from elsewhere. Pilot 5's 147 of 173 after fixes, and all replays,
 are engineering checks and are not used as evidence below.
@@ -49,7 +49,7 @@ Another 245 guessed names hit a board whose website is unknown (108 of them at G
 
 **Reading:** guessing works about as well as in the pilots, but for large employers it hardly matters, because so few use Ashby or Lever. Provider coverage is the limit there, not search skill.
 
-## Part 2: live test, fixed before the first request
+## Part 2: live test, plan fixed before the first request
 
 **Questions, kept apart**
 
@@ -83,3 +83,62 @@ Disposable database without network. Nothing is registered, routed or activated.
 4. Recall below 60% in the known group: fix the largest failure mode before adding providers.
 
 **What it still cannot show:** small groups give wide margins (about ±11 points for 80 employers). Known boards come from saved postings, so employers that post rarely are missing. "Nothing found" does not mean no jobs.
+
+## Part 2 results
+
+179 of 204 employers were tested. The other 25, spread at random over the groups, did not fit under the request limit. The run made 2,833 of 3,000 requests, kept at least 1.0 s between requests to a host, and registered, routed and
+activated nothing.
+
+| Measure | Result | 95% range |
+| --- | --- | --- |
+| **Recall,** known boards | 26 of 51 (51%) | 38 to 64% |
+| at Ashby and Lever | 18 of 19 (95%); the missing board no longer exists | 75 to 99% |
+| at Workable and SmartRecruiters | 8 of 32 (25%) | 13 to 42% |
+| **Precision,** boards that name the employer's website | 23 of 23 right; 14 of them proven both ways | 86 to 100% |
+| **Coverage,** large employers: a board we handle | 2 of 74 (3%) | 1 to 9% |
+| Large employers: another job system | 11 of 74 (15%) | 9 to 25% |
+| Coverage, technology firms: a board we handle | 3 of 33 (9%) | 3 to 24% |
+| **Cost** | 14 requests and 1.9 MB per employer on average; median 11 requests | |
+
+**Misleading names.** For the collision group, 16 existing boards with the employer's likely name were read. 13 belong to other companies, 3 to the right one under another domain. All 16 name another website, so none was accepted.
+A name alone would have been wrong 13 times out of 16.
+
+**Guessing** confirmed 7 known boards the crawl could not reach, and 2 boards at technology firms, but **none for 74 large employers**, where it took 36% of the requests.
+
+**Why boards were missed or sites not read**
+
+| Cause | Employers |
+| --- | ---: |
+| Site could not be read | 41 of 179 |
+| - asks for 3 to 10 s between pages, which the crawler treated as a refusal | 11 |
+| - robots.txt redirects to an address outside the site | 8 |
+| - refused: robots.txt or first page answers 403 | 9 |
+| - no answer, moved, error or robots rule | 13 |
+| Board linked, but in an address form we did not recognise | 3 known boards |
+| Employer has moved to another provider since the data was collected | 1 (its new boards were found) |
+
+**Large employers that run their own vacancy pages:** 6 of 74 were detected; by hand about 14. Only 3 carry standard `JobPosting` data.
+
+### What the results decide
+
+| Rule fixed beforehand | Outcome |
+| --- | --- |
+| 1. Wrong boards among `both_ways` | None in 14. Automatic *routing* of `both_ways` can be proposed to the owner; 14 is a small number |
+| 2. Guessing under 2% for large employers | 0 of 74. It stays off by default for them |
+| 3. Next provider | Teamtailor is linked most often (4 of 74, 5%, and 2 technology firms). Own vacancy pages are more common, which by the rule puts a general reader first, **but the reader I had in mind relies on `JobPosting` data that most of them lack.** Proposed instead: Teamtailor first, own pages as a separate experiment |
+| 4. Recall under 60% | Yes, 51%. The largest causes were fixed first, below |
+
+### Fixed after the test
+
+- **Address forms:** `name.workable.com/jobs/...` and `careers.smartrecruiters.com/Name/part`. Re-reading the stored pages finds the 3 known boards, which would make recall 29 of 51. An engineering check, not a new result.
+- **Requested delays** up to 10 s are now kept instead of ending the run. Checked live on the 11 affected sites with 96 of the remaining
+  requests (2,929 in all): every site could be read, and 3 boards were found at 2 employers. None was a board we knew of, so recall is unchanged.
+
+### What went wrong during the test
+
+1. **First start stopped by hand after 198 requests.** The test network wraps IPv4 addresses in `64:ff9b::` IPv6 addresses, and the public-address check refused them. The wrapped address now decides. The stored send time was also taken before the wait
+   for a host; it is now taken after.
+2. **The connection dropped two minutes into the second start.** 185 runs were stored as completed searches that found nothing. They were set aside and repeated. A lost connection now stops the work, and a run that never read the site ends as `site_unreadable`.
+3. The limit counts the 198 requests of the first start, but not 564 attempts that failed inside the test machine and were never sent.
+
+**Limits:** one reviewer, judging by name and website. Truth can be out of date. The known group leans towards employers whose postings name a website. "Large employers" are UK employers that publish a gender pay gap link.

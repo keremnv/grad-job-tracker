@@ -96,12 +96,17 @@ def from_url(provider, url, *, posting=False):
             board = parts[0]
         elif len(parts) == 1 and not posting and parts[0] != "j":
             board = parts[0]
+    elif provider == "workable":
+        # The older form names the board in the host; other hosts of the service have no numbered jobs.
+        m = re.fullmatch(r"([a-z0-9][a-z0-9-]{0,62})\.workable\.com", host)
+        if m and len(parts) in (2, 4) and parts[0] == "jobs" and parts[1].isdecimal() and parts[2:] in ([], ["candidates", "new"]):
+            board = m[1]
     elif provider == "smartrecruiters":
         if host in ("jobs.smartrecruiters.com", "www.smartrecruiters.com", "careers.smartrecruiters.com"):
             if len(parts) == 2 and re.fullmatch(r"[0-9]+(?:-[^/]+)?", parts[1]):
                 board = parts[0]
-            elif len(parts) == 1 and not posting:
-                board = parts[0]
+            elif not posting and (len(parts) == 1 or len(parts) == 2 and host.startswith("careers.")):
+                board = parts[0]  # careers.smartrecruiters.com/Company/part-of-company
         elif not posting and host == "api.smartrecruiters.com":
             if len(parts) == 4 and parts[:2] == ["v1", "companies"] and parts[3] == "postings":
                 board = parts[2]

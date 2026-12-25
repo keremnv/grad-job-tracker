@@ -48,7 +48,7 @@ class HostPacer:
     def __init__(self,inner,delay=1.0,*,clock=time.monotonic,sleep=time.sleep):
         self.inner,self.delay,self.clock,self.sleep=inner,delay,clock,sleep
         self.guard,self.hosts,self.refused=threading.Lock(),{},set()
-        self.silent,self.offline,self.last_answer=set(),False,clock()
+        self.silent,self.offline,self.last_answer,self.slower=set(),False,clock(),{}  # slower: host -> seconds its robots.txt asks for
 
     @contextmanager
     def turn(self,url,deadline):
@@ -57,7 +57,7 @@ class HostPacer:
         with self.guard:
             slot=self.hosts.setdefault(host,[threading.RLock(),float('-inf')])
         with slot[0]:
-            wait=max(0,self.delay-(self.clock()-slot[1]))
+            wait=max(0,max(self.delay,self.slower.get(host,0))-(self.clock()-slot[1]))
             reason='connection_lost' if self.offline else 'host_refused' if host in self.refused else 'time_limit' if self.clock()+wait>=deadline else None
             if reason is None and wait:
                 self.sleep(wait)

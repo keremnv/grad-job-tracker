@@ -4,7 +4,7 @@
 
 ## Summary
 
-The evidence layer and discovery are sound. The larger risks are elsewhere: a lot of finished work that nothing uses, and records spread over branches. Three things matter most, in this order:
+The evidence layer and discovery are sound. The larger risks are elsewhere: a lot of finished work that nothing uses, and records spread over branches. Three things matter most, in this order (updated after the live test):
 
 1. **Bring the finished work into `main` in reviewed steps.** None of it is there.
 2. **Cover the job systems that large employers use.** That limits reach more than search does.
@@ -17,9 +17,9 @@ The evidence layer and discovery are sound. The larger risks are elsewhere: a lo
 | Recovery with real owner rows, the scheduled backup and the 2 GB host is untested | Any production rollout | Earlier reports. Rehearsals used public tables and synthetic owner rows |
 | Ontology work is unmerged: 225 files and about 31,700 added lines before this branch | Rollout, and everyone who starts from `main` | Measured |
 | No single place says which employer a board belongs to | Automatic activation only | Three candidates: `discovery_outcomes.employer`, `discovered_boards.employer_id`, `sources.employer_id` |
-| Wrong-match rate on new employers | Routing without review | Offline 0 wrong of 64. Live test prepared |
+| Wrong-match rate on new employers | Routing without review | 0 wrong of 64 offline and 0 of 23 live. The owner decides |
 
-Nothing above blocks development. **Can go ahead independently:** the live evaluation, more job systems, employers' own job pages, a sponsorship field. **Can wait:** M5 extraction, entity resolution, new claim types.
+Nothing above blocks development. **Can go ahead independently:** more job systems, employers' own job pages, a sponsorship field. **Can wait:** M5 extraction, entity resolution, new claim types.
 
 ## Area by area
 
@@ -35,7 +35,9 @@ Nothing above blocks development. **Can go ahead independently:** the live evalu
 
 - Ashby and Lever cover at least 0.7% of large employers and 6% of young technology firms. Of 514 large employers with postings in the data, 252 use only systems we cannot read (all measured, [details](INDEPENDENT_EVALUATION.md)).
 - An earlier study ranked Oracle, SmartRecruiters and SuccessFactors first, but its employers came from job-board data. In the independent population Teamtailor and SuccessFactors lead, and Oracle is sixth.
-- **Hypothesis:** many career pages carry standard `JobPosting` data for search engines, so one general reader might replace several provider adapters. The crawler already records such pages. The live test will count them before anyone builds either.
+- **The live test agrees:** only 2 of 74 random large employers had a board we handle, 11 another system, and about 14 their own vacancy pages.
+- I expected one general reader for standard `JobPosting` data to replace several adapters. **The test does not support that:** 3 of those 14 carry it. Teamtailor is the better next step.
+- Most large employers' vacancies will stay out of reach for some time. For them, lists from job sites or manual leads may be worth more than further crawling (hypothesis).
 
 ### M5 extraction: defer, with one exception
 
@@ -77,8 +79,8 @@ Mostly. Decisions have reasons and evidence, and failed ideas are kept. Weak poi
 
 ## Proposed order
 
-1. Live evaluation (prepared, up to 3,000 requests, no model cost).
-2. Split this chain into reviewable pull requests for `main`, with no deployment.
+1. Split this chain into reviewable pull requests for `main`, with no deployment.
+2. A Teamtailor adapter, after checking its feed and terms.
 3. Identity tiers and one authority for board ownership (0024).
-4. The provider or general page reader that the evaluation points to.
+4. An experiment on employers' own vacancy pages.
 5. Recovery rehearsal with owner rows, then a rollout plan.
