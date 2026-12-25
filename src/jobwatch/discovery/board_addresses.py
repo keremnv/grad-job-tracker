@@ -45,6 +45,8 @@ def from_url(provider, url, *, posting=False):
             site = workday.parse_board(board)
             if posting:
                 workday.job_link(url, site)
+            elif len(parts) == 2 and parts[1] in ("userHome", "login"):
+                pass  # candidate sign-in page of an exactly named career site
             elif len(parts) != 1:
                 # A directory can itself hold a posting URL; validate it.
                 workday.job_link(url, site)
@@ -57,7 +59,7 @@ def from_url(provider, url, *, posting=False):
         }
         if host in hosts:
             region = hosts[host]
-            if len(parts) == 2 and parts == ["embed", "job_board"] and not posting:
+            if parts in (["embed", "job_board"], ["embed", "job_board", "js"]) and not posting:
                 values = parse_qs(u.query).get("for", [])
                 board = values[0] if len(values) == 1 else None
             elif len(parts) == 3 and parts[1] == "jobs" and re.fullmatch(r"[0-9]+", parts[2]):

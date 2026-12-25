@@ -171,7 +171,7 @@ class Store:
             positions.append(page.jobposting[0])
         offsets=_html_offsets(text,positions)
         doc=key('focused-html',capture,digest)
-        operation=key('transformation','focused-html-anchor-projection-v1')
+        operation=key('transformation','focused-html-anchor-projection-v2')
         execution=key('execution',doc,operation)
         with c.transaction():
             self.running()
@@ -179,7 +179,7 @@ class Store:
               WHERE captured_representation_id=%s AND run=%s""",(capture,self.rid)).fetchone()
             if not row or row['payload']!=digest or row['completeness']!='complete':
                 raise CaptureError('invalid_document_capture')
-            c.execute("""INSERT INTO jobwatch.transformations VALUES (%s,'focused-html-anchor-projection','v1')
+            c.execute("""INSERT INTO jobwatch.transformations VALUES (%s,'focused-html-anchor-projection','v2')
                    ON CONFLICT(transformation_id) DO NOTHING""",(operation,))
             c.execute('INSERT INTO jobwatch.transformation_executions VALUES (%s,%s,clock_timestamp())',(execution,operation))
             c.execute('INSERT INTO jobwatch.execution_input_captures VALUES (%s,%s)',(execution,capture))
@@ -193,8 +193,8 @@ class Store:
                 start,end=_exact_span(text,offsets[(link.line,link.column)],link.quote)
                 c.execute("""INSERT INTO jobwatch.evidence_locators
                   (evidence_locator_id,document,field_path,exact_quote,path_scheme,start_offset,end_offset,offset_unit)
-                  VALUES (%s,%s,%s,%s,'html_anchor_ordinal',%s,%s,'unicode_codepoint')""",
-                  (loc,doc,str(link.ordinal),link.quote,start,end))
+                  VALUES (%s,%s,%s,%s,%s,%s,%s,'unicode_codepoint')""",
+                  (loc,doc,str(link.ordinal),link.quote,'html_anchor_ordinal' if link.tag=='a' else 'html_embed_'+link.tag,start,end))
                 destination=self.resource(link.url)
                 c.execute("""INSERT INTO jobwatch.link_occurrences
                    (link_occurrence_id,document,locator,destination,href,anchor_text,ordinal)

@@ -16,7 +16,7 @@ from .focused_http import ROBOTS_AGENT, url_identity
 from .robots import Robots
 from jobwatch.postgres.acquisition_http import CaptureError, single
 
-POLICY='jev-target-hub-focused-v1'
+POLICY='jev-target-hub-focused-v2'
 GOAL='Find UK graduate software engineering, data and AI job listings and early careers application portals.'
 
 
@@ -34,6 +34,7 @@ class Plan:
     model_calls: int=24
     decision_budget_usd: float=0.05
     delay_seconds: float=1.0
+    min_score: float=0.1  # links whose target and hub scores are both lower are recorded, not followed
 
     def __post_init__(self):
         if type(self.employer) is not int or self.employer<=0 or url_identity(self.seed)!=self.seed:
@@ -49,6 +50,7 @@ class Plan:
                 raise ValueError('invalid bounded crawl '+key)
         if (not math.isfinite(self.decision_budget_usd) or not 0<self.decision_budget_usd<=1
                 or not math.isfinite(self.delay_seconds) or not 1<=self.delay_seconds<=30
+                or not math.isfinite(self.min_score) or not 0<=self.min_score<=1
                 or self.page_limit>self.byte_limit):
             raise ValueError('invalid crawl budget')
 
@@ -66,15 +68,33 @@ class Link:
     line: int
     column: int
     context: str
+    tag: str='a'  # script or iframe: the page loads this board instead of linking to it
+
+
+EMBED_ORDINAL=1_000_000
+LANGUAGES=frozenset('ar bg cs da de el en es et fi fr he hi hu id ja ko lt lv nb nl no pl pt ro ru sk sl sv th tr uk vi zh'.split())
+
+
+def page_key(url):
+    """Language versions and filters of one page share a key. `it`, `hr` and `ai` are left out: they are also departments."""
+    parts=urlsplit(url)
+    path=parts.path.strip('/').lower().split('/')
+    if path[0][:2] in LANGUAGES and (len(path[0])==2 or len(path[0])==5 and path[0][2] in '-_'):
+        path=path[1:]
+    return parts.hostname,'/'.join(path)
 
 
 class Page(HTMLParser):
-    """Small evidence-preserving HTML projection; ordinal is the index of an a tag."""
+    """Small evidence-preserving HTML projection; ordinal is the index of an a tag.
+
+    Script and frame addresses are kept only when they name an exact board.
+    """
     def __init__(self,url,limit):
         super().__init__(convert_charrefs=True)
         self.url,self.limit=url,limit
         self.links,self.open_link=[],None
         self.boards=0
+        self.embeds=[]
         self.ordinal,self.title,self.in_title=0,'',False
         self.context_depth=0
         self.heading=False
@@ -98,6 +118,16 @@ class Page(HTMLParser):
             self.script,self.jsonld=True,[]
             self.script_start=self.getpos()
             self.script_start_tag=self.get_starttag_text()
+        if tag in ('script','iframe') and len(self.embeds)<self.limit:
+            src=attrs.get('src')
+            try:
+                target=url_identity(urljoin(self.url,src.strip(' \t\r\n\f'))) if src and len(src)<=2048 else None
+            except ValueError:
+                target=None
+            if target and ats(target):
+                line,column=self.getpos()
+                # Numbered apart from a tags, because one document's ordinals are unique.
+                self.embeds.append(Link(target,src,'',EMBED_ORDINAL+len(self.embeds),self.get_starttag_text(),line,column,'',tag))
         if tag=='a':
             self.close_link()
             ordinal=self.ordinal
@@ -167,6 +197,7 @@ class Page(HTMLParser):
     def close(self):
         super().close()
         self.close_link()
+        self.links+=self.embeds
 
 
 def html_page(url,response,limit):
@@ -249,6 +280,7 @@ class Crawler:
         self.frontier,self.seen=[],{plan.seed}
         self.sequence=0
         self.blocked=set()
+        self.read,self.low=set(),0
         self.partial=False
         self.deadline=None
 
@@ -341,6 +373,9 @@ class Crawler:
             heapq.heappush(self.frontier,(-1,0,self.plan.seed,0,None))
             while self.frontier and self.budget():
                 _,_,url,depth,link_ref=heapq.heappop(self.frontier)
+                if page_key(url) in self.read and link_ref is not None:
+                    self.partial=True
+                    continue
                 # Save selected-link decision with the remaining frontier references.
                 decision=None if link_ref is None else self.store.select(link_ref,
                     [x[4] for x in sorted(self.frontier) if x[4] is not None],
@@ -352,6 +387,7 @@ class Crawler:
                 if page is None:
                     self.partial=True
                     continue
+                self.read|={page_key(url),page_key(actual)}
                 ids=self.store.document(actual,receipt[1],response,page,decision)
                 if page.truncated or not page.links and page.jobposting is None:
                     # No inference of vacancy absence from a script shell or
@@ -383,14 +419,19 @@ class Crawler:
                         break
                     for index,((link,_),ref) in enumerate(zip(batch,scored,strict=True)):
                         target,hub=receipt['scores'][f'L{index}_target'],receipt['scores'][f'L{index}_hub']
+                        if max(target,hub)<self.plan.min_score:
+                            self.low+=1
+                            continue
                         self.sequence+=1
                         heapq.heappush(self.frontier,(-JevScorer.priority(target,hub,depth),self.sequence,link.url,depth+1,ref))
                 if result!='frontier_exhausted':
                     break
             if result=='frontier_exhausted' and not self.budget():
                 result='fetch_budget_exhausted'
+            elif result=='frontier_exhausted' and self.low:
+                result='only_low_scores_left'
         except Exception:
             self.store.finish('run_failure',True,self.requests,self.bytes,self.calls)
             raise
-        self.store.finish(result,self.partial or bool(self.frontier),self.requests,self.bytes,self.calls)
+        self.store.finish(result,self.partial or bool(self.frontier or self.low),self.requests,self.bytes,self.calls)
         return {'reason':result,'requests':self.requests,'received_bytes':self.bytes,'model_batches':self.calls}

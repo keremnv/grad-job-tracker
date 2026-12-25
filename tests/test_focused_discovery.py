@@ -172,6 +172,34 @@ class CrawlerTests(unittest.TestCase):
         many=html_page(ROOT,response(''.join(f'<a href="{BOARD}{i}">J</a>' for i in range(9))),3)
         self.assertEqual(len(many.links),3)
 
+    def test_embedded_boards_are_candidates_with_their_own_tag(self):
+        script='https://boards.eu.greenhouse.io/embed/job_board/js?for=example'
+        body=(f'<a href="/about">About</a><script src="{script}"></script><script src="https://cdn.example.net/x.js"></script>'
+              '<iframe src="https://jobs.ashbyhq.com/example/embed?version=2"></iframe><script src="https://www.workable.com/assets/embed.js"></script>')
+        r,s,t=run({ROBOTS:response('',status=404),ROOT:response(body),ABOUT:response('x')})
+        self.assertEqual([k for _,k in s.candidates],['greenhouse:example','ashby:example'])
+        links=s.pages[0][1].links
+        self.assertEqual([l.tag for l in links],['a','script','iframe'])
+        self.assertEqual(links[1].quote,f'<script src="{script}">')
+        self.assertEqual(len({l.ordinal for l in links}),3)
+        self.assertNotIn(script,t.calls)
+
+    def test_low_scores_end_the_run_and_repeated_pages_are_not_fetched(self):
+        pages={ROBOTS:response('',status=404),ROOT:response('<a href="/news">News</a><a href="/graduate">G</a><a href="/graduate?team=1">G1</a>'
+               '<a href="/de/graduate">DE</a><a href="/it/graduate">IT</a>'),GRAD:response('x'),ROOT+'it/graduate':response('y')}
+        class Low(Ranker):
+            def score(self,page,links,depth):
+                q,r=super().score(page,links,depth)
+                for i,l in enumerate(links):
+                    if 'news' in l.url:r['scores'].update({f'L{i}_target':.09,f'L{i}_hub':.05})
+                return q,r
+        r,s,t=run(pages,scorer=Low())
+        self.assertEqual(t.calls,[ROBOTS,ROOT,GRAD,ROOT+'it/graduate'])
+        self.assertEqual(r['reason'],'only_low_scores_left')
+        self.assertTrue(s.final[1])
+        self.assertEqual(len(s.batches[0][0]),5)
+        with self.assertRaises(ValueError):plan(min_score=1.1)
+
     def test_partial_capture_not_parsed(self):
         _,s,t=run({ROBOTS:response('',status=404),ROOT:response(b'x'*2000)},
                   p=plan(byte_limit=1500,page_limit=1500))
