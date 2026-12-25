@@ -73,6 +73,9 @@ class Link:
 
 
 EMBED_ORDINAL=1_000_000
+# A complete quoted address in script text, with or without JSON-escaped slashes.
+SCRIPT_BOARD=re.compile(r'''(?<=["'`])https:(?:\\?/){2}[a-z0-9.-]*(?:greenhouse\.io|ashbyhq\.com|lever\.co|workable\.com|'''
+                        r'''myworkdayjobs\.com|smartrecruiters\.com)\\?/[^"'`\s<>${}]{1,300}(?=["'`])''')
 LANGUAGES=frozenset('ar bg cs da de el en es et fi fr he hi hu id ja ko lt lv nb nl no pl pt ro ru sk sl sv th tr uk vi zh'.split())
 
 
@@ -88,7 +91,7 @@ def page_key(url):
 class Page(HTMLParser):
     """Small evidence-preserving HTML projection; ordinal is the index of an a tag.
 
-    Script and frame addresses are kept only when they name an exact board.
+    Script and frame addresses, and quoted addresses inside scripts, are kept only when they name an exact board.
     """
     def __init__(self,url,limit):
         super().__init__(convert_charrefs=True)
@@ -96,6 +99,7 @@ class Page(HTMLParser):
         self.links,self.open_link=[],None
         self.boards=0
         self.embeds=[]
+        self.in_script=False
         self.ordinal,self.title,self.in_title=0,'',False
         self.context_depth=0
         self.heading=False
@@ -115,6 +119,7 @@ class Page(HTMLParser):
             self.heading,self.heading_text=True,''
         if tag in ('style','script'):
             self.context_depth+=1
+        self.in_script=tag=='script'
         if tag=='script' and attrs.get('type','').lower()=='application/ld+json':
             self.script,self.jsonld=True,[]
             self.script_start=self.getpos()
@@ -126,9 +131,7 @@ class Page(HTMLParser):
             except ValueError:
                 target=None
             if target and ats(target):
-                line,column=self.getpos()
-                # Numbered apart from a tags, because one document's ordinals are unique.
-                self.embeds.append(Link(target,src,'',EMBED_ORDINAL+len(self.embeds),self.get_starttag_text(),line,column,'',tag))
+                self.embed(target,src,self.get_starttag_text(),*self.getpos(),tag)
         if tag=='a':
             self.close_link()
             ordinal=self.ordinal
@@ -152,12 +155,31 @@ class Page(HTMLParser):
             elif target:
                 self.truncated=True
 
+    def embed(self,target,href,quote,line,column,tag):
+        # Numbered apart from a tags, because one document's ordinals are unique.
+        if len(self.embeds)<self.limit:
+            self.embeds.append(Link(target,href,'',EMBED_ORDINAL+len(self.embeds),quote,line,column,'',tag))
+
+    def script_boards(self,data):
+        known={ats(x.url) for x in self.embeds}
+        for m in SCRIPT_BOARD.finditer(data):
+            target=url_identity(m.group().replace('\\/','/'))
+            address=ats(target) if target else None
+            if address and address not in known:
+                known.add(address)
+                line,column=self.getpos()
+                before=data[:m.start()]
+                rows=before.count('\n')
+                self.embed(target,m.group(),m.group(),line+rows,len(before)-before.rfind('\n')-1 if rows else column+len(before),'script_text')
+
     def close_link(self):
         if self.open_link:
             self.links.append(Link(*self.open_link))
             self.open_link=None
 
     def handle_endtag(self,tag):
+        if tag=='script':
+            self.in_script=False
         if tag=='a':
             self.close_link()
         if tag=='title':
@@ -182,6 +204,8 @@ class Page(HTMLParser):
                 pass
 
     def handle_data(self,data):
+        if self.in_script:
+            self.script_boards(data)
         if self.script:
             self.jsonld.append(data)
         if self.context_depth:
@@ -349,8 +373,14 @@ class Crawler:
         host=urlsplit(url).hostname
         if host not in self.robots:
             robots='https://'+host+'/robots.txt'
-            result,_=self.fetch(robots,'robots')
+            result,receipt=self.fetch(robots,'robots')
             policy=None
+            # RFC 9309 2.3.1.2 follows redirects; only to the robots.txt of another approved host here.
+            for _ in range(2):
+                to=result.metadata.get('redirect') if result is not None and result.complete and result.status in (301,302,303,307,308) else None
+                if not isinstance(to,str) or to==robots or not self.plan.in_scope(to) or urlsplit(to).path!='/robots.txt':
+                    break
+                result,receipt=self.fetch(to,'robots',None,receipt[0])
             if result is not None and result.complete and result.status in (404,410):
                 policy=True
             elif result is not None and result.complete and result.status==200:

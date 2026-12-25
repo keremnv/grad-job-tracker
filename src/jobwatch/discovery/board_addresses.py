@@ -57,7 +57,12 @@ def from_url(provider, url, *, posting=False):
             "boards.greenhouse.io": "global", "job-boards.greenhouse.io": "global",
             "boards.eu.greenhouse.io": "eu", "job-boards.eu.greenhouse.io": "eu",
         }
-        if host in hosts:
+        api = {"boards-api.greenhouse.io": "global", "boards-api.eu.greenhouse.io": "eu"}
+        if host in api:
+            region = api[host]
+            if len(parts) in (3, 4) and parts[:2] == ["v1", "boards"] and parts[3:] in ([], ["jobs"]) and not posting:
+                board = parts[2]
+        elif host in hosts:
             region = hosts[host]
             if parts in (["embed", "job_board"], ["embed", "job_board", "js"]) and not posting:
                 values = parse_qs(u.query).get("for", [])
@@ -72,6 +77,8 @@ def from_url(provider, url, *, posting=False):
                     board, region = slug, reg
                     break
     elif provider in ("ashby", "lever"):
+        if provider == "ashby" and host == "api.ashbyhq.com" and parts[:2] == ["posting-api", "job-board"] and not posting:
+            parts, host = parts[2:], "jobs.ashbyhq.com"
         hosts = ({"jobs.ashbyhq.com": "global"} if provider == "ashby" else
                  {"jobs.lever.co": "global", "jobs.eu.lever.co": "eu"})
         if host in hosts:

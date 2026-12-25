@@ -20,3 +20,25 @@ free choice of experiments. Still not allowed: production changes, merging, depl
 - **Main measure:** known boards found, paired by employer (exact two-sided sign test on the employers where only one of the two succeeds).
 - **Also:** requests until the known board, total requests, other boards, own job lists, failures, cost, evidence checks.
 - **Limits:** 2,000 requests, $0.50, 24 requests per run, 1 request per second per host, robots.txt obeyed, blocks not retried.
+
+### Pilot 2 result, 25 December 2026
+
+Known boards found: **Jev 23 of 29, keywords 22 of 29** (22 both, 1 Jev only, 6 neither). Requests per employer: Jev 4.3, keywords 3.1, against 22.6 in the first pilot.
+18 of 23 boards verified in both directions. Model cost $0.006. All evidence checks clean. 235 live requests including verification.
+These employers were already monitored, perhaps because their boards were easy to find, so 79% may be too high for employers in general.
+
+Misses: Q12 and Q19 name the board only in script text; Q28's robots.txt redirects to `www`; Q09's robots.txt forbids its careers pages (correctly not
+crawled); Q03 loads its board by JavaScript; Q10 did not respond.
+
+| # | Decision | Why |
+| --- | --- | --- |
+| 7 | A complete quoted board address inside a script is a candidate, with the address as its quote | Q12 and Q19. Addresses built from variables are ignored |
+| 8 | A robots.txt redirect is followed only to the robots.txt of another approved host | RFC 9309 asks for it; Q28, and 4 of 5 one-way verifications |
+| 9 | Pilot 3 uses an independent list | Removes the bias above |
+
+## Pilot 3, fixed before the first request
+
+- **Sample:** 100 employers in fixed hash order from the third-party job-posting dataset registered in M6a: UK postings, a website, and a posting address that names a board.
+  Nobody chose them for this project. The dataset may be out of date, so some boards will have moved; those count as misses.
+- **Runs and measures:** as pilot 2, with decisions 7 and 8 added. IDs S001 to S100.
+- **Limits:** 3,000 requests, $0.60.

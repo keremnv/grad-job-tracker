@@ -15,7 +15,7 @@ try:
 except ImportError:
     httpx=None
 
-from jobwatch.discovery.focused import Crawler, Plan, JevScorer, html_page, job_list
+from jobwatch.discovery.focused import Crawler, Plan, JevScorer, ats, html_page, job_list
 from jobwatch.discovery.focused_http import PublicTransport, resolve_public, url_identity
 from jobwatch.postgres.acquisition_http import CaptureError, Response
 from jobwatch.resolution.jev import JevClient
@@ -185,6 +185,23 @@ class CrawlerTests(unittest.TestCase):
         self.assertEqual(links[1].quote,f'<script src="{script}">')
         self.assertEqual(len({l.ordinal for l in links}),3)
         self.assertNotIn(script,t.calls)
+
+    def test_quoted_board_addresses_in_scripts(self):
+        body=('<script>var a=1;\n  load("https:\\/\\/api.ashbyhq.com\\/posting-api\\/job-board\\/example?x=1",\'https://jobs.lever.co/\'+name);</script>'
+              '<p>"https://jobs.lever.co/prose"</p><script>u="https://boards-api.greenhouse.io/v1/boards/other/jobs"</script>'
+              '<script>`https://jobs.ashbyhq.com/${slug}`</script>')
+        links=html_page(ROOT,response(body),72).links
+        self.assertEqual([(ats(l.url).key,l.tag) for l in links],[('ashby:example','script_text'),('greenhouse:other','script_text')])
+        for l in links:
+            self.assertEqual(body.split('\n')[l.line-1][l.column:l.column+len(l.quote)],l.quote)
+
+    def test_robots_redirect_only_to_an_approved_host(self):
+        www='https://www.example.org/robots.txt'
+        for hosts,to,read in ((('example.org','www.example.org'),www,True),(('example.org',),www,False),
+                              (('example.org','www.example.org'),'https://www.example.org/x',False)):
+            _,s,t=run({ROBOTS:response('',status=308,redirect=to),www:response('User-agent: *\nDisallow: /careers','text/plain'),
+                ROOT:response('<a href="/careers">Careers</a>')},p=Plan(1,ROOT,hosts))
+            self.assertEqual(t.calls,[ROBOTS,www,ROOT] if read else [ROBOTS])
 
     def test_low_scores_end_the_run_and_repeated_pages_are_not_fetched(self):
         pages={ROBOTS:response('',status=404),ROOT:response('<a href="/news">News</a><a href="/graduate">G</a><a href="/graduate?team=1">G1</a>'

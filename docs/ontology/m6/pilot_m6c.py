@@ -191,6 +191,9 @@ class Checked:
             u = urlsplit(url)
             if u.hostname not in self.robots:
                 r = self.one(f'https://{u.hostname}/robots.txt', 512 * 1024)
+                to = r.metadata.get('redirect') if r and r.status in (301, 302, 307, 308) else None
+                if to and to in (f'https://www.{u.hostname}/robots.txt', f'https://{u.hostname.removeprefix("www.")}/robots.txt'):
+                    r = self.one(to, 512 * 1024)
                 text = '' if r and r.status in (404, 410) else r.body.decode('utf-8-sig', 'replace') if r and r.status == 200 and r.complete else None
                 self.robots[u.hostname] = None if text is None else Robots(text, ROBOTS_AGENT)
             rules = self.robots[u.hostname]
@@ -209,8 +212,8 @@ class Checked:
 
 def verify(work, people, ids, budget, get=Checked):
     """Fixture review in the disposable copy, M6b routing, then the existing two-way website check."""
-    out = []
-    for e in people:
+    def one(e):
+        out = []
         with connect(m5.config(work, 'jobwatch_collector')) as conn:
             run = conn.execute("""SELECT r.acquisition_run_id id FROM jobwatch.acquisition_runs r JOIN jobwatch.acquisition_plans p
                 ON p.acquisition_plan_id=r.plan WHERE p.employer=%s AND p.request_limit=%s AND r.status='completed'""",
@@ -236,6 +239,10 @@ def verify(work, people, ids, budget, get=Checked):
                     budget.add(f'verify {e["id"]} unused', requests=fetch.requests - VERIFY_REQUESTS)
                     row.update(requests=fetch.requests, log=fetch.log)
                 out.append(row)
+        return out
+    with ThreadPoolExecutor(8) as pool:   # one worker per employer
+        out = [r for rows in pool.map(one, people) for r in rows]
+    if out:
         (work / 'pilot-verify.json').write_text(json.dumps(out, indent=1))
     print(json.dumps({k: dict(Counter(r.get(k) for r in out)) for k in ('before_review', 'routing', 'identity')}))
 
@@ -293,6 +300,8 @@ def evidence_checks(conn, run):
             bad['requests too close'] += (a['reserved_at'] - last[u.hostname]).total_seconds() < plan['delay_seconds'] - .05
         last[u.hostname] = a['finished_at'] or a['reserved_at']
         if a['purpose'] == 'robots':
+            if a['parent_attempt']:   # a followed robots.txt redirect also governs the host that sent it
+                u = urlsplit(next(x['requested_uri'] for x in attempts if x['fetch_attempt_id'] == a['parent_attempt']))
             rules[u.hostname] = Robots(body.decode('utf-8-sig'), ROBOTS_AGENT) if a['status_code'] == 200 and a['completeness'] == 'complete' else (
                 Robots('', ROBOTS_AGENT) if a['status_code'] in (404, 410) else None)
         else:
