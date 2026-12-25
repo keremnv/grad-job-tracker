@@ -42,3 +42,29 @@ crawled); Q03 loads its board by JavaScript; Q10 did not respond.
   Nobody chose them for this project. The dataset may be out of date, so some boards will have moved; those count as misses.
 - **Runs and measures:** as pilot 2, with decisions 7 and 8 added. IDs S001 to S100.
 - **Limits:** 3,000 requests, $0.60.
+
+### Pilot 3 result, 25 December 2026
+
+Known boards found: **Jev 47 of 100, keywords 48 of 100** (46 both, 1 Jev only, 2 keywords only). So pilot 2's 79% was flattering, as feared.
+Requests per employer: Jev 5.7, keywords 5.0; 608 sent in all. Model cost $0.020. All evidence checks clean.
+
+Misses under Jev (53): 13 read the careers page but the board loads by JavaScript; 12 saw no careers link; 11 robots.txt refused, unreachable or redirected
+elsewhere; 6 saw a careers link but did not read it; 6 had the board address in the page source in a form not read; 5 first page refused or too large.
+
+| # | Decision | Why |
+| --- | --- | --- |
+| 10 | Careers-looking links get their own limit of 24, apart from the 72 ordinary links | The careers link was at position 73 to 178 for about 11 employers |
+| 11 | A complete quoted board address anywhere in the source is a candidate, including attributes and escaped page data | All 6 of the hidden addresses. Replaces the script-only rule 7 |
+| 12 | Page limit raised from 2 MB to 4 MB; the 16 MB run limit is unchanged | 3 pages were cut off |
+| 13 | Operators should approve `careers.` and `jobs.` hosts beside the website | Several employers keep vacancies there. No code change: a plan already allows 4 hosts, and the crawler still never widens them itself |
+| 14 | HTTP 403 on robots.txt still means do not crawl | The standard would allow it, but a refusal is respected here. Cost: 6 of 100 employers |
+| 15 | No guessing of board names from employer names | It would find more, but breaks the rule that identity is never inferred from a name |
+
+An investor's page also listed boards of companies it owns (S075). Candidates are not proof of identity; review and two-way verification stay necessary.
+
+## Pilot 4, fixed before the first request
+
+Decisions 10 to 13 were made from pilot 3's pages, so they need new employers.
+
+- **Sample:** the next 100 employers in the same hash order and dataset, IDs T001 to T100, with the `careers.` and `jobs.` hosts approved.
+- **Runs, measures and limits:** as pilot 3. Main question: is recall above pilot 3's 47%? Second: Jev against keywords, also pooled over pilots 2 to 4.

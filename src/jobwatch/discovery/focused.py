@@ -28,7 +28,7 @@ class Plan:
     hosts: tuple[str,...]
     request_limit: int=24
     byte_limit: int=16*1024*1024
-    page_limit: int=2*1024*1024
+    page_limit: int=4*1024*1024
     time_limit_ms: int=120_000
     depth_limit: int=4
     link_limit: int=72
@@ -73,9 +73,11 @@ class Link:
 
 
 EMBED_ORDINAL=1_000_000
-# A complete quoted address in script text, with or without JSON-escaped slashes.
-SCRIPT_BOARD=re.compile(r'''(?<=["'`])https:(?:\\?/){2}[a-z0-9.-]*(?:greenhouse\.io|ashbyhq\.com|lever\.co|workable\.com|'''
-                        r'''myworkdayjobs\.com|smartrecruiters\.com)\\?/[^"'`\s<>${}]{1,300}(?=["'`])''')
+# A complete quoted address anywhere in the source: script text, page data or an attribute, also JSON- or HTML-escaped.
+QUOTED_BOARD=re.compile(r"""(?<=["'`;])https:(?:\\?/){2}[a-z0-9.-]*(?:greenhouse\.io|ashbyhq\.com|lever\.co|workable\.com|"""
+                        r"""myworkdayjobs\.com|smartrecruiters\.com)(?:\\?/[^"'`\\\s<>${}&]{1,200}){1,6}(?=\\?["'`]|&quot;|&amp;|&\w)""")
+CAREERS=re.compile(r"career|vacanc|\bjobs?\b|\bhiring\b|\b(join|work (with|for|at)) (us|our)\b|open (roles|positions)|early talent|graduates?\b",re.I)
+CAREER_LINKS=24  # navigation must not crowd these out either; many sites put them in a long footer
 LANGUAGES=frozenset('ar bg cs da de el en es et fi fr he hi hu id ja ko lt lv nb nl no pl pt ro ru sk sl sv th tr uk vi zh'.split())
 
 
@@ -91,15 +93,14 @@ def page_key(url):
 class Page(HTMLParser):
     """Small evidence-preserving HTML projection; ordinal is the index of an a tag.
 
-    Script and frame addresses, and quoted addresses inside scripts, are kept only when they name an exact board.
+    Script and frame addresses, and quoted addresses anywhere in the source, are kept only when they name an exact board.
     """
     def __init__(self,url,limit):
         super().__init__(convert_charrefs=True)
         self.url,self.limit=url,limit
         self.links,self.open_link=[],None
-        self.boards=0
+        self.kept={'board':0,'careers':0,'other':0}
         self.embeds=[]
-        self.in_script=False
         self.ordinal,self.title,self.in_title=0,'',False
         self.context_depth=0
         self.heading=False
@@ -119,7 +120,6 @@ class Page(HTMLParser):
             self.heading,self.heading_text=True,''
         if tag in ('style','script'):
             self.context_depth+=1
-        self.in_script=tag=='script'
         if tag=='script' and attrs.get('type','').lower()=='application/ld+json':
             self.script,self.jsonld=True,[]
             self.script_start=self.getpos()
@@ -144,42 +144,42 @@ class Page(HTMLParser):
                 target=url_identity(urljoin(self.url,href.strip(' \t\r\n\f')))
             except ValueError:
                 return
-            # A job-board link is the outcome sought, so navigation links must not
-            # crowd it out. It is never scored, and gets its own equal bound.
-            board=target and ats(target) is not None
-            if target and (self.boards if board else len(self.links)-self.boards)<self.limit:
-                self.boards+=board
+            if target:
                 line,column=self.getpos()
                 self.open_link=[target,href,'',ordinal,self.get_starttag_text(),line,column,
                                 (self.heading_text+' '+self.nearby).strip()[:400]]
-            elif target:
-                self.truncated=True
 
     def embed(self,target,href,quote,line,column,tag):
         # Numbered apart from a tags, because one document's ordinals are unique.
         if len(self.embeds)<self.limit:
             self.embeds.append(Link(target,href,'',EMBED_ORDINAL+len(self.embeds),quote,line,column,'',tag))
 
-    def script_boards(self,data):
-        known={ats(x.url) for x in self.embeds}
-        for m in SCRIPT_BOARD.finditer(data):
+    def quoted_boards(self,text):
+        known={address for x in self.links if (address:=ats(x.url))}
+        found=len(self.embeds)
+        for m in QUOTED_BOARD.finditer(text):
             target=url_identity(m.group().replace('\\/','/'))
             address=ats(target) if target else None
             if address and address not in known:
                 known.add(address)
-                line,column=self.getpos()
-                before=data[:m.start()]
-                rows=before.count('\n')
-                self.embed(target,m.group(),m.group(),line+rows,len(before)-before.rfind('\n')-1 if rows else column+len(before),'script_text')
+                self.embed(target,m.group(),m.group(),text.count('\n',0,m.start())+1,m.start()-text.rfind('\n',0,m.start())-1,'address')
+        self.links+=self.embeds[found:]
 
     def close_link(self):
         if self.open_link:
-            self.links.append(Link(*self.open_link))
+            link=Link(*self.open_link)
             self.open_link=None
+            # Board and careers links have their own bounds, so navigation cannot crowd them out.
+            kind='board' if ats(link.url) else 'careers' if CAREERS.search(link.anchor+' '+re.sub(r'[-_/]',' ',urlsplit(link.url).path)) else 'other'
+            if kind=='careers' and self.kept[kind]>=CAREER_LINKS:
+                kind='other'
+            if self.kept[kind]<self.limit:
+                self.kept[kind]+=1
+                self.links.append(link)
+            else:
+                self.truncated=True
 
     def handle_endtag(self,tag):
-        if tag=='script':
-            self.in_script=False
         if tag=='a':
             self.close_link()
         if tag=='title':
@@ -204,8 +204,6 @@ class Page(HTMLParser):
                 pass
 
     def handle_data(self,data):
-        if self.in_script:
-            self.script_boards(data)
         if self.script:
             self.jsonld.append(data)
         if self.context_depth:
@@ -269,6 +267,7 @@ def html_page(url,response,limit):
             return None
         page.feed(text)
         page.close()
+        page.quoted_boards(text)
         return page
     except (UnicodeError,ValueError,RecursionError,CaptureError):
         return None

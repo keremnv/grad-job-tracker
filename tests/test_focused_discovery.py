@@ -167,12 +167,13 @@ class CrawlerTests(unittest.TestCase):
     def test_board_link_below_the_link_limit_and_padded_addresses(self):
         body='<a href=" /careers\n">Careers</a>'+''.join(f'<a href="/n{i}">n</a>' for i in range(5))+f'<a href="{BOARD}">Jobs</a>'
         page=html_page(ROOT,response(body),3)
-        self.assertEqual([l.url for l in page.links],[CAREERS,ROOT+'n0',ROOT+'n1',BOARD])
+        self.assertEqual([l.url for l in page.links],[CAREERS,ROOT+'n0',ROOT+'n1',ROOT+'n2',BOARD])
         self.assertEqual(page.links[0].href,' /careers\n')
         self.assertEqual(page.links[-1].ordinal,6)
         self.assertTrue(page.truncated)
         many=html_page(ROOT,response(''.join(f'<a href="{BOARD}{i}">J</a>' for i in range(9))),3)
-        self.assertEqual(len(many.links),3)
+        # Three links, then three of the dropped boards from the separately bounded address scan.
+        self.assertEqual([l.tag for l in many.links],['a']*3+['address']*3)
 
     def test_embedded_boards_are_candidates_with_their_own_tag(self):
         script='https://boards.eu.greenhouse.io/embed/job_board/js?for=example'
@@ -186,14 +187,24 @@ class CrawlerTests(unittest.TestCase):
         self.assertEqual(len({l.ordinal for l in links}),3)
         self.assertNotIn(script,t.calls)
 
-    def test_quoted_board_addresses_in_scripts(self):
-        body=('<script>var a=1;\n  load("https:\\/\\/api.ashbyhq.com\\/posting-api\\/job-board\\/example?x=1",\'https://jobs.lever.co/\'+name);</script>'
-              '<p>"https://jobs.lever.co/prose"</p><script>u="https://boards-api.greenhouse.io/v1/boards/other/jobs"</script>'
-              '<script>`https://jobs.ashbyhq.com/${slug}`</script>')
+    def test_quoted_board_addresses_anywhere_in_the_source(self):
+        body=('<script>var a=1;\n  load("https:\\/\\/api.ashbyhq.com\\/posting-api\\/job-board\\/one",\'https://jobs.lever.co/\'+name);</script>\n'
+              '<div data-ashby-url="https://jobs.ashbyhq.com/two" x="{&quot;link&quot;:&quot;https://jobs.ashbyhq.com/three&quot;}"></div>'
+              '<script>u="https://boards-api.greenhouse.io/v1/boards/four/jobs";p="{\\"href\\":\\"https://jobs.ashbyhq.com/five\\"}";'
+              "F='https://api.lever.co/v0/postings/six?group=team&mode=json';`https://jobs.ashbyhq.com/${slug}`</script>"
+              '<a href="https://jobs.ashbyhq.com/seven">x</a><script>"https://jobs.ashbyhq.com/seven"</script>')
         links=html_page(ROOT,response(body),72).links
-        self.assertEqual([(ats(l.url).key,l.tag) for l in links],[('ashby:example','script_text'),('greenhouse:other','script_text')])
+        self.assertEqual([ats(l.url).key for l in links],['ashby:seven','ashby:one','ashby:two','ashby:three','greenhouse:four','ashby:five','lever:six'])
+        self.assertEqual([l.tag for l in links],['a']+['address']*6)
         for l in links:
             self.assertEqual(body.split('\n')[l.line-1][l.column:l.column+len(l.quote)],l.quote)
+
+    def test_careers_link_survives_long_navigation(self):
+        nav=''.join(f'<a href="/n{i}">n</a>' for i in range(9))
+        page=html_page(ROOT,response(nav+'<a href="/company">We are hiring</a><a href="/careers">x</a>'),3)
+        self.assertEqual([l.url for l in page.links],[ROOT+'n0',ROOT+'n1',ROOT+'n2',ROOT+'company',CAREERS])
+        self.assertEqual(page.links[-1].ordinal,10)
+        self.assertTrue(page.truncated)
 
     def test_robots_redirect_only_to_an_approved_host(self):
         www='https://www.example.org/robots.txt'

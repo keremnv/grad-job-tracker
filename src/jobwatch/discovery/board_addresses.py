@@ -81,6 +81,8 @@ def from_url(provider, url, *, posting=False):
             parts, host = parts[2:], "jobs.ashbyhq.com"
         hosts = ({"jobs.ashbyhq.com": "global"} if provider == "ashby" else
                  {"jobs.lever.co": "global", "jobs.eu.lever.co": "eu"})
+        if provider == "lever" and host in ("api.lever.co", "api.eu.lever.co") and parts[:2] == ["v0", "postings"] and not posting:
+            parts, host = parts[2:], host.replace("api.", "jobs.")
         if host in hosts:
             region = hosts[host]
             if len(parts) == 3 and parts[-1] in ("apply", "application"):
