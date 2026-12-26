@@ -13,7 +13,7 @@ import re
 import time
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 
-from jobwatch.discovery.board_addresses import PROVIDERS, from_url
+from jobwatch.discovery.board_addresses import PROVIDERS, from_url, other_system
 from .directory_discovery import _hosted_board_url, _official_website_link
 from .employer_seeds import site
 from .focused_http import ROBOTS_AGENT, url_identity
@@ -95,13 +95,17 @@ class Link:
     line: int
     column: int
     context: str
-    tag: str='a'  # script or iframe: the page loads this board instead of linking to it
+    tag: str='a'  # script or iframe: the page loads this board instead of linking to it; constant: its script builds the address; feed: the site's own job feed
 
 
 EMBED_ORDINAL=1_000_000
 # A complete quoted address anywhere in the source: script text, page data or an attribute, also JSON- or HTML-escaped.
 QUOTED_BOARD=re.compile(r"""(?<=["'`;])https:(?:\\?/){2}[a-z0-9.-]*(?:greenhouse\.io|ashbyhq\.com|lever\.co|workable\.com|"""
                         r"""myworkdayjobs\.com|smartrecruiters\.com)(?:\\?/[^"'`\\\s<>${}&]{1,200}){1,6}(?=\\?["'`]|&quot;|&amp;|&\w)""")
+# An address a script builds: a quoted base of one provider followed by a name, which one quoted value in the same page must define.
+BUILT_BOARD=re.compile(r"""(["'`])(https://(?:api\.ashbyhq\.com/posting-api/job-board|jobs\.ashbyhq\.com|api(?:\.eu)?\.lever\.co/v0/postings|jobs(?:\.eu)?\.lever\.co|"""
+                       r"""boards-api\.greenhouse\.io/v1/boards|boards\.greenhouse\.io|apply\.workable\.com|api\.smartrecruiters\.com/v1/companies)/)"""
+                       r"""(?:\1\s*\+\s*([A-Za-z_$][\w$]*)|\$\{([A-Za-z_$][\w$.]*)\})""")
 CAREERS=re.compile(r"career|karriere|carri[eè]re|\bstellen|vacature|\bemplois?\b|recrutement|empleo|vacanc|\bjobs?\b|\bhiring\b|\b(join|work (with|for|at)) (us|our)\b|open (roles|positions)|early talent|graduates?\b",re.I)
 CAREER_LINKS=24  # navigation must not crowd these out either; many sites put them in a long footer
 LANGUAGES=frozenset('ar bg cs da de el en es et fi fr he hi hu id ja ko lt lv nb nl no pl pt ro ru sk sl sv th tr uk vi zh'.split())
@@ -158,6 +162,15 @@ class Page(HTMLParser):
                 target=None
             if target and ats(target):
                 self.embed(target,src,self.get_starttag_text(),*self.getpos(),tag)
+        if tag=='link' and 'alternate' in (attrs.get('rel') or '').lower().split() and (attrs.get('type') or '').lower()=='application/rss+xml':
+            href=attrs.get('href')
+            try:
+                target=url_identity(urljoin(self.url,href)) if href and len(href)<=2048 else None
+            except ValueError:
+                target=None
+            # Teamtailor's documented feed address, announced by a careers site for its own host.
+            if target and urlsplit(target).path=='/jobs.rss' and urlsplit(target).hostname==urlsplit(self.url).hostname:
+                self.embed(target,href,self.get_starttag_text(),*self.getpos(),'feed')
         if tag=='a':
             self.close_link()
             ordinal=self.ordinal
@@ -189,6 +202,17 @@ class Page(HTMLParser):
             if address and address not in known:
                 known.add(address)
                 self.embed(target,m.group(),m.group(),text.count('\n',0,m.start())+1,m.start()-text.rfind('\n',0,m.start())-1,'address')
+        for m in BUILT_BOARD.finditer(text):
+            name=(m[3] or m[4]).split('.')[-1]
+            values={v[1].lower():v for v in re.finditer(r"""(?<![\w$.])["']?"""+re.escape(name)+r"""["']?\s*[:=]\s*["']([\w-]{2,100})["']""",text)}
+            if len(values)!=1:
+                continue  # no literal, or several to choose from: not evidence of one board
+            v=next(iter(values.values()))
+            address=ats(target:=m[2]+v[1])
+            if address and address not in known:
+                known.add(address)
+                # Both halves stay verbatim: the base is the href and the defining literal is the quote.
+                self.embed(target,m[2],v[0],text.count('\n',0,v.start())+1,v.start()-text.rfind('\n',0,v.start())-1,'constant')
         self.links+=self.embeds[found:]
 
     def close_link(self):
@@ -382,6 +406,20 @@ def ats(url):
     return None
 
 
+def elsewhere(url,anchor,tag,hosts):
+    """(kind, job system) of a stored link that leads to vacancies this project does not read, or None. For review, never for scope."""
+    host=urlsplit(url).hostname
+    if tag=='feed':
+        return 'feed','teamtailor'
+    if ats(url):
+        return None
+    if system:=other_system(url):
+        return 'job_system',system
+    if host not in hosts and CAREERS.search(anchor+' '+re.sub(r'[-_/]',' ',urlsplit(url).path)):
+        return 'other_site',None
+    return None
+
+
 class Crawler:
     """Single-worker, bounded run. Store records reservations before dispatch.
 
@@ -558,7 +596,7 @@ class Crawler:
                     continue
                 self.read|={page_key(url),page_key(actual)}
                 ids=self.store.document(actual,receipt[1],response,page,decision)
-                if page.truncated or not page.links and page.jobposting is None:
+                if page.truncated or all(x.tag=='feed' for x in page.links) and page.jobposting is None:
                     # No inference of vacancy absence from a script shell or
                     # an empty HTML page. Browser fallback is separate.
                     self.partial=True
@@ -573,7 +611,7 @@ class Crawler:
                         self.store.candidate(lid,address,decision)
                         self.named.add(address.key)
                         self.check_board(address,decision)
-                    elif depth<self.plan.depth_limit and self.plan.in_scope(link.url) and link.url not in self.seen:
+                    elif link.tag=='a' and depth<self.plan.depth_limit and self.plan.in_scope(link.url) and link.url not in self.seen:
                         self.seen.add(link.url)
                         candidates.append((link,lid))
                 # No paid work after a fetch budget has already been exhausted.

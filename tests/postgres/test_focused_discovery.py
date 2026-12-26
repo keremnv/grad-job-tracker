@@ -6,7 +6,7 @@ import psycopg
 
 from support import DatabaseTest, actor
 from jobwatch.discovery.focused import Crawler, Plan
-from jobwatch.postgres.focused_discovery import (Store,board_evidence,candidate_sources,discovery_plan,listed_boards,
+from jobwatch.postgres.focused_discovery import (Store,board_evidence,candidate_sources,discovery_plan,listed_boards,other_destinations,
     record_board_evidence,register_crawl_candidate,run_focused)
 from jobwatch.postgres.source_registration import resolve_board_employer,route_registration
 from jobwatch.postgres.employer_registration import register_candidate,review_registration
@@ -134,6 +134,33 @@ class FocusedDiscoveryTests(DatabaseTest):
             self.assertEqual(route_registration(conn,rid),{'status':'review_required'})
             with self.assertRaises(ValueError):
                 register_crawl_candidate(conn,found['own_job_list']['discovery_outcome_id'],actor='fixture:handoff')
+
+    def test_script_built_board_and_other_destinations_from_stored_links(self):
+        root='https://example.org/'
+        with self.target.connect('jobwatch_owner') as conn,conn.transaction():
+            actor(conn)
+            conn.execute('UPDATE jobwatch.employers SET careers_url=%s WHERE id=%s',(root,self.employer))
+        feed='<link rel="alternate" type="application/rss+xml" href="/jobs.rss">'
+        body=(feed+'<h1>Café</h1><a href="https://x.teamtailor.com/jobs">Jobs</a><a href="https://x-careers.example.net/">Careers</a><a href="https://news.example.net/">News</a>'
+              "<script>const BOARD = 'example'; fetch('https://api.ashbyhq.com/posting-api/job-board/' + BOARD)</script>").encode()
+        transport=Transport({root+'robots.txt':response(b'',status=404),root:response(body)})
+        with self.target.connect('jobwatch_collector') as conn:
+            store=Store(conn,actor='fixture:focused')
+            Crawler(Plan(self.employer,root,('example.org',),request_limit=4),store,transport,Scorer(),sleep=lambda _:None).run()
+            self.assertEqual(transport.called,[root+'robots.txt',root])
+            found=candidate_sources(conn,store.rid)
+            self.assertEqual([(c['source_kind'],c['path_scheme'],c['exact_quote']) for c in found],[('ats_board','html_embed_constant',"BOARD = 'example'")])
+            away=other_destinations(conn,store.rid)
+            self.assertEqual([(r['kind'],r['system'],r['host'],r['pages']) for r in away],
+                             [('feed','teamtailor','example.org',1),('job_system','teamtailor','x.teamtailor.com',1),('other_site',None,'x-careers.example.net',1)])
+            self.assertEqual((away[0]['exact_quote'],away[0]['first_page']),(feed,root))
+            for loc in conn.execute("""SELECT l.*,p.stored_bytes FROM jobwatch.evidence_locators l JOIN jobwatch.document_versions d
+                    ON d.document_version_id=l.document JOIN jobwatch.payloads p ON p.sha256=d.payload""").fetchall():
+                self.assertEqual(bytes(loc['stored_bytes']).decode()[loc['start_offset']:loc['end_offset']],loc['exact_quote'])
+            rid,_=register_crawl_candidate(conn,found[0]['discovery_outcome_id'],actor='fixture:handoff')
+            self.assertEqual(route_registration(conn,rid),{'status':'review_required'})
+            with self.assertRaises(ValueError):
+                other_destinations(conn,'missing')
 
     def test_keyword_run_is_the_default_and_its_receipts_say_so(self):
         root='https://example.org/'

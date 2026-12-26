@@ -255,6 +255,51 @@ class CrawlerTests(unittest.TestCase):
         self.assertEqual(len(s.batches[0][0]),5)
         with self.assertRaises(ValueError):plan(min_score=1.1)
 
+    def test_a_board_address_built_in_script_needs_one_defining_literal(self):
+        api='https://api.ashbyhq.com/posting-api/job-board/'
+        def found(script):
+            page=html_page(ROOT,response(f'<p>Jobs</p>\n<script>{script}</script>'),9)
+            return [(l.url,l.href,l.quote,l.tag) for l in page.links]
+        literal="BOARD = 'example'"
+        for use in (f"fetch('{api}' + BOARD)",f"fetch(`{api}${{BOARD}}?x=1`)",f"fetch(`{api}${{options.BOARD}}`)"):
+            self.assertEqual(found(f"const {literal};\n{use}"),[(api+'example',api,literal,'constant')],use)
+        self.assertEqual(found(f"const {literal}; {literal}; f('{api}'+BOARD)")[0][0],api+'example')
+        for script in (f"f('{api}'+BOARD)",f"BOARD='a1'; BOARD='b2'; f('{api}'+BOARD)",f"MY_BOARD='example'; f('{api}'+BOARD)",f"x.BOARD='example'; f('{api}'+BOARD)",
+                       f"BOARD=pick('example'); f('{api}'+BOARD)","BOARD='example'; f('https://api.example.net/'+BOARD)"):
+            self.assertEqual(found(script),[],script)
+        # A board that the page also links to is not reported twice.
+        page=html_page(ROOT,response(f"<a href='https://jobs.ashbyhq.com/example'>Jobs</a><script>{literal};f('{api}'+BOARD)</script>"),9)
+        self.assertEqual([l.tag for l in page.links],['a'])
+        r,s,t=run({ROBOTS:response('',status=404),ROOT:response(f"<script>{literal};f('{api}'+BOARD)</script>")})
+        self.assertEqual(([k for _,k in s.candidates],t.calls),(['ashby:example'],[ROBOTS,ROOT]))
+
+    def test_the_sites_own_job_feed_is_recorded_and_never_fetched_as_a_page(self):
+        tag='<link rel="alternate" type="application/rss+xml" title="Jobs" href="https://example.org/jobs.rss">'
+        r,s,t=run({ROBOTS:response('',status=404),ROOT:response(tag)})
+        self.assertEqual([(l.url,l.quote,l.tag) for l in s.pages[0][1].links],[(ROOT+'jobs.rss',tag,'feed')])
+        self.assertEqual((t.calls,s.candidates),([ROBOTS,ROOT],[]))
+        self.assertTrue(s.final[1])  # a page with nothing but a feed address is still an unread shell
+        for other in (tag.replace('jobs.rss','blog.rss'),tag.replace('example.org','other.example.net'),tag.replace('alternate','stylesheet'),tag.replace('rss+xml','atom+xml')):
+            self.assertEqual(html_page(ROOT,response(other),9).links,[],other)
+
+    def test_other_destinations_are_named_without_becoming_boards(self):
+        from jobwatch.discovery.focused import elsewhere
+        cases={('https://x.teamtailor.com/jobs','Jobs'):('job_system','teamtailor'),('https://career5.successfactors.eu/career?company=X','Apply'):('job_system','successfactors'),
+               ('https://x.fa.em3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1','Roles'):('job_system','oracle'),('https://harri.com/x','Jobs'):('job_system','harri'),
+               ('https://x-careers.example.net/','Our careers'):('other_site',None),('https://www.teamtailor.com/','Teamtailor'):None,('https://news.example.net/','News'):None,
+               ('https://example.org/careers','Careers'):None,(BOARD,'Jobs'):None,('https://teamtailor.com.example.net/','x'):None}
+        for (url,anchor),want in cases.items():
+            self.assertEqual(elsewhere(url,anchor,'a',{'example.org'}),want,url)
+            self.assertEqual(ats(url) is not None,url==BOARD)
+        self.assertEqual(elsewhere(ROOT+'jobs.rss','','feed',{'example.org'}),('feed','teamtailor'))
+
+    def test_a_workday_application_form_names_its_career_site(self):
+        job='https://example.wd3.myworkdayjobs.com/Careers/job/Leeds/Graduate_R1'
+        for url in (job,job+'/apply',job.replace('/Careers','/en-GB/Careers')+'/apply'):
+            self.assertEqual(ats(url).key,'workday:example.wd3.careers',url)
+        for url in (job+'/apply/x',job+'/apply?y=1','https://example.wd3.myworkdayjobs.com/Careers/apply','https://example.wd3.myworkdayjobs.com/apply'):
+            self.assertNotEqual(getattr(ats(url),'key',None),'workday:example.wd3.careers',url)
+
     def test_own_job_list_needs_three_role_links_in_a_job_folder(self):
         def first(*links):
             found=job_list(html_page(CAREERS,response(''.join(f'<a href="{h}">{t}</a>' for h,t in links)),72))
