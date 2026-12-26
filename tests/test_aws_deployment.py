@@ -62,6 +62,23 @@ class DeploymentTests(unittest.TestCase):
                 deploy_release.deploy(Path('/missing'),'a'*64,'b'*40,
                     run_command=lambda args,**kw:SimpleNamespace(returncode=0 if args[1]=='is-enabled' else 3))
 
+    def test_running_jobs_block_deployment_and_migration(self):
+        """A running oneshot service is 'activating': `is-active` exits 3 for it, so its state has to be read."""
+        for busy,state in (('jobwatch-collect','activating'),('jobwatch-discover-probe','activating'),('jobwatch-auto-activate','')):
+            def run(args,**kw):
+                return SimpleNamespace(returncode=3 if args[1]=='is-active' else 1,stdout=state if args[-1]==busy+'.service' else 'inactive\n')
+            with patch('deploy_release.os.geteuid',return_value=0),patch('deploy_release.platform.machine',return_value='aarch64'):
+                with self.assertRaisesRegex(ValueError,busy):
+                    deploy_release.deploy(Path('/missing'),'a'*64,'b'*40,run_command=run)
+        script=(SCRIPTS/'migrate_local.sh').read_text().split("for name in ",1)[1].join(('for name in ',''))
+        loop=script[:script.index('exec runuser')]
+        for busy,timer,code in (('discover-probe','none',2),('none','auto-activate',2),('none','none',0)):
+            fake=f"""systemctl() {{
+              if [[ $1 == show ]]; then [[ ${{@: -1}} == jobwatch-{busy}.service ]] && echo activating || echo inactive
+              else [[ ${{@: -1}} == jobwatch-{timer}.timer ]] || return 3; fi; }}\n"""
+            result=subprocess.run(['bash','-euo','pipefail','-c',fake+loop],capture_output=True,text=True)
+            self.assertEqual(result.returncode,code,result.stderr)
+
     def test_filesystem_deployment_replay_preserves_database_with_mocked_host_commands(self):
         with TemporaryDirectory() as d:
             archive,digest,commit=self.artifact(d)
@@ -71,7 +88,7 @@ class DeploymentTests(unittest.TestCase):
             commands=[]
             def run(args,**kwargs):
                 commands.append(args)
-                if args[0]=='systemctl':return SimpleNamespace(returncode=1 if args[1].startswith('is-') else 0)
+                if args[0]=='systemctl':return SimpleNamespace(returncode=1 if args[1].startswith('is-') else 0,stdout='inactive\n')
                 if args[:3]==['python3.12','-m','venv']:
                     venv=Path(args[3]);(venv/'bin').mkdir(parents=True)
                     (venv/'bin/jobwatch-pg-ops').write_text('fixture executable')

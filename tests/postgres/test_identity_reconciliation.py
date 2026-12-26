@@ -190,7 +190,7 @@ class DisputeTests(Workflow):
         rid, review, sid = self.staged()
         self.assertEqual(len(self.activate()['activated']), 1)
         self.review(rid, 'disputed', review)
-        with self.owner() as conn:
+        with self.collector() as conn:  # the role of the daily report's service
             report = deactivation_report(conn)
         self.assertEqual(report['identity_attention'], [{'source_id': sid, 'board_key': 'ashby:acme', 'reasons': ['conflicting_registration_reviews']}])
         self.assertEqual((report['flagged'], report['paused']), ([], []))

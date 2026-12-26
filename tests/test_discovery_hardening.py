@@ -145,6 +145,12 @@ class TelemetryAllowlistTests(unittest.TestCase):
         self.assertEqual(summary['candidate_states'], {'pending': 0, 'retryable': 1, 'exhausted': 1})
         self.assertEqual(summary['capacity']['listed_postings_utilisation_pct'], 47.6)
 
+    def test_daily_report_counts_sources_whose_identity_is_contradicted(self):
+        found = [{'source_id': 7, 'board_key': 'ashby:private-name', 'reasons': ['conflicting_registration_reviews']}]
+        summary = self._summary('auto-deactivation-report', {'flagged': [], 'identity_attention': found})
+        self.assertEqual(summary['identity_attention_count'], 1)
+        self.assertNotIn('private-name', json.dumps(summary))  # the names stay in the report itself
+
     def test_probe_reports_rate_limit_scope(self):
         summary = self._summary('discover-probe', {
             'boards_probed': 70, 'rate_limit_events': 2, 'retry_after_waits': 1, 'identity_rate_limited': 1,

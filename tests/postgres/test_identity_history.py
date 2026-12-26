@@ -10,7 +10,7 @@ import psycopg
 from support import DatabaseTest, Target
 from jobwatch.discovery.directory_discovery import IdentityCheckResult
 from jobwatch.postgres import schema_contract
-from jobwatch.postgres.auto_activation import reactivate_auto_source, deactivate_auto_source, stage_auto_candidates
+from jobwatch.postgres.auto_activation import deactivate_auto_source, deactivation_report, reactivate_auto_source, stage_auto_candidates
 from jobwatch.postgres.directory_discovery import run_discovery_cycle
 from jobwatch.postgres.endpoints import SourceCheckError, activate_source
 from jobwatch.postgres.identity_history import IDENTITY_TABLES, decide_review, request_review
@@ -131,6 +131,15 @@ class HistoryTests(Workflow):
         self.decide('reject')
         with self.owner() as conn, self.assertRaisesRegex(SourceCheckError, 'identity_owner_rejected'):
             reactivate_auto_source(conn, sid, reason='recovered')
+        self.save('domain_mismatch', 'ambiguous', 'domain_name_mismatch', 4)
+        self.decide('confirm')
+        with self.owner() as conn:
+            reactivate_auto_source(conn, sid, reason='recovered')
+        self.save('domain_mismatch', 'ambiguous', 'domain_name_mismatch', 5)
+        self.decide('reject')
+        with self.collector() as conn:  # rejected while monitored: reported, not paused
+            self.assertEqual([a['reasons'] for a in deactivation_report(conn)['identity_attention']], [['identity_owner_rejected']])
+        self.assertEqual(self.status(sid), 'monitored')
 
     def test_history_is_append_only_and_split_by_role(self):
         rid = self.register()
