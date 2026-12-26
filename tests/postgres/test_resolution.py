@@ -22,6 +22,17 @@ class ResolutionIntegrationTests(DatabaseTest):
         super().setUp()
         self.client=Collector(self.target.config('jobwatch_collector'),actor='collector:m4-test')
 
+    @unittest.skipUnless(importlib.util.find_spec("sklearn"), "Install .[resolution-index]")
+    def test_word_policy_is_a_separate_shadow_artifact(self):
+        _, a, _ = self.seed(native_id="1", description=TEXT)
+        _, b, _ = self.seed(native_id="2", description=TEXT)
+        _, old = generate_candidates(self.client, a, [b])
+        result, fresh = generate_candidates(self.client, a, [b], block_policy=matching.WORD_POLICY)
+        self.assertNotEqual(old[-1]["id"], fresh[-1]["id"])
+        self.assertEqual(result["selected"][0]["version"], str(b))
+        _, replay = generate_candidates(self.client, a, [b], block_policy=matching.WORD_POLICY)
+        self.assertEqual(replay[-1]["outcome"], "reused")
+
     def test_candidate_population_and_independent_pair_reuse(self):
         _,a,_=self.seed(native_id='1',description=TEXT)
         _,b,_=self.seed(native_id='2',description=TEXT)

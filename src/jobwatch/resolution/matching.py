@@ -10,6 +10,7 @@ from jobwatch.identity import exact_url
 RELATIONS=('opportunity','programme','application_route')
 RULE_POLICY={'revision':'c5-shadow-v1'}
 BLOCK_POLICY={'revision':'c5-lexical-v1','per_route':3,'max_candidates':30}
+WORD_POLICY={'revision':'c5-record-words-v1','per_route':20,'max_candidates':30}
 MODEL_POLICY={'revision':'shadow-uncalibrated-v1','accept':0.90,'opposing_max':0.10}
 MAX_POPULATION=5000
 MAX_TEXT=16000
@@ -93,7 +94,7 @@ def candidates(query,population,block_policy):
     Exact routes and ranked top-k (ties retained); no employer-only or location gate.
     Record excluded candidates; never treat non-selection as a negative label.
     """
-    if set(block_policy)!=set(BLOCK_POLICY) or block_policy['revision']!=BLOCK_POLICY['revision']:
+    if set(block_policy)!=set(BLOCK_POLICY) or block_policy['revision'] not in (BLOCK_POLICY['revision'], WORD_POLICY['revision']):
         raise AnalysisError('invalid_block_policy')
     k,cap=block_policy['per_route'],block_policy['max_candidates']
     if type(k)!=int or type(cap)!=int or not 1<=k<=20 or not 1<=cap<=200:
@@ -102,6 +103,11 @@ def candidates(query,population,block_policy):
         raise AnalysisError('unbounded_or_duplicate_population')
     if query['version'] in {r['version'] for r in population}:
         raise AnalysisError('self_in_population')
+    if block_policy['revision']==WORD_POLICY['revision']:
+        from .word_index import WordIndex
+        rows = WordIndex(population).rank(query, k)
+        return {'query':query['version'],'population_digest':digest(population),'population_count':len(population),
+                'selected':rows[:cap],'budget_excluded':rows[cap:],'nonretrieved_count':len(population)-len(rows)}
     # Compute BM25 over the same frozen population; not a second persistent index.
     docs=[Counter(r['terms']) for r in population]
     n=len(docs)
