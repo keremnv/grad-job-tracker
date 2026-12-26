@@ -1,0 +1,21 @@
+{
+  "observations": 4,
+  "statuses": [
+    "200 OK",
+    "200 OK",
+    "304 Not Modified",
+    "200 OK"
+  ],
+  "unique_representation_payloads": 2,
+  "archive_records": 8,
+  "indexed_random_access_roundtrips": 8,
+  "encoded_payload_exact": true,
+  "decoded_html_exact": true,
+  "duplicate_headers_preserved": true,
+  "conditional_request_header_preserved": true,
+  "revisit_reference_roundtrip": true,
+  "body_mutation_rejected": true,
+  "bytes_full_response_archive": 3069,
+  "bytes_revisit_archive": 3019,
+  "note": "Synthetic tiny gzip-encoded payload; sizes are descriptive, not a storage benchmark."
+}

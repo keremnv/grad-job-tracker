@@ -1,0 +1,70 @@
+{
+  "python": "3.12.16",
+  "httpx": "0.28.1",
+  "results": {
+    "current_urllib_rejects_after_following": [
+      "/redirect",
+      "/board"
+    ],
+    "current_urllib_parsed_json": true,
+    "current_urllib_truncation_size_challenge_rejected": true,
+    "urllib_with_explicit_no_redirect": [
+      "/redirect"
+    ],
+    "existing_adapter_parity": {
+      "records": 1,
+      "equal": true,
+      "stats": {
+        "skipped_non_vacancies": 0,
+        "source_records": 1
+      },
+      "inconsistent_total_rejected": true
+    },
+    "payload_bytes_sha256": "55a1a942fa8a9463757bc8dcc7630dfa34dd80faf7ae9af44900ba400678d37a",
+    "conditional_status": 304,
+    "sequential_budget": {
+      "cap": 10,
+      "reserved": 10,
+      "server_requests": 10,
+      "statuses": [
+        200,
+        302,
+        200,
+        304,
+        503,
+        200,
+        403,
+        200,
+        200,
+        200
+      ],
+      "failures": [
+        "BodyTooLarge",
+        "RemoteProtocolError"
+      ]
+    },
+    "concurrent_budget": {
+      "cap": 5,
+      "robots": 1,
+      "candidates": 20,
+      "admitted": 4,
+      "declined": 16,
+      "reserved": 5,
+      "server_requests": 5
+    },
+    "jev_fetcher": {
+      "version": "0.2.0",
+      "redirect_followed": true,
+      "oversize_bytes_served": 5242897,
+      "oversize_bytes_returned": 5242880,
+      "oversize_marked_ok": true,
+      "no_follow_status": 302,
+      "server_paths": [
+        "/redirect-html",
+        "/programme",
+        "/oversize-html",
+        "/redirect-html"
+      ]
+    }
+  }
+}

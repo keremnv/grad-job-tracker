@@ -1,0 +1,632 @@
+version: 0.3.0.dev0
+name: GraduateJobWatch
+description: "C1 review model 0.1. Claims are scoped to immutable listing versions. Operational adapters supply existing identifiers."
+concepts:
+  - name: Modality
+    type: ValueType
+    extends: [String]
+    requires: ["Modality IN ('required', 'preferred', 'accepted', 'explicitly_waived', 'unresolved')"]
+  - name: EvidenceBasis
+    type: ValueType
+    extends: [String]
+    requires: ["EvidenceBasis IN ('source_statement', 'system_interpretation', 'human_correction')"]
+  - name: Resolution
+    type: ValueType
+    extends: [String]
+    requires: ["Resolution IN ('candidate', 'accepted', 'disputed', 'rejected')"]
+  - name: TimingKind
+    type: ValueType
+    extends: [String]
+    requires: ["TimingKind IN ('published', 'opens', 'closes', 'valid_through', 'employment_start', 'graduation_window', 'intake', 'rolling', 'no_fixed_deadline', 'early_close_may_apply', 'applications_open', 'applications_closed')"]
+  - name: PlaceRole
+    type: ValueType
+    extends: [String]
+    requires: ["PlaceRole IN ('offered', 'possible_placement', 'remote_residency', 'office_mention')"]
+  - name: PayComponent
+    type: ValueType
+    extends: [String]
+    requires: ["PayComponent IN ('base', 'bonus', 'equity', 'allowance', 'other')"]
+  - name: Visibility
+    type: ValueType
+    extends: [String]
+    requires: ["Visibility IN ('seen', 'absent_in_scope', 'inadequate_coverage', 'unchecked')"]
+  - name: RoleKind
+    type: ValueType
+    extends: [String]
+    requires: ["RoleKind IN ('graduate_scheme', 'graduate_role', 'entry_level', 'internship', 'placement', 'expression_of_interest', 'other')"]
+  - name: ConditionKind
+    type: ValueType
+    extends: [String]
+    requires: ["ConditionKind IN ('experience', 'sponsorship', 'work_authorisation', 'citizenship', 'clearance', 'application_step', 'employment_type', 'programme_duration')"]
+
+  - name: Employer
+    type: EntityType
+    description: "An organisation identity. The display name is a label, not an identity key."
+    identify_by: [employer_id]
+    requires: [Employer.employer_id, Employer.display_name]
+    relationships:
+      - name: employer_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{Employer} has employer id {String}']
+      - name: display_name
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Employer} has display name {String}']
+
+  - name: Source
+    type: EntityType
+    description: "A scoped provider endpoint or employer page. A board is not necessarily one employer."
+    identify_by: [source_id]
+    requires: [Source.source_id, Source.provider, Source.scope_key]
+    relationships:
+      - name: source_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{Source} has source id {String}']
+      - name: provider
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Source} has provider {String}']
+      - name: scope_key
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Source} has scope key {String}']
+
+  - name: RecruitmentListing
+    type: EntityType
+    description: "Stable source-scoped advert. Use the existing posting key. Native IDs are evidence for matching, subject to reuse."
+    identify_by: [recruitment_listing_id]
+    requires: [RecruitmentListing.recruitment_listing_id, RecruitmentListing.source]
+    relationships:
+      - name: recruitment_listing_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{RecruitmentListing} has recruitment listing id {String}']
+      - name: source
+        roles: [{concept: Source}]
+        multiplicity: ManyToOne
+        verbalizes: ['{RecruitmentListing} has source {Source}']
+      - name: native_key
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{RecruitmentListing} has native key {String}']
+
+  - name: DocumentVersion
+    type: EntityType
+    description: "One immutable source or derived representation. A locator must identify the representation it addresses."
+    identify_by: [document_version_id]
+    requires: [DocumentVersion.document_version_id, DocumentVersion.content_digest, DocumentVersion.representation]
+    relationships:
+      - name: document_version_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{DocumentVersion} has document version id {String}']
+      - name: content_digest
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{DocumentVersion} has content digest {String}']
+      - name: representation
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{DocumentVersion} has representation {String}']
+      - name: derived_from
+        roles: [{concept: DocumentVersion}]
+        verbalizes: ['{DocumentVersion} has derived from {DocumentVersion}']
+
+  - name: ListingVersion
+    type: EntityType
+    description: "An immutable occurrence of advert content. Multiple observations may reuse this version."
+    identify_by: [listing_version_id]
+    requires: [ListingVersion.listing_version_id, ListingVersion.listing]
+    relationships:
+      - name: listing_version_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{ListingVersion} has listing version id {String}']
+      - name: listing
+        roles: [{concept: RecruitmentListing}]
+        multiplicity: ManyToOne
+        verbalizes: ['{ListingVersion} has listing {RecruitmentListing}']
+      - name: documents
+        roles: [{concept: DocumentVersion}]
+        verbalizes: ['{ListingVersion} has documents {DocumentVersion}']
+      - name: title
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{ListingVersion} has title {String}']
+      - name: advertised_url
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{ListingVersion} has advertised url {String}']
+      - name: application_url
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{ListingVersion} has application url {String}']
+
+  - name: RecruitmentProgramme
+    type: EntityType
+    description: "Named programme across intakes. Its existence does not establish that applications are open."
+    identify_by: [recruitment_programme_id]
+    requires: [RecruitmentProgramme.recruitment_programme_id, RecruitmentProgramme.programme_name]
+    relationships:
+      - name: recruitment_programme_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{RecruitmentProgramme} has recruitment programme id {String}']
+      - name: programme_name
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{RecruitmentProgramme} has programme name {String}']
+
+  - name: RecruitmentOpportunity
+    type: EntityType
+    description: "Optional identity for a particular intake or role. Several openings can belong to it."
+    identify_by: [recruitment_opportunity_id]
+    requires: [RecruitmentOpportunity.recruitment_opportunity_id]
+    relationships:
+      - name: recruitment_opportunity_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{RecruitmentOpportunity} has recruitment opportunity id {String}']
+      - name: label
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{RecruitmentOpportunity} has label {String}']
+
+  - name: Observation
+    type: EntityType
+    description: "Per-listing coverage projection from collection records. Missing history is not an unchecked window."
+    identify_by: [observation_id]
+    requires: [Observation.observation_id, Observation.listing, Observation.window_ref, Observation.outcome, Observation.recorded_at]
+    relationships:
+      - name: observation_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{Observation} has observation id {String}']
+      - name: listing
+        roles: [{concept: RecruitmentListing}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Observation} has listing {RecruitmentListing}']
+      - name: window_ref
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Observation} has window ref {String}']
+      - name: run_ref
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Observation} has run ref {String}']
+      - name: outcome
+        roles: [{concept: Visibility}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Observation} has outcome {Visibility}']
+      - name: coverage_ref
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Observation} has coverage ref {String}']
+      - name: seen_version
+        roles: [{concept: ListingVersion}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Observation} has seen version {ListingVersion}']
+      - name: observed_at
+        roles: [{concept: DateTime}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Observation} has observed at {DateTime}']
+      - name: recorded_at
+        roles: [{concept: DateTime}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Observation} has recorded at {DateTime}']
+
+  - name: EvidenceLocator
+    type: EntityType
+    description: "A field or a span on a particular immutable representation. A text span has a declared offset unit."
+    identify_by: [evidence_locator_id]
+    requires: [EvidenceLocator.evidence_locator_id, EvidenceLocator.document]
+    relationships:
+      - name: evidence_locator_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{EvidenceLocator} has evidence locator id {String}']
+      - name: document
+        roles: [{concept: DocumentVersion}]
+        multiplicity: ManyToOne
+        verbalizes: ['{EvidenceLocator} has document {DocumentVersion}']
+      - name: field_path
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{EvidenceLocator} has field path {String}']
+      - name: exact_quote
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{EvidenceLocator} has exact quote {String}']
+      - name: start_offset
+        roles: [{concept: Integer}]
+        multiplicity: ManyToOne
+        verbalizes: ['{EvidenceLocator} has start offset {Integer}']
+      - name: end_offset
+        roles: [{concept: Integer}]
+        multiplicity: ManyToOne
+        verbalizes: ['{EvidenceLocator} has end offset {Integer}']
+      - name: offset_unit
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{EvidenceLocator} has offset unit {String}']
+
+  - name: Transformation
+    type: EntityType
+    description: "One version of a declared operation. Dependency declarations stay with its contract."
+    identify_by: [transformation_id]
+    requires: [Transformation.transformation_id, Transformation.definition_key, Transformation.revision]
+    relationships:
+      - name: transformation_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{Transformation} has transformation id {String}']
+      - name: definition_key
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Transformation} has definition key {String}']
+      - name: revision
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Transformation} has revision {String}']
+
+  - name: Execution
+    type: EntityType
+    description: "Actual run and inputs, including reference data versions. An execution may produce no assertions."
+    identify_by: [execution_id]
+    requires: [Execution.execution_id, Execution.operation, Execution.executed_at]
+    relationships:
+      - name: execution_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{Execution} has execution id {String}']
+      - name: operation
+        roles: [{concept: Transformation}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Execution} has operation {Transformation}']
+      - name: executed_at
+        roles: [{concept: DateTime}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Execution} has executed at {DateTime}']
+      - name: input_documents
+        roles: [{concept: DocumentVersion}]
+        verbalizes: ['{Execution} has input documents {DocumentVersion}']
+      - name: reference_versions
+        roles: [{concept: String}]
+        verbalizes: ['{Execution} has reference versions {String}']
+
+  - name: Assertion
+    type: EntityType
+    description: "An independently revisable reading of a specific listing version. Exactly one typed detail per published assertion."
+    identify_by: [assertion_id]
+    requires: [Assertion.assertion_id, Assertion.about, Assertion.basis, Assertion.produced_by, Assertion.recorded_at, Assertion.record_order]
+    relationships:
+      - name: assertion_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{Assertion} has assertion id {String}']
+      - name: about
+        roles: [{concept: ListingVersion}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Assertion} has about {ListingVersion}']
+      - name: basis
+        roles: [{concept: EvidenceBasis}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Assertion} has basis {EvidenceBasis}']
+      - name: produced_by
+        roles: [{concept: Execution}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Assertion} has produced by {Execution}']
+      - name: support
+        roles: [{concept: EvidenceLocator}]
+        verbalizes: ['{Assertion} has support {EvidenceLocator}']
+      - name: derived_from
+        roles: [{concept: Assertion}]
+        verbalizes: ['{Assertion} has derived from {Assertion}']
+      - name: recorded_at
+        roles: [{concept: DateTime}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Assertion} has recorded at {DateTime}']
+      - name: effective_from
+        roles: [{concept: DateTime}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Assertion} has effective from {DateTime}']
+      - name: effective_until
+        roles: [{concept: DateTime}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Assertion} has effective until {DateTime}']
+      - name: record_order
+        roles: [{concept: Integer}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Assertion} has record order {Integer}']
+      - name: scope_text
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Assertion} has scope text {String}']
+      - name: supersedes
+        roles: [{concept: Assertion}]
+        verbalizes: ['{Assertion} has supersedes {Assertion}']
+      - name: revision_reason
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{Assertion} has revision reason {String}']
+
+  - name: IdentityClaim
+    type: EntityType
+    description: "A proposed or resolved link. One target per assertion. Independent targets can be revised separately."
+    identify_by: [identity_claim_id]
+    requires: [IdentityClaim.identity_claim_id, IdentityClaim.assertion, IdentityClaim.status]
+    relationships:
+      - name: identity_claim_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{IdentityClaim} has identity claim id {String}']
+      - name: assertion
+        roles: [{concept: Assertion}]
+        multiplicity: OneToOne
+        verbalizes: ['{IdentityClaim} has assertion {Assertion}']
+      - name: status
+        roles: [{concept: Resolution}]
+        multiplicity: ManyToOne
+        verbalizes: ['{IdentityClaim} has status {Resolution}']
+      - name: employer
+        roles: [{concept: Employer}]
+        multiplicity: ManyToOne
+        verbalizes: ['{IdentityClaim} has employer {Employer}']
+      - name: opportunity
+        roles: [{concept: RecruitmentOpportunity}]
+        multiplicity: ManyToOne
+        verbalizes: ['{IdentityClaim} has opportunity {RecruitmentOpportunity}']
+      - name: programme
+        roles: [{concept: RecruitmentProgramme}]
+        multiplicity: ManyToOne
+        verbalizes: ['{IdentityClaim} has programme {RecruitmentProgramme}']
+
+  - name: ProgrammeMembershipClaim
+    type: EntityType
+    description: "A listing version supports linking one intake to a named programme."
+    identify_by: [programme_membership_claim_id]
+    requires: [ProgrammeMembershipClaim.programme_membership_claim_id, ProgrammeMembershipClaim.assertion, ProgrammeMembershipClaim.status, ProgrammeMembershipClaim.opportunity, ProgrammeMembershipClaim.programme]
+    relationships:
+      - name: programme_membership_claim_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{ProgrammeMembershipClaim} has programme membership claim id {String}']
+      - name: assertion
+        roles: [{concept: Assertion}]
+        multiplicity: OneToOne
+        verbalizes: ['{ProgrammeMembershipClaim} has assertion {Assertion}']
+      - name: status
+        roles: [{concept: Resolution}]
+        multiplicity: ManyToOne
+        verbalizes: ['{ProgrammeMembershipClaim} has status {Resolution}']
+      - name: opportunity
+        roles: [{concept: RecruitmentOpportunity}]
+        multiplicity: ManyToOne
+        verbalizes: ['{ProgrammeMembershipClaim} has opportunity {RecruitmentOpportunity}']
+      - name: programme
+        roles: [{concept: RecruitmentProgramme}]
+        multiplicity: ManyToOne
+        verbalizes: ['{ProgrammeMembershipClaim} has programme {RecruitmentProgramme}']
+
+  - name: RoleClaim
+    type: EntityType
+    description: "Classification, with optional external occupation identifier. An intake year is separate."
+    identify_by: [role_claim_id]
+    requires: [RoleClaim.role_claim_id, RoleClaim.assertion, RoleClaim.kind]
+    relationships:
+      - name: role_claim_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{RoleClaim} has role claim id {String}']
+      - name: assertion
+        roles: [{concept: Assertion}]
+        multiplicity: OneToOne
+        verbalizes: ['{RoleClaim} has assertion {Assertion}']
+      - name: kind
+        roles: [{concept: RoleKind}]
+        multiplicity: ManyToOne
+        verbalizes: ['{RoleClaim} has kind {RoleKind}']
+      - name: occupation_uri
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{RoleClaim} has occupation uri {String}']
+
+  - name: TimingClaim
+    type: EntityType
+    description: "A source event, window or policy. Retain wording and precision. Never fill in missing calendar components."
+    identify_by: [timing_claim_id]
+    requires: [TimingClaim.timing_claim_id, TimingClaim.assertion, TimingClaim.kind, TimingClaim.wording]
+    relationships:
+      - name: timing_claim_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{TimingClaim} has timing claim id {String}']
+      - name: assertion
+        roles: [{concept: Assertion}]
+        multiplicity: OneToOne
+        verbalizes: ['{TimingClaim} has assertion {Assertion}']
+      - name: kind
+        roles: [{concept: TimingKind}]
+        multiplicity: ManyToOne
+        verbalizes: ['{TimingClaim} has kind {TimingKind}']
+      - name: wording
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{TimingClaim} has wording {String}']
+      - name: earliest
+        roles: [{concept: Date}]
+        multiplicity: ManyToOne
+        verbalizes: ['{TimingClaim} has earliest {Date}']
+      - name: latest
+        roles: [{concept: Date}]
+        multiplicity: ManyToOne
+        verbalizes: ['{TimingClaim} has latest {Date}']
+      - name: precision_label
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{TimingClaim} has precision label {String}']
+      - name: instant
+        roles: [{concept: DateTime}]
+        multiplicity: ManyToOne
+        verbalizes: ['{TimingClaim} has instant {DateTime}']
+      - name: zone_name
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{TimingClaim} has zone name {String}']
+
+  - name: LocationClaim
+    type: EntityType
+    description: "Meaning of a location in context. A company office need not be offered."
+    identify_by: [location_claim_id]
+    requires: [LocationClaim.location_claim_id, LocationClaim.assertion, LocationClaim.place, LocationClaim.role]
+    relationships:
+      - name: location_claim_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{LocationClaim} has location claim id {String}']
+      - name: assertion
+        roles: [{concept: Assertion}]
+        multiplicity: OneToOne
+        verbalizes: ['{LocationClaim} has assertion {Assertion}']
+      - name: place
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{LocationClaim} has place {String}']
+      - name: role
+        roles: [{concept: PlaceRole}]
+        multiplicity: ManyToOne
+        verbalizes: ['{LocationClaim} has role {PlaceRole}']
+      - name: working_pattern
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{LocationClaim} has working pattern {String}']
+
+  - name: QualificationClaim
+    type: EntityType
+    description: "A single contextualised pathway. Alternatives share a group only when supported. A background need not imply a degree."
+    identify_by: [qualification_claim_id]
+    requires: [QualificationClaim.qualification_claim_id, QualificationClaim.assertion, QualificationClaim.modality, QualificationClaim.wording]
+    relationships:
+      - name: qualification_claim_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{QualificationClaim} has qualification claim id {String}']
+      - name: assertion
+        roles: [{concept: Assertion}]
+        multiplicity: OneToOne
+        verbalizes: ['{QualificationClaim} has assertion {Assertion}']
+      - name: modality
+        roles: [{concept: Modality}]
+        multiplicity: ManyToOne
+        verbalizes: ['{QualificationClaim} has modality {Modality}']
+      - name: wording
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{QualificationClaim} has wording {String}']
+      - name: degree_level
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{QualificationClaim} has degree level {String}']
+      - name: grade_comparator
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{QualificationClaim} has grade comparator {String}']
+      - name: classification_code
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{QualificationClaim} has classification code {String}']
+      - name: education_system
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{QualificationClaim} has education system {String}']
+      - name: subjects
+        roles: [{concept: String}]
+        verbalizes: ['{QualificationClaim} has subjects {String}']
+      - name: related_subjects
+        roles: [{concept: Boolean}]
+        multiplicity: ManyToOne
+        verbalizes: ['{QualificationClaim} has related subjects {Boolean}']
+      - name: enrolment_condition
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{QualificationClaim} has enrolment condition {String}']
+      - name: pathway_group
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{QualificationClaim} has pathway group {String}']
+      - name: alternative_text
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{QualificationClaim} has alternative text {String}']
+      - name: condition_text
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{QualificationClaim} has condition text {String}']
+
+  - name: CompensationClaim
+    type: EntityType
+    description: "One advertised component and period within its stated scope. Preserve the original wording."
+    identify_by: [compensation_claim_id]
+    requires: [CompensationClaim.compensation_claim_id, CompensationClaim.assertion, CompensationClaim.component, CompensationClaim.wording]
+    relationships:
+      - name: compensation_claim_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{CompensationClaim} has compensation claim id {String}']
+      - name: assertion
+        roles: [{concept: Assertion}]
+        multiplicity: OneToOne
+        verbalizes: ['{CompensationClaim} has assertion {Assertion}']
+      - name: component
+        roles: [{concept: PayComponent}]
+        multiplicity: ManyToOne
+        verbalizes: ['{CompensationClaim} has component {PayComponent}']
+      - name: wording
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{CompensationClaim} has wording {String}']
+      - name: lower_amount
+        roles: [{concept: Decimal}]
+        multiplicity: ManyToOne
+        verbalizes: ['{CompensationClaim} has lower amount {Decimal}']
+      - name: upper_amount
+        roles: [{concept: Decimal}]
+        multiplicity: ManyToOne
+        verbalizes: ['{CompensationClaim} has upper amount {Decimal}']
+      - name: currency
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{CompensationClaim} has currency {String}']
+      - name: period
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{CompensationClaim} has period {String}']
+
+  - name: ConditionClaim
+    type: EntityType
+    description: "A scoped condition or process clause. Preserve alternative and exception language."
+    identify_by: [condition_claim_id]
+    requires: [ConditionClaim.condition_claim_id, ConditionClaim.assertion, ConditionClaim.kind, ConditionClaim.modality, ConditionClaim.wording]
+    relationships:
+      - name: condition_claim_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ['{ConditionClaim} has condition claim id {String}']
+      - name: assertion
+        roles: [{concept: Assertion}]
+        multiplicity: OneToOne
+        verbalizes: ['{ConditionClaim} has assertion {Assertion}']
+      - name: kind
+        roles: [{concept: ConditionKind}]
+        multiplicity: ManyToOne
+        verbalizes: ['{ConditionClaim} has kind {ConditionKind}']
+      - name: modality
+        roles: [{concept: Modality}]
+        multiplicity: ManyToOne
+        verbalizes: ['{ConditionClaim} has modality {Modality}']
+      - name: wording
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ['{ConditionClaim} has wording {String}']

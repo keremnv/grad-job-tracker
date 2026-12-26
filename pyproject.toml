@@ -11,6 +11,7 @@ dependencies = []
 
 [project.optional-dependencies]
 postgres = ["psycopg[binary]>=3.2.13,<4"]
+acquisition = ["psycopg[binary]>=3.2.13,<4", "httpx>=0.28,<0.29"]
 chat-mcp = ["psycopg[binary]>=3.2.13,<4", "mcp>=1.30,<2"]
 embeddings = ["psycopg[binary]==3.2.13", "transformers==5.20.2", "torch==2.14.1", "safetensors==0.8.0", "tokenizers==0.23.3", "huggingface-hub==2.3.0"]
 

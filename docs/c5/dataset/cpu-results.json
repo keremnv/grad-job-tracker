@@ -1,0 +1,49 @@
+[
+  {
+    "sha256": "78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3",
+    "train_positives": 5564,
+    "train_negatives": 8781,
+    "test_queries": 500,
+    "cluster_disagreements": {
+      "train": 3939,
+      "valid": 2002,
+      "test": 213
+    },
+    "arm": "frozen",
+    "seed": 41,
+    "device": "cpu",
+    "torch": "2.8.0+cpu",
+    "steps": 0,
+    "hits": {
+      "1": 38,
+      "3": 202,
+      "5": 260,
+      "10": 342,
+      "50": 474
+    }
+  },
+  {
+    "sha256": "78a18ef26866d0979a8d3d802b52e74cdfcd96c52ce97e04375c9f830a3c39d3",
+    "train_positives": 5564,
+    "train_negatives": 8781,
+    "test_queries": 500,
+    "cluster_disagreements": {
+      "train": 3939,
+      "valid": 2002,
+      "test": 213
+    },
+    "arm": "hard",
+    "seed": 41,
+    "device": "cpu",
+    "torch": "2.8.0+cpu",
+    "steps": 32,
+    "last_loss": 0.3661607503890991,
+    "hits": {
+      "1": 47,
+      "3": 250,
+      "5": 320,
+      "10": 401,
+      "50": 491
+    }
+  }
+]

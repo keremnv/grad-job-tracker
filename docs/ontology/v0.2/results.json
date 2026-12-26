@@ -1,0 +1,55 @@
+{
+  "ossie_schema_valid": true,
+  "entities": 30,
+  "enums": 20,
+  "relationships": 259,
+  "importer_omission_warnings": [],
+  "linkml_lint": {
+    "NoTreeRootClass": 1,
+    "MissingRecommendedSlot": 374
+  },
+  "raw": {
+    "tables": 42,
+    "association_tables": 12,
+    "columns": 271,
+    "foreign_keys": 86,
+    "enum_literals": 95,
+    "absolute_timestamps": 0,
+    "detail_inverse_uniqueness": 0
+  },
+  "supplemented": {
+    "tables": 42,
+    "association_tables": 12,
+    "columns": 272,
+    "foreign_keys": 88,
+    "enum_literals": 95,
+    "absolute_timestamps": 23,
+    "detail_inverse_uniqueness": 8
+  },
+  "baseline_concepts_checked": 29,
+  "fixture": {
+    "clean_findings": 0,
+    "expected_rejections": 14,
+    "injected_faults": [
+      "coverage_capture_scope_mismatch\ta1",
+      "link_locator_mismatch\tlink",
+      "missing_detail\tdeadline",
+      "multiple_details\tannounce",
+      "revalidation_reference_mismatch\tf2",
+      "unsupported_absence\tobs4",
+      "unsupported_assertion\tqual",
+      "unsupported_discovery\tfound-board"
+    ],
+    "historical_claim_cutoffs": 3,
+    "historical_visibility_cutoffs": 5,
+    "last_seen_checked": true
+  },
+  "versions": {
+    "neverblink-linkml": "0.19.3",
+    "linkml": "1.12.2",
+    "linkml-runtime": "1.12.2",
+    "jsonschema": "4.26.0",
+    "PyYAML": "6.0.5"
+  },
+  "postgres": "postgres (PostgreSQL) 16.2"
+}

@@ -1,0 +1,594 @@
+{
+  "version": "0.2",
+  "existing": {
+    "Employer": {
+      "employer_id": "id",
+      "display_name": "name"
+    },
+    "Source": {
+      "source_id": "id",
+      "provider": "provider",
+      "scope_key": "provider || ':' || lower(board)",
+      "entry_resource": "source_entry_resources.resource",
+      "associated_employer": "employer_id"
+    },
+    "RecruitmentListing": {
+      "recruitment_listing_id": "posting_key",
+      "source": "source_id",
+      "native_key": "native_id"
+    },
+    "ListingVersion": {
+      "listing_version_id": "id",
+      "listing": "posting_key",
+      "title": "title",
+      "advertised_url": "posting_url",
+      "application_url": "listing_version_application_urls.application_url"
+    }
+  },
+  "entities": {
+    "Employer": {
+      "table": "employers",
+      "fields": {
+        "employer_id": "id",
+        "display_name": "name"
+      },
+      "reused": true
+    },
+    "DocumentVersion": {
+      "table": "document_versions",
+      "fields": {
+        "document_version_id": "document_version_id",
+        "content_digest": "content_digest",
+        "representation": "representation",
+        "origin_capture": "origin_capture",
+        "payload": "payload",
+        "produced_by": "produced_by"
+      },
+      "reused": false
+    },
+    "RecruitmentProgramme": {
+      "table": "recruitment_programmes",
+      "fields": {
+        "recruitment_programme_id": "recruitment_programme_id",
+        "programme_name": "programme_name"
+      },
+      "reused": false
+    },
+    "RecruitmentOpportunity": {
+      "table": "recruitment_opportunities",
+      "fields": {
+        "recruitment_opportunity_id": "recruitment_opportunity_id",
+        "label": "label"
+      },
+      "reused": false
+    },
+    "EvidenceLocator": {
+      "table": "evidence_locators",
+      "fields": {
+        "evidence_locator_id": "evidence_locator_id",
+        "document": "document",
+        "field_path": "field_path",
+        "exact_quote": "exact_quote",
+        "start_offset": "start_offset",
+        "end_offset": "end_offset",
+        "offset_unit": "offset_unit",
+        "block_ordinal": "block_ordinal",
+        "path_scheme": "path_scheme",
+        "source_locator": "source_locator"
+      },
+      "reused": false
+    },
+    "Transformation": {
+      "table": "transformations",
+      "fields": {
+        "transformation_id": "transformation_id",
+        "definition_key": "definition_key",
+        "revision": "revision"
+      },
+      "reused": false
+    },
+    "Resource": {
+      "table": "resources",
+      "fields": {
+        "resource_id": "resource_id",
+        "uri": "uri",
+        "resource_kind": "resource_kind"
+      },
+      "reused": false
+    },
+    "AcquisitionDecision": {
+      "table": "acquisition_decisions",
+      "fields": {
+        "acquisition_decision_id": "acquisition_decision_id",
+        "plan": "plan",
+        "kind": "kind",
+        "outcome": "outcome",
+        "within_run": "within_run",
+        "chosen_link": "chosen_link",
+        "eligible_candidates_ref": "eligible_candidates_ref",
+        "reason": "reason",
+        "policy_parameters": "policy_parameters",
+        "remaining_requests": "remaining_requests",
+        "remaining_bytes": "remaining_bytes",
+        "selection_probability": "selection_probability",
+        "decided_at": "decided_at",
+        "recorded_at": "recorded_at",
+        "scheduled_for": "scheduled_for"
+      },
+      "reused": false
+    },
+    "AcquisitionRun": {
+      "table": "acquisition_runs",
+      "fields": {
+        "acquisition_run_id": "acquisition_run_id",
+        "plan": "plan",
+        "scheduled_by": "scheduled_by",
+        "scope_key": "scope_key",
+        "scope_definition": "scope_definition",
+        "run_order": "run_order",
+        "status": "status",
+        "publication_status": "publication_status",
+        "registered_at": "registered_at",
+        "started_at": "started_at",
+        "finished_at": "finished_at",
+        "result_recorded_at": "result_recorded_at",
+        "termination_reason": "termination_reason"
+      },
+      "reused": false
+    },
+    "FetchAttempt": {
+      "table": "fetch_attempts",
+      "fields": {
+        "fetch_attempt_id": "fetch_attempt_id",
+        "run": "run",
+        "resource": "resource",
+        "decision": "decision",
+        "parent_attempt": "parent_attempt",
+        "parent_relation": "parent_relation",
+        "purpose": "purpose",
+        "method": "method",
+        "requested_uri": "requested_uri",
+        "final_uri": "final_uri",
+        "request_metadata": "request_metadata",
+        "response_metadata": "response_metadata",
+        "variant_key": "variant_key",
+        "outcome": "outcome",
+        "status_code": "status_code",
+        "bytes_received": "bytes_received",
+        "reserved_at": "reserved_at",
+        "dispatched_at": "dispatched_at",
+        "finished_at": "finished_at",
+        "result_recorded_at": "result_recorded_at",
+        "failure_reason": "failure_reason",
+        "revalidated_representation": "revalidated_representation"
+      },
+      "reused": false
+    },
+    "Payload": {
+      "table": "payloads",
+      "fields": {
+        "sha256": "sha256",
+        "byte_length": "byte_length"
+      },
+      "reused": false
+    },
+    "CapturedRepresentation": {
+      "table": "captured_representations",
+      "fields": {
+        "captured_representation_id": "captured_representation_id",
+        "run": "run",
+        "resource": "resource",
+        "origin_attempt": "origin_attempt",
+        "payload": "payload",
+        "kind": "kind",
+        "completeness": "completeness",
+        "media_type": "media_type",
+        "charset": "charset",
+        "content_encoding": "content_encoding",
+        "variant_key": "variant_key",
+        "etag": "etag",
+        "last_modified": "last_modified",
+        "capture_metadata": "capture_metadata",
+        "produced_by": "produced_by",
+        "captured_at": "captured_at",
+        "recorded_at": "recorded_at"
+      },
+      "reused": false
+    },
+    "LinkOccurrence": {
+      "table": "link_occurrences",
+      "fields": {
+        "link_occurrence_id": "link_occurrence_id",
+        "document": "document",
+        "locator": "locator",
+        "destination": "destination",
+        "href": "href",
+        "anchor_text": "anchor_text",
+        "ordinal": "ordinal"
+      },
+      "reused": false
+    },
+    "Source": {
+      "table": "sources",
+      "fields": {
+        "source_id": "id",
+        "provider": "provider",
+        "scope_key": "provider || ':' || lower(board)",
+        "entry_resource": "source_entry_resources.resource",
+        "associated_employer": "employer_id"
+      },
+      "reused": true
+    },
+    "Execution": {
+      "table": "transformation_executions",
+      "fields": {
+        "execution_id": "execution_id",
+        "operation": "operation",
+        "executed_at": "executed_at"
+      },
+      "reused": false
+    },
+    "RecruitmentListing": {
+      "table": "postings",
+      "fields": {
+        "recruitment_listing_id": "posting_key",
+        "source": "source_id",
+        "native_key": "native_id"
+      },
+      "reused": true
+    },
+    "AcquisitionPlan": {
+      "table": "acquisition_plans",
+      "fields": {
+        "acquisition_plan_id": "acquisition_plan_id",
+        "plan_key": "plan_key",
+        "revision": "revision",
+        "mode": "mode",
+        "source": "source",
+        "resource": "resource",
+        "employer": "employer",
+        "scope_key": "scope_key",
+        "scope_definition": "scope_definition",
+        "contract_revision": "contract_revision",
+        "schedule_spec": "schedule_spec",
+        "cadence_seconds": "cadence_seconds",
+        "peak_cadence_seconds": "peak_cadence_seconds",
+        "request_limit": "request_limit",
+        "byte_limit": "byte_limit",
+        "time_limit_ms": "time_limit_ms",
+        "decision_budget_usd": "decision_budget_usd"
+      },
+      "reused": false
+    },
+    "CoverageAssessment": {
+      "table": "coverage_assessments",
+      "fields": {
+        "coverage_assessment_id": "coverage_assessment_id",
+        "run": "run",
+        "source": "source",
+        "scope_key": "scope_key",
+        "scope_definition": "scope_definition",
+        "contract_revision": "contract_revision",
+        "capture_validity": "capture_validity",
+        "enumeration": "enumeration",
+        "absence_safe": "absence_safe",
+        "expected_members": "expected_members",
+        "enumerated_members": "enumerated_members",
+        "captured_members": "captured_members",
+        "valid_members": "valid_members",
+        "skipped_members": "skipped_members",
+        "failed_members": "failed_members",
+        "provider_details": "provider_details",
+        "basis": "basis",
+        "supersedes": "supersedes",
+        "assessed_at": "assessed_at",
+        "recorded_at": "recorded_at"
+      },
+      "reused": false
+    },
+    "ListingVersion": {
+      "table": "posting_versions",
+      "fields": {
+        "listing_version_id": "id",
+        "listing": "posting_key",
+        "title": "title",
+        "advertised_url": "posting_url",
+        "application_url": "listing_version_application_urls.application_url"
+      },
+      "reused": true
+    },
+    "DiscoveryOutcome": {
+      "table": "discovery_outcomes",
+      "fields": {
+        "discovery_outcome_id": "discovery_outcome_id",
+        "run": "run",
+        "resource": "resource",
+        "decision": "decision",
+        "kind": "kind",
+        "status": "status",
+        "source": "source",
+        "listing": "listing",
+        "opportunity": "opportunity",
+        "produced_by": "produced_by",
+        "supersedes": "supersedes",
+        "recorded_at": "recorded_at"
+      },
+      "reused": false
+    },
+    "Observation": {
+      "table": "listing_observations",
+      "fields": {
+        "observation_id": "observation_id",
+        "listing": "listing",
+        "window_ref": "window_ref",
+        "run_ref": "run_ref",
+        "outcome": "outcome",
+        "coverage_ref": "coverage_ref",
+        "seen_version": "seen_version",
+        "observed_at": "observed_at",
+        "recorded_at": "recorded_at"
+      },
+      "reused": false
+    },
+    "Assertion": {
+      "table": "assertions",
+      "fields": {
+        "assertion_id": "assertion_id",
+        "about": "about",
+        "basis": "basis",
+        "produced_by": "produced_by",
+        "recorded_at": "recorded_at",
+        "effective_from": "effective_from",
+        "effective_until": "effective_until",
+        "record_order": "record_order",
+        "scope_text": "scope_text",
+        "revision_reason": "revision_reason",
+        "about_employer": "about_employer",
+        "about_programme": "about_programme",
+        "about_opportunity": "about_opportunity"
+      },
+      "reused": false
+    },
+    "IdentityClaim": {
+      "table": "identity_claims",
+      "fields": {
+        "identity_claim_id": "identity_claim_id",
+        "assertion": "assertion",
+        "status": "status",
+        "employer": "employer",
+        "opportunity": "opportunity",
+        "programme": "programme"
+      },
+      "reused": false
+    },
+    "ProgrammeMembershipClaim": {
+      "table": "programme_membership_claims",
+      "fields": {
+        "programme_membership_claim_id": "programme_membership_claim_id",
+        "assertion": "assertion",
+        "status": "status",
+        "opportunity": "opportunity",
+        "programme": "programme"
+      },
+      "reused": false
+    },
+    "RoleClaim": {
+      "table": "role_claims",
+      "fields": {
+        "role_claim_id": "role_claim_id",
+        "assertion": "assertion",
+        "kind": "kind",
+        "occupation_uri": "occupation_uri"
+      },
+      "reused": false
+    },
+    "TimingClaim": {
+      "table": "timing_claims",
+      "fields": {
+        "timing_claim_id": "timing_claim_id",
+        "assertion": "assertion",
+        "kind": "kind",
+        "wording": "wording",
+        "earliest": "earliest",
+        "latest": "latest",
+        "precision_label": "precision_label",
+        "instant": "instant",
+        "zone_name": "zone_name",
+        "normalised_value": "normalised_value"
+      },
+      "reused": false
+    },
+    "LocationClaim": {
+      "table": "location_claims",
+      "fields": {
+        "location_claim_id": "location_claim_id",
+        "assertion": "assertion",
+        "place": "place",
+        "role": "role",
+        "working_pattern": "working_pattern"
+      },
+      "reused": false
+    },
+    "QualificationClaim": {
+      "table": "qualification_claims",
+      "fields": {
+        "qualification_claim_id": "qualification_claim_id",
+        "assertion": "assertion",
+        "modality": "modality",
+        "wording": "wording",
+        "degree_level": "degree_level",
+        "grade_comparator": "grade_comparator",
+        "classification_code": "classification_code",
+        "education_system": "education_system",
+        "related_subjects": "related_subjects",
+        "enrolment_condition": "enrolment_condition",
+        "pathway_group": "pathway_group",
+        "alternative_text": "alternative_text",
+        "condition_text": "condition_text"
+      },
+      "reused": false
+    },
+    "CompensationClaim": {
+      "table": "compensation_claims",
+      "fields": {
+        "compensation_claim_id": "compensation_claim_id",
+        "assertion": "assertion",
+        "component": "component",
+        "wording": "wording",
+        "lower_amount": "lower_amount",
+        "upper_amount": "upper_amount",
+        "currency": "currency",
+        "period": "period"
+      },
+      "reused": false
+    },
+    "ConditionClaim": {
+      "table": "condition_claims",
+      "fields": {
+        "condition_claim_id": "condition_claim_id",
+        "assertion": "assertion",
+        "kind": "kind",
+        "modality": "modality",
+        "wording": "wording"
+      },
+      "reused": false
+    }
+  },
+  "associations": {
+    "DocumentVersion_derived_from": {
+      "table": "document_derivations",
+      "columns": [
+        "document_version_id",
+        "derived_from_document_version_id"
+      ]
+    },
+    "Execution_input_documents": {
+      "table": "execution_input_documents",
+      "columns": [
+        "execution_id",
+        "input_documents_document_version_id"
+      ]
+    },
+    "Execution_reference_versions": {
+      "table": "execution_reference_versions",
+      "columns": [
+        "execution_id",
+        "reference_versions"
+      ]
+    },
+    "Execution_input_captures": {
+      "table": "execution_input_captures",
+      "columns": [
+        "execution_id",
+        "input_captures_captured_representation_id"
+      ]
+    },
+    "CoverageAssessment_evidence_captures": {
+      "table": "coverage_evidence_captures",
+      "columns": [
+        "coverage_assessment_id",
+        "evidence_captures_captured_representation_id"
+      ]
+    },
+    "CoverageAssessment_evidence_attempts": {
+      "table": "coverage_evidence_attempts",
+      "columns": [
+        "coverage_assessment_id",
+        "evidence_attempts_fetch_attempt_id"
+      ]
+    },
+    "ListingVersion_documents": {
+      "table": "listing_version_documents",
+      "columns": [
+        "listing_version_id",
+        "documents_document_version_id"
+      ]
+    },
+    "DiscoveryOutcome_support": {
+      "table": "discovery_outcome_support",
+      "columns": [
+        "discovery_outcome_id",
+        "support_evidence_locator_id"
+      ]
+    },
+    "Assertion_support": {
+      "table": "assertion_support",
+      "columns": [
+        "assertion_id",
+        "support_evidence_locator_id"
+      ]
+    },
+    "Assertion_derived_from": {
+      "table": "assertion_derivations",
+      "columns": [
+        "assertion_id",
+        "derived_from_assertion_id"
+      ]
+    },
+    "Assertion_supersedes": {
+      "table": "assertion_supersessions",
+      "columns": [
+        "assertion_id",
+        "supersedes_assertion_id"
+      ]
+    },
+    "QualificationClaim_subjects": {
+      "table": "qualification_claim_subjects",
+      "columns": [
+        "qualification_claim_id",
+        "subjects"
+      ]
+    }
+  },
+  "enums": {
+    "Visibility": "ontology_visibility",
+    "EvidenceBasis": "ontology_evidence_basis",
+    "Resolution": "ontology_resolution",
+    "RoleKind": "ontology_role_kind",
+    "TimingKind": "ontology_timing_kind",
+    "PlaceRole": "ontology_place_role",
+    "Modality": "ontology_modality",
+    "PayComponent": "ontology_pay_component",
+    "ConditionKind": "ontology_condition_kind",
+    "AcquisitionMode": "ontology_acquisition_mode",
+    "AcquisitionDecisionKind": "ontology_acquisition_decision_kind",
+    "AcquisitionDecisionOutcome": "ontology_acquisition_decision_outcome",
+    "AcquisitionRunStatus": "ontology_acquisition_run_status",
+    "PublicationStatus": "ontology_publication_status",
+    "FetchOutcome": "ontology_fetch_outcome",
+    "CaptureKind": "ontology_capture_kind",
+    "CaptureCompleteness": "ontology_capture_completeness",
+    "CaptureValidity": "ontology_capture_validity",
+    "EnumerationStatus": "ontology_enumeration_status",
+    "DiscoveryKind": "ontology_discovery_kind"
+  },
+  "extensions": {
+    "source_entry_resources": [
+      "source_id",
+      "resource"
+    ],
+    "listing_version_application_urls": [
+      "listing_version_id",
+      "application_url"
+    ],
+    "acquisition_runs": [
+      "collection_run_id",
+      "source_id"
+    ],
+    "document_versions": [
+      "retained_posting_version_id"
+    ],
+    "listing_observations": [
+      "source_id"
+    ]
+  },
+  "association_column_renames": {
+    "DocumentVersion_document_version_id": "document_version_id",
+    "Execution_execution_id": "execution_id",
+    "CoverageAssessment_coverage_assessment_id": "coverage_assessment_id",
+    "ListingVersion_listing_version_id": "listing_version_id",
+    "DiscoveryOutcome_discovery_outcome_id": "discovery_outcome_id",
+    "Assertion_assertion_id": "assertion_id",
+    "QualificationClaim_qualification_claim_id": "qualification_claim_id"
+  }
+}

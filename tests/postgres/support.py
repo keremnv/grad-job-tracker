@@ -16,12 +16,14 @@ from uuid import uuid4
 from jobwatch.postgres.connection import DatabaseConfig, connect
 from jobwatch.postgres.evidence import encode_evidence
 from jobwatch.postgres.migrate import migrate
+from jobwatch.postgres.ontology_schema import ONTOLOGY_TABLES
 
 ENABLED = bool(os.environ.get('JOBWATCH_PG_TEST_CONTAINER'))
 DOMAIN_TABLES = ('employers', 'sources', 'collection_runs', 'postings', 'posting_versions',
                  'posting_events', 'verifications', 'leads', 'triage', 'applications', 'owner_audit',
                  'calendar_selections', 'discovery_candidates', 'discovery_candidate_snapshots', 'discovered_boards',
                  'agent_evidence_budgets', 'agent_evidence_observations', 'agent_evidence_corroborations')
+
 
 
 @dataclass(frozen=True)
@@ -118,7 +120,7 @@ class DatabaseTest(unittest.TestCase):
     def setUp(self):
         with self.target.connect() as conn, conn.transaction():
             actor(conn)
-            conn.execute('TRUNCATE ' + ','.join('jobwatch.' + t for t in DOMAIN_TABLES) + ' RESTART IDENTITY CASCADE')
+            conn.execute('TRUNCATE ' + ','.join('jobwatch.' + t for t in DOMAIN_TABLES + ONTOLOGY_TABLES) + ' RESTART IDENTITY CASCADE')
             self.employer = conn.execute("INSERT INTO jobwatch.employers(slug,name) VALUES ('test','Test') RETURNING id").fetchone()['id']
             self.source = source(conn, employer_id=self.employer)
 

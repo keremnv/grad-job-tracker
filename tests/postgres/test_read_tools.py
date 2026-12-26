@@ -198,6 +198,8 @@ class ReadToolsTests(unittest.TestCase):
         import psycopg
         with connect(self.read_config) as c:
             self.assertEqual(c.execute('SHOW default_transaction_read_only').fetchone()['default_transaction_read_only'],'on')
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege), c.transaction():
+                c.execute('SELECT * FROM jobwatch.payloads')
             for sql in ['UPDATE jobwatch.applications SET notes=NULL','CREATE SCHEMA forbidden',
                         'CREATE TEMP TABLE forbidden(id int)','SELECT * FROM pg_authid',
                         "SELECT nextval('jobwatch.owner_audit_id_seq')",'SELECT jobwatch.test_definer_write()']:

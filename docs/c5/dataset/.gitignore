@@ -1,0 +1,11 @@
+*.json
+*.jsonl
+*.log
+*.zip
+*.pt
+*.safetensors
+.venv/
+mini/
+private/
+run*/
+__pycache__/
