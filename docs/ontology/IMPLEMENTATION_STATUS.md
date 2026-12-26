@@ -6,6 +6,8 @@ the evidence; their dated results are not overwritten. Production remains on the
 existing maintained system, not this development chain. The production database
 is authoritative ([operating contract](../../AGENTS.md)).
 
+**26 December — M6g update:** See [offline readiness](m6/OFFLINE_READINESS_M6G.md) for the seven prepared stacked PRs, exact migration audit, qualification CI, and offline experiments. [Agent workstreams](m6/AGENT_HANDOFF_M6G.md) are ready; none of these changes are production or merge approval.
+
 ## Stable design and scope
 
 Graduate Job Watch is evidence infrastructure for agents. Its goal is broader,
