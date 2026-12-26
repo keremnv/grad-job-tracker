@@ -63,6 +63,26 @@ def summary(rows, seed=7, rounds=2000):
     return out
 
 
+def paired(a, b, seed=7, rounds=4000):
+    """Difference in F1 (a minus b) on the same adverts, resampling employers."""
+    f1 = lambda rs: (lambda tp, fp, fn: 2 * tp / (2 * tp + fp + fn) if tp + fp + fn else 0.0)(*(sum(len(r[k]) for r in rs) for k in ('tp', 'fp', 'fn')))
+    groups, rng = defaultdict(list), random.Random(seed)
+    for x, y in zip(a, b):
+        groups[x['slug']].append((x, y))
+    names, draws = sorted(groups), []
+    for _ in range(rounds):
+        s = [p for n in rng.choices(names, k=len(names)) for p in groups[n]]
+        draws.append(f1([x for x, _ in s]) - f1([y for _, y in s]))
+    draws.sort()
+    return {'difference': round(f1(a) - f1(b), 3), 'interval_95': [round(draws[int(rounds * q)], 3) for q in (.025, .975)],
+            'share_of_draws_at_or_below_zero': round(sum(d <= 0 for d in draws) / rounds, 3)}
+
+
+def weighted(rows, weights):
+    """The same counts with each wording cluster counted once per current advert that uses it."""
+    return prf(*(sum(weights[r['doc']] * len(r[k]) for r in rows) for k in ('tp', 'fp', 'fn')))
+
+
 def synthetic(path):
     wrong = []
     for c in json.loads(path.read_text()):

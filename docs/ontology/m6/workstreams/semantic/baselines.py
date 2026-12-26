@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 
 import numpy as np
 
@@ -82,11 +83,11 @@ def embed(texts, work, python, model):
     key = lambda s: hashlib.sha256(s.encode()).hexdigest()[:20]
     new = {key(s): s for s in texts if key(s) not in known}
     if new:
-        src, dst = work / 'embed-in.json', work / 'embed-out.npy'
-        src.write_text(json.dumps(list(new.values())))
-        subprocess.run([python, '-c', EMBED, str(src), str(dst), str(model)], check=True, env={'HF_HUB_OFFLINE': '1', 'TRANSFORMERS_OFFLINE': '1', 'PATH': '/usr/bin'})
-        known.update(zip(new, np.load(dst)))
-        src.unlink(), dst.unlink()
+        with tempfile.TemporaryDirectory(dir=work) as tmp:
+            src, dst = Path(tmp) / 'in.json', Path(tmp) / 'out.npy'
+            src.write_text(json.dumps(list(new.values())))
+            subprocess.run([python, '-c', EMBED, str(src), str(dst), str(model)], check=True, env={'HF_HUB_OFFLINE': '1', 'TRANSFORMERS_OFFLINE': '1', 'PATH': '/usr/bin'})
+            known.update(zip(new, np.load(dst)))
         np.savez(store, key=np.array(list(known)), vector=np.stack(list(known.values())))
     return np.stack([known[key(s)] for s in texts])
 
@@ -150,7 +151,7 @@ class Classifier:
 
 
 def run(work, split, python, model):
-    from score import compare, predictions, summary
+    from score import compare, paired, predictions, summary, weighted
     docs = json.loads((work / f'sample-{split}.json').read_text())
     labels = {x['doc']: x for x in json.loads((work / f'labels-{split}.json').read_text())}
     as_items = lambda s: [{'kind': k, 'value': v} for k, v in s]
@@ -160,6 +161,11 @@ def run(work, split, python, model):
                'embedding': lambda d: as_items(learned[d['doc']]), 'ontology': lambda d: predictions(d)[0]}
     rows = {n: compare(docs, labels, f) for n, f in methods.items()}
     out = {n: summary(r) for n, r in rows.items()}
+    weights = {d['doc']: d['cluster_docs'] for d in docs}
+    for n, r in rows.items():
+        out[n]['advert_weighted'] = weighted(r, weights)
+        if n != 'ontology':
+            out[n]['ontology_minus_this_f1'] = paired(rows['ontology'], r)
     out['embedding'].update(threshold=float(clf.threshold), dev_cross_validated_f1=clf.cv)
     return out, rows
 
