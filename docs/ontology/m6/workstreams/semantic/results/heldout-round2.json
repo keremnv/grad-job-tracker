@@ -1,0 +1,428 @@
+{
+ "keyword": {
+  "all": {
+   "tp": 14,
+   "fp": 4,
+   "fn": 26,
+   "precision": 0.7777777777777778,
+   "recall": 0.35,
+   "f1": 0.48275862068965514
+  },
+  "sponsorship": {
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "work_authorisation": {
+   "tp": 8,
+   "fp": 4,
+   "fn": 7,
+   "precision": 0.6666666666666666,
+   "recall": 0.5333333333333333,
+   "f1": 0.5925925925925926
+  },
+  "citizenship": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 2,
+   "precision": null,
+   "recall": 0.0,
+   "f1": 0.0
+  },
+  "clearance": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 17,
+   "precision": null,
+   "recall": 0.0,
+   "f1": 0.0
+  },
+  "interval_95_by_employer": {
+   "precision": [
+    0.25,
+    1.0
+   ],
+   "recall": [
+    0.051,
+    0.727
+   ],
+   "f1": [
+    0.087,
+    0.805
+   ]
+  },
+  "advert_weighted": {
+   "tp": 24,
+   "fp": 7,
+   "fn": 112,
+   "precision": 0.7741935483870968,
+   "recall": 0.17647058823529413,
+   "f1": 0.2874251497005988
+  },
+  "ontology_minus_this_f1": {
+   "difference": 0.452,
+   "interval_95": [
+    0.157,
+    0.837
+   ],
+   "share_of_draws_at_or_below_zero": 0.0
+  }
+ },
+ "polarity": {
+  "all": {
+   "tp": 24,
+   "fp": 13,
+   "fn": 16,
+   "precision": 0.6486486486486487,
+   "recall": 0.6,
+   "f1": 0.6233766233766234
+  },
+  "sponsorship": {
+   "tp": 2,
+   "fp": 7,
+   "fn": 4,
+   "precision": 0.2222222222222222,
+   "recall": 0.3333333333333333,
+   "f1": 0.26666666666666666
+  },
+  "work_authorisation": {
+   "tp": 11,
+   "fp": 1,
+   "fn": 4,
+   "precision": 0.9166666666666666,
+   "recall": 0.7333333333333333,
+   "f1": 0.8148148148148148
+  },
+  "citizenship": {
+   "tp": 0,
+   "fp": 2,
+   "fn": 2,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0
+  },
+  "clearance": {
+   "tp": 11,
+   "fp": 3,
+   "fn": 6,
+   "precision": 0.7857142857142857,
+   "recall": 0.6470588235294118,
+   "f1": 0.7096774193548386
+  },
+  "interval_95_by_employer": {
+   "precision": [
+    0.483,
+    0.778
+   ],
+   "recall": [
+    0.387,
+    0.778
+   ],
+   "f1": [
+    0.439,
+    0.762
+   ]
+  },
+  "advert_weighted": {
+   "tp": 109,
+   "fp": 21,
+   "fn": 27,
+   "precision": 0.8384615384615385,
+   "recall": 0.8014705882352942,
+   "f1": 0.8195488721804512
+  },
+  "ontology_minus_this_f1": {
+   "difference": 0.312,
+   "interval_95": [
+    0.124,
+    0.493
+   ],
+   "share_of_draws_at_or_below_zero": 0.0
+  }
+ },
+ "embedding": {
+  "all": {
+   "tp": 25,
+   "fp": 9,
+   "fn": 15,
+   "precision": 0.7352941176470589,
+   "recall": 0.625,
+   "f1": 0.6756756756756757
+  },
+  "sponsorship": {
+   "tp": 6,
+   "fp": 1,
+   "fn": 0,
+   "precision": 0.8571428571428571,
+   "recall": 1.0,
+   "f1": 0.923076923076923
+  },
+  "work_authorisation": {
+   "tp": 7,
+   "fp": 0,
+   "fn": 8,
+   "precision": 1.0,
+   "recall": 0.4666666666666667,
+   "f1": 0.6363636363636364
+  },
+  "citizenship": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 2,
+   "precision": null,
+   "recall": 0.0,
+   "f1": 0.0
+  },
+  "clearance": {
+   "tp": 12,
+   "fp": 8,
+   "fn": 5,
+   "precision": 0.6,
+   "recall": 0.7058823529411765,
+   "f1": 0.6486486486486486
+  },
+  "interval_95_by_employer": {
+   "precision": [
+    0.588,
+    0.893
+   ],
+   "recall": [
+    0.464,
+    0.745
+   ],
+   "f1": [
+    0.542,
+    0.783
+   ]
+  },
+  "advert_weighted": {
+   "tp": 110,
+   "fp": 81,
+   "fn": 26,
+   "precision": 0.5759162303664922,
+   "recall": 0.8088235294117647,
+   "f1": 0.672782874617737
+  },
+  "ontology_minus_this_f1": {
+   "difference": 0.259,
+   "interval_95": [
+    0.135,
+    0.382
+   ],
+   "share_of_draws_at_or_below_zero": 0.0
+  }
+ },
+ "ontology": {
+  "all": {
+   "tp": 36,
+   "fp": 1,
+   "fn": 4,
+   "precision": 0.972972972972973,
+   "recall": 0.9,
+   "f1": 0.935064935064935
+  },
+  "sponsorship": {
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "work_authorisation": {
+   "tp": 13,
+   "fp": 0,
+   "fn": 2,
+   "precision": 1.0,
+   "recall": 0.8666666666666667,
+   "f1": 0.9285714285714286
+  },
+  "citizenship": {
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "precision": 1.0,
+   "recall": 0.5,
+   "f1": 0.6666666666666666
+  },
+  "clearance": {
+   "tp": 16,
+   "fp": 1,
+   "fn": 1,
+   "precision": 0.9411764705882353,
+   "recall": 0.9411764705882353,
+   "f1": 0.9411764705882353
+  },
+  "interval_95_by_employer": {
+   "precision": [
+    0.875,
+    1.0
+   ],
+   "recall": [
+    0.769,
+    0.983
+   ],
+   "f1": [
+    0.824,
+    0.992
+   ]
+  },
+  "advert_weighted": {
+   "tp": 126,
+   "fp": 1,
+   "fn": 10,
+   "precision": 0.9921259842519685,
+   "recall": 0.9264705882352942,
+   "f1": 0.9581749049429659
+  }
+ },
+ "polarity_revised": {
+  "all": {
+   "tp": 28,
+   "fp": 8,
+   "fn": 12,
+   "precision": 0.7777777777777778,
+   "recall": 0.7,
+   "f1": 0.7368421052631577
+  },
+  "sponsorship": {
+   "tp": 2,
+   "fp": 5,
+   "fn": 4,
+   "precision": 0.2857142857142857,
+   "recall": 0.3333333333333333,
+   "f1": 0.30769230769230765
+  },
+  "work_authorisation": {
+   "tp": 11,
+   "fp": 1,
+   "fn": 4,
+   "precision": 0.9166666666666666,
+   "recall": 0.7333333333333333,
+   "f1": 0.8148148148148148
+  },
+  "citizenship": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 2,
+   "precision": null,
+   "recall": 0.0,
+   "f1": 0.0
+  },
+  "clearance": {
+   "tp": 15,
+   "fp": 2,
+   "fn": 2,
+   "precision": 0.8823529411764706,
+   "recall": 0.8823529411764706,
+   "f1": 0.8823529411764706
+  },
+  "interval_95_by_employer": {
+   "precision": [
+    0.615,
+    0.925
+   ],
+   "recall": [
+    0.528,
+    0.879
+   ],
+   "f1": [
+    0.571,
+    0.892
+   ]
+  },
+  "advert_weighted": {
+   "tp": 113,
+   "fp": 16,
+   "fn": 23,
+   "precision": 0.875968992248062,
+   "recall": 0.8308823529411765,
+   "f1": 0.8528301886792453
+  },
+  "ontology_minus_this_f1": {
+   "difference": 0.198,
+   "interval_95": [
+    0.012,
+    0.364
+   ],
+   "share_of_draws_at_or_below_zero": 0.015
+  }
+ },
+ "embedding_retrained": {
+  "all": {
+   "tp": 30,
+   "fp": 9,
+   "fn": 10,
+   "precision": 0.7692307692307693,
+   "recall": 0.75,
+   "f1": 0.7594936708860761
+  },
+  "sponsorship": {
+   "tp": 5,
+   "fp": 1,
+   "fn": 1,
+   "precision": 0.8333333333333334,
+   "recall": 0.8333333333333334,
+   "f1": 0.8333333333333334
+  },
+  "work_authorisation": {
+   "tp": 9,
+   "fp": 0,
+   "fn": 6,
+   "precision": 1.0,
+   "recall": 0.6,
+   "f1": 0.7499999999999999
+  },
+  "citizenship": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 2,
+   "precision": null,
+   "recall": 0.0,
+   "f1": 0.0
+  },
+  "clearance": {
+   "tp": 16,
+   "fp": 8,
+   "fn": 1,
+   "precision": 0.6666666666666666,
+   "recall": 0.9411764705882353,
+   "f1": 0.7804878048780487
+  },
+  "interval_95_by_employer": {
+   "precision": [
+    0.63,
+    0.903
+   ],
+   "recall": [
+    0.6,
+    0.867
+   ],
+   "f1": [
+    0.636,
+    0.842
+   ]
+  },
+  "advert_weighted": {
+   "tp": 117,
+   "fp": 81,
+   "fn": 19,
+   "precision": 0.5909090909090909,
+   "recall": 0.8602941176470589,
+   "f1": 0.7005988023952097
+  },
+  "ontology_minus_this_f1": {
+   "difference": 0.176,
+   "interval_95": [
+    0.118,
+    0.231
+   ],
+   "share_of_draws_at_or_below_zero": 0.0
+  },
+  "threshold": 0.96,
+  "dev_cross_validated_f1": 0.8333333333333334
+ }
+}

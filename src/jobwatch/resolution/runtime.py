@@ -1,5 +1,5 @@
 """Reuse M3's actual Hamilton lifecycle, invocation cache and commit reconciliation."""
-from importlib.metadata import version
+from importlib.metadata import version, PackageNotFoundError
 from importlib.resources import files
 from hamilton import driver
 from jobwatch.analysis.runtime import DurableExecution
@@ -16,7 +16,13 @@ def revisions():
     shared={k:bytes_digest(here.joinpath(k).read_bytes()) for k in ('runtime.py','matching.py','nodes.py','postgres.py')}
     shared.update({'analysis/'+k:bytes_digest(files('jobwatch.analysis').joinpath(k).read_bytes())
                    for k in ('runtime.py','postgres.py','common.py')})
-    return {n:digest([n,shared,version('apache-hamilton')]) for n in NODES}
+    index = {'code': bytes_digest(here.joinpath('word_index.py').read_bytes())}
+    for library in ('numpy','scipy','scikit-learn'):
+        try:
+            index[library] = version(library)
+        except PackageNotFoundError:
+            index[library] = None
+    return {n:digest([n,shared,version('apache-hamilton'),index if n=='candidate_set' else None]) for n in NODES}
 
 
 class ResolutionExecution(DurableExecution):

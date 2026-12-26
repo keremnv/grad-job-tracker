@@ -29,7 +29,8 @@ class SchemaTests(DatabaseTest):
                                      'posting_cross_listings', 'research_version_history', 'research_listing_analysis',
                                      'research_analysis_envelopes', 'research_listing_claims', 'research_claim_support',
                                      'research_claim_supersessions', 'research_listing_observations',
-                                     'research_analysis_failures'})
+                                     'research_analysis_failures', 'research_condition_analysis',
+                                     'research_condition_claims', 'research_condition_support', 'research_condition_state'})
             matches = conn.execute("SELECT posting_key,ts_rank_cd(search_tsv,websearch_to_tsquery('english','Python systems')) AS rank "
                 "FROM jobwatch.research_postings WHERE search_tsv @@ websearch_to_tsquery('english','Python systems')").fetchall()
             self.assertEqual(matches[0]['posting_key'], key)

@@ -1,0 +1,2 @@
+-- Historical proposal. The four condition views are now packaged as migration 0024.
+-- The education experiment remains a separate, owner-only SQL trial.

@@ -59,6 +59,18 @@ class ResolutionTests(unittest.TestCase):
         self.assertEqual(result['population_count'],5)
         self.assertNotIn('negative',str(result))
 
+    @unittest.skipUnless(importlib.util.find_spec("sklearn"), "Install .[resolution-index]")
+    def test_word_route_preserves_exact_and_ties(self):
+        query = record(1)
+        rows = [record(i, company="Different") for i in range(2, 7)]
+        policy = {**matching.WORD_POLICY, 'max_candidates': 2}
+        result, _ = runtime.generate(evaluation.MemoryStore(), query, rows, block_policy=policy)
+        self.assertEqual(len(result['budget_excluded']), 3)
+        self.assertIn('description_fingerprint', result['selected'][0]['reasons'])
+        self.assertEqual(result['selected'][0]['version'], '2')
+        empty, _ = runtime.generate(evaluation.MemoryStore(), query, [], block_policy=policy)
+        self.assertEqual(empty['selected'], [])
+
     def test_rules_semantic_relations_and_generic_urls(self):
         a,b=record(1,application_url=ROUTE),record(2,application_url=ROUTE)
         self.assertEqual(matching.rules(a,b,'application_route',matching.RULE_POLICY)['verdict'],'same')

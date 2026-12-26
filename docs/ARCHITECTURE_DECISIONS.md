@@ -375,3 +375,53 @@ the [independent evaluation](ontology/m6/INDEPENDENT_EVALUATION.md) suggests; co
 ## M6g · Offline readiness and agent workstreams · 26 December 2026
 
 [Readiness, evidence and decision statuses](ontology/m6/OFFLINE_READINESS_M6G.md). Seven stacked review PRs prepared; all original migration blob IDs unchanged and qualification workflow independent of production. The ontology is retained by owner's direction, Scrapy may be investigated, and a Teamtailor RSS probe plus scoped semantic competency examples are experimental. No individual merge or production change approved. [Independent workstreams](ontology/m6/AGENT_HANDOFF_M6G.md) are for offline continuation and independent feedback.
+
+## M6g · Integrated evidence and review · 26 December 2026
+
+The [integrated record](ontology/m6/INTEGRATED_M6G.md) supersedes the four-workstream
+handoff as the next-work list. The original layered architecture and explicit ontology remain.
+Evaluate individual relations after integrated use. The direction is approved for development.
+The implementation and experiments below are local. Release, access and collection decisions
+remain separate.
+
+- **Identity.** The owner retains the stricter one-way rule. The November owner-anchor proposal
+  does not supply monitoring authority. M6e proposal 49 stays open. The ported gates, locked
+  rechecks and late-dispute reporting are implemented. Defer the optional history migration
+  until owner decisions and retry semantics are qualified separately.
+- **Acquisition.** Retain the current crawler following the comparative replay. This closes the
+  M6f replacement experiment for now. Unsupported systems and external domains are review
+  evidence only. Teamtailor is an unrouted candidate. SuccessFactors is the next offline provider
+  investigation. Live qualification requires separate approval.
+- **Analysis.** Ossie v0.6 distinguishes sponsorship availability from modality, with versioned
+  mappings and exact support. Proposed 0024 and read grants are independent decisions.
+  Start with current listed priority/review versions. Preserve source history. The education branch
+  is exploratory. Its observed yield is too low for a production claim.
+- **Resolution.** Supersede the M4 preference for further Jev investment with a hold on spending.
+  Keep semantic comparison in shadow. Indexed word candidates are optional. Evidence for
+  distinct legal organisations, brands, groups, programmes, intakes and vacancies warrants a
+  typed relationship study. No canonical merge or new domain tables follow from the benchmark.
+- **Consolidation.** Retain reviewed increments and use the local #12 repair before #13.
+  The packaged upgrade remains 15→23 with an application and agent release from one commit,
+  exact backup rehearsal and a separately authorised maintenance window.
+
+### M6g qualification and 0024 · 26 December 2026
+
+The [qualification record](ontology/m6/QUALIFICATION_M6G.md) supersedes the earlier
+v23 ceiling and combined analysis proposal. The owner approved development preparation
+of 0024. Package condition availability, modality and four evidence views. Keep the
+separate agent SELECT grant subject to approval. Education remains an owner experiment
+because the local wording often lacks an explicit cue and contains alternative paths.
+Preserve the corresponding ontology concepts. Identity history remains an unapproved
+0025 trial. The existing crawler, Teamtailor priority, SuccessFactors follow-up and
+shadow-only resolution are confirmed. No additional Jev work is authorised.
+
+### M6g · Hosted review and bounded provider check · 26 December 2026
+
+The [release review](ontology/m6/RELEASE_REVIEW.md) records the owner's approval of
+the development pushes, hosted checks and the seven-host Teamtailor experiment.
+The repaired #12 passed its hosted checks. Retain the existing crawler and its
+actual-item offset rule. The saved-page probe now follows that rule. The first
+observation confirms the reader's field and pagination contract on the sample.
+The second observation tests stability. Keep Teamtailor unrouted, with no absence
+authority. SuccessFactors remains next under a separate scope. Education and ER
+remain experimental. Neither model spending nor production access is authorised.

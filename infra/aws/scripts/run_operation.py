@@ -136,7 +136,7 @@ def run(operation, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=su
                 if isinstance(data.get(field), int) and not isinstance(data.get(field), bool):
                     summary[field] = data[field]
             for list_field in ('eligible', 'staged', 'validated', 'failed', 'activated', 'deferred',
-                               'validation_exhausted', 'flagged', 'paused'):
+                               'validation_exhausted', 'flagged', 'paused', 'identity_attention'):
                 if isinstance(data.get(list_field), list):
                     summary[list_field + '_count'] = len(data[list_field])
             for field in ('deferral_reasons', 'failure_statuses', 'flag_reasons', 'candidate_states'):

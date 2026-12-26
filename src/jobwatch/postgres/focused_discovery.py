@@ -10,7 +10,7 @@ from uuid import uuid4
 from jobwatch.discovery.board_addresses import PROVIDERS, BoardAddress, from_registration
 from jobwatch.discovery.board_guess import board_keys, board_names
 from jobwatch.discovery.employer_seeds import site
-from jobwatch.discovery.focused import Crawler, JevScorer, KeywordScorer, KEYWORD_POLICY, POLICY, Plan, ats, board_page_url
+from jobwatch.discovery.focused import Crawler, JevScorer, KeywordScorer, KEYWORD_POLICY, POLICY, Plan, ats, board_page_url, elsewhere
 from jobwatch.discovery.focused_http import PublicTransport, USER_AGENT, url_identity
 from .acquisition_http import canonical, key, CaptureError
 from .acquisition import _header, _now
@@ -178,7 +178,7 @@ class Store:
             positions.append(page.jobposting[0])
         offsets=_html_offsets(text,positions)
         doc=key('focused-html',capture,digest)
-        operation=key('transformation','focused-html-anchor-projection-v2')
+        operation=key('transformation','focused-html-anchor-projection-v3')
         execution=key('execution',doc,operation)
         with c.transaction():
             self.running()
@@ -186,7 +186,7 @@ class Store:
               WHERE captured_representation_id=%s AND run=%s""",(capture,self.rid)).fetchone()
             if not row or row['payload']!=digest or row['completeness']!='complete':
                 raise CaptureError('invalid_document_capture')
-            c.execute("""INSERT INTO jobwatch.transformations VALUES (%s,'focused-html-anchor-projection','v2')
+            c.execute("""INSERT INTO jobwatch.transformations VALUES (%s,'focused-html-anchor-projection','v3')
                    ON CONFLICT(transformation_id) DO NOTHING""",(operation,))
             c.execute('INSERT INTO jobwatch.transformation_executions VALUES (%s,%s,clock_timestamp())',(execution,operation))
             c.execute('INSERT INTO jobwatch.execution_input_captures VALUES (%s,%s)',(execution,capture))
@@ -355,6 +355,32 @@ def candidate_sources(conn,run_id):
             for row in rows]
 
 
+def other_destinations(conn,run_id):
+    """Where else a run's stored pages send applicants: job systems nothing here collects, and careers links to hosts outside the scope.
+
+    Read-only and for review. It creates no candidate and never widens a scope: the other host may be a partner, a charity or a news site.
+    `feed` means the site itself announces Teamtailor's job feed on its own host, so the site is the job system's own page.
+    """
+    run=conn.execute("""SELECT scope_definition FROM jobwatch.acquisition_runs WHERE acquisition_run_id=%s""",(run_id,)).fetchone()
+    if not run:
+        raise ValueError('unknown run')
+    hosts=set(json.loads(run['scope_definition'])['hosts'])
+    found={}
+    for r in conn.execute("""SELECT dest.uri,page.uri page_uri,l.anchor_text,loc.exact_quote,loc.path_scheme,cap.captured_at
+          FROM jobwatch.link_occurrences l JOIN jobwatch.resources dest ON dest.resource_id=l.destination
+          JOIN jobwatch.evidence_locators loc ON loc.evidence_locator_id=l.locator
+          JOIN jobwatch.document_versions d ON d.document_version_id=l.document
+          JOIN jobwatch.captured_representations cap ON cap.captured_representation_id=d.origin_capture
+          JOIN jobwatch.resources page ON page.resource_id=cap.resource
+          WHERE cap.run=%s AND loc.path_scheme IN ('html_anchor_ordinal','html_embed_feed') ORDER BY cap.captured_at,l.ordinal""",(run_id,)).fetchall():
+        kind=elsewhere(r['uri'],r['anchor_text'],'feed' if r['path_scheme']=='html_embed_feed' else 'a',hosts)
+        if kind:
+            row=found.setdefault((urlsplit(r['uri']).hostname,kind[0]),{'host':urlsplit(r['uri']).hostname,'kind':kind[0],'system':kind[1],'uri':r['uri'],
+                'exact_quote':r['exact_quote'],'first_page':r['page_uri'],'captured_at':r['captured_at'],'pages':set()})
+            row['pages'].add(r['page_uri'])
+    return sorted(({**row,'pages':len(row['pages'])} for row in found.values()),key=lambda r:(r['kind']=='other_site',-r['pages'],r['host']))
+
+
 def board_evidence(conn,run_id):
     """What one run proves about each board, in both directions, from its stored pages. Read-only; a verdict is not a review.
 
@@ -402,7 +428,7 @@ def board_evidence(conn,run_id):
 def record_board_evidence(conn,run_id,board_key):
     """Give a routed board the identity result that a run's stored pages already prove, without new requests.
 
-    Only two-way evidence is recorded, and the activation checks on reviews, exact hosts and caps still apply.
+    Only two-way evidence is recorded, and the activation checks on reviews, websites and caps still apply.
     """
     from jobwatch.discovery.directory_discovery import IdentityCheckResult
     from .source_registration import save_identity
@@ -412,7 +438,7 @@ def record_board_evidence(conn,run_id,board_key):
     result=IdentityCheckResult(status='verified_official_link',official_website=row['website'],careers_url=row['named_on'],
         evidence=f"{row['named_on']} names {board_key}; its page names {row['website']} (acquisition run {run_id})",
         checked_at=row['named_at'].astimezone(timezone.utc).isoformat(),requests_made=0,bytes_read=0)
-    save_identity(conn,board_key,(row['provider'],row['board'].lower(),row['region']),result)
+    save_identity(conn,board_key,(row['provider'],row['board'].lower(),row['region']),result,method='focused_run',run=run_id)
     return result
 
 
@@ -442,7 +468,8 @@ def discovery_plan(conn,employer,*,quick=False,guess=False,board_checks=6,**limi
     guess  allow board names that are on no list; worthwhile for young technology firms, rarely for large employers
     """
     row=conn.execute('SELECT name,careers_url FROM jobwatch.employers WHERE id=%s',(employer,)).fetchone()
-    seed=url_identity(row['careers_url']) if row else None
+    # A recorded board address is not a website: the board cannot vouch for itself.
+    seed=url_identity(row['careers_url']) if row and row['careers_url'] and not ats(row['careers_url']) else None
     if not seed or site(seed) is None:
         raise ValueError('reviewed employer website required')
     host=urlsplit(seed).hostname

@@ -84,6 +84,37 @@ def site(value):
     return ".".join(parts[-keep:]) if len(parts) >= keep else None
 
 
+def same_website(a, b):
+    """The one comparison for identity decisions: the same host, or a domain and its own subdomain.
+
+    Stricter than equal `site()`: two siblings, such as one.host.example and two.host.example, may belong to
+    different customers of a hosting service that SUFFIXES does not list. They go to the owner instead.
+    """
+    a, b = host(a), host(b)
+    if not a or not b:
+        return False
+    parent, child = sorted((a, b), key=len)
+    return a == b or child.endswith("." + parent) and site("https://" + parent + "/") is not None
+
+
+GENERIC_NAME_WORDS = frozenset("""inc ltd llc llp plc gmbh group the and company co corp corporation capital technologies technology tech labs lab ai hq
+    careers jobs job board uk global limited holdings partners international io app hiring""".split())
+
+
+def name_fits_website(website, board, name=""):
+    """Could this website plausibly be the named employer's own? A hint against aggregators, never proof."""
+    flat = lambda text: re.sub("[^a-z0-9]", "", text.lower())
+    label = flat((site(website) or "").split(".")[0])
+    slug = flat(board)
+    if len(label) < 3:
+        return False
+    if label == slug or len(label) >= 4 and label in slug or len(slug) >= 4 and slug in label:
+        return True
+    words = [w for w in re.split("[^a-z0-9]+", f"{board} {name}".lower()) if len(w) >= 4 and w not in GENERIC_NAME_WORDS]
+    full = "".join(w for w in re.split("[^a-z0-9]+", name.lower()) if w not in GENERIC_NAME_WORDS)
+    return any(w in label for w in words) or len(full) >= 4 and (full in label or label in full)
+
+
 def _text(value):
     return value if isinstance(value, str) else ""
 

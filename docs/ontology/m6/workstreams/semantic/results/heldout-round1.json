@@ -1,0 +1,284 @@
+{
+ "keyword": {
+  "all": {
+   "tp": 15,
+   "fp": 4,
+   "fn": 38,
+   "precision": 0.7894736842105263,
+   "recall": 0.2830188679245283,
+   "f1": 0.4166666666666667
+  },
+  "sponsorship": {
+   "tp": 7,
+   "fp": 0,
+   "fn": 5,
+   "precision": 1.0,
+   "recall": 0.5833333333333334,
+   "f1": 0.7368421052631579
+  },
+  "work_authorisation": {
+   "tp": 8,
+   "fp": 4,
+   "fn": 13,
+   "precision": 0.6666666666666666,
+   "recall": 0.38095238095238093,
+   "f1": 0.4848484848484849
+  },
+  "citizenship": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 2,
+   "precision": null,
+   "recall": 0.0,
+   "f1": 0.0
+  },
+  "clearance": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 18,
+   "precision": null,
+   "recall": 0.0,
+   "f1": 0.0
+  },
+  "interval_95_by_employer": {
+   "precision": [
+    0.533,
+    0.955
+   ],
+   "recall": [
+    0.106,
+    0.553
+   ],
+   "f1": [
+    0.182,
+    0.667
+   ]
+  },
+  "advert_weighted": {
+   "tp": 56,
+   "fp": 11,
+   "fn": 134,
+   "precision": 0.835820895522388,
+   "recall": 0.29473684210526313,
+   "f1": 0.43579766536964976
+  },
+  "ontology_minus_this_f1": {
+   "difference": 0.406,
+   "interval_95": [
+    0.177,
+    0.652
+   ],
+   "share_of_draws_at_or_below_zero": 0.0
+  }
+ },
+ "polarity": {
+  "all": {
+   "tp": 41,
+   "fp": 18,
+   "fn": 12,
+   "precision": 0.6949152542372882,
+   "recall": 0.7735849056603774,
+   "f1": 0.7321428571428573
+  },
+  "sponsorship": {
+   "tp": 9,
+   "fp": 11,
+   "fn": 3,
+   "precision": 0.45,
+   "recall": 0.75,
+   "f1": 0.5625000000000001
+  },
+  "work_authorisation": {
+   "tp": 15,
+   "fp": 0,
+   "fn": 6,
+   "precision": 1.0,
+   "recall": 0.7142857142857143,
+   "f1": 0.8333333333333333
+  },
+  "citizenship": {
+   "tp": 2,
+   "fp": 6,
+   "fn": 0,
+   "precision": 0.25,
+   "recall": 1.0,
+   "f1": 0.4
+  },
+  "clearance": {
+   "tp": 15,
+   "fp": 1,
+   "fn": 3,
+   "precision": 0.9375,
+   "recall": 0.8333333333333334,
+   "f1": 0.8823529411764706
+  },
+  "interval_95_by_employer": {
+   "precision": [
+    0.574,
+    0.821
+   ],
+   "recall": [
+    0.641,
+    0.944
+   ],
+   "f1": [
+    0.615,
+    0.865
+   ]
+  },
+  "advert_weighted": {
+   "tp": 149,
+   "fp": 54,
+   "fn": 41,
+   "precision": 0.7339901477832512,
+   "recall": 0.7842105263157895,
+   "f1": 0.7582697201017812
+  },
+  "ontology_minus_this_f1": {
+   "difference": 0.09,
+   "interval_95": [
+    -0.022,
+    0.194
+   ],
+   "share_of_draws_at_or_below_zero": 0.076
+  }
+ },
+ "embedding": {
+  "all": {
+   "tp": 43,
+   "fp": 16,
+   "fn": 10,
+   "precision": 0.7288135593220338,
+   "recall": 0.8113207547169812,
+   "f1": 0.7678571428571428
+  },
+  "sponsorship": {
+   "tp": 10,
+   "fp": 8,
+   "fn": 2,
+   "precision": 0.5555555555555556,
+   "recall": 0.8333333333333334,
+   "f1": 0.6666666666666667
+  },
+  "work_authorisation": {
+   "tp": 17,
+   "fp": 0,
+   "fn": 4,
+   "precision": 1.0,
+   "recall": 0.8095238095238095,
+   "f1": 0.8947368421052632
+  },
+  "citizenship": {
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "clearance": {
+   "tp": 14,
+   "fp": 8,
+   "fn": 4,
+   "precision": 0.6363636363636364,
+   "recall": 0.7777777777777778,
+   "f1": 0.7000000000000001
+  },
+  "interval_95_by_employer": {
+   "precision": [
+    0.603,
+    0.837
+   ],
+   "recall": [
+    0.686,
+    0.909
+   ],
+   "f1": [
+    0.667,
+    0.845
+   ]
+  },
+  "advert_weighted": {
+   "tp": 161,
+   "fp": 83,
+   "fn": 29,
+   "precision": 0.6598360655737705,
+   "recall": 0.8473684210526315,
+   "f1": 0.7419354838709676
+  },
+  "ontology_minus_this_f1": {
+   "difference": 0.055,
+   "interval_95": [
+    -0.06,
+    0.221
+   ],
+   "share_of_draws_at_or_below_zero": 0.207
+  },
+  "threshold": 0.9,
+  "dev_cross_validated_f1": 0.9156626506024096
+ },
+ "ontology": {
+  "all": {
+   "tp": 44,
+   "fp": 10,
+   "fn": 9,
+   "precision": 0.8148148148148148,
+   "recall": 0.8301886792452831,
+   "f1": 0.8224299065420562
+  },
+  "sponsorship": {
+   "tp": 10,
+   "fp": 3,
+   "fn": 2,
+   "precision": 0.7692307692307693,
+   "recall": 0.8333333333333334,
+   "f1": 0.8
+  },
+  "work_authorisation": {
+   "tp": 18,
+   "fp": 0,
+   "fn": 3,
+   "precision": 1.0,
+   "recall": 0.8571428571428571,
+   "f1": 0.923076923076923
+  },
+  "citizenship": {
+   "tp": 2,
+   "fp": 6,
+   "fn": 0,
+   "precision": 0.25,
+   "recall": 1.0,
+   "f1": 0.4
+  },
+  "clearance": {
+   "tp": 14,
+   "fp": 1,
+   "fn": 4,
+   "precision": 0.9333333333333333,
+   "recall": 0.7777777777777778,
+   "f1": 0.8484848484848485
+  },
+  "interval_95_by_employer": {
+   "precision": [
+    0.714,
+    0.968
+   ],
+   "recall": [
+    0.684,
+    0.941
+   ],
+   "f1": [
+    0.741,
+    0.913
+   ]
+  },
+  "advert_weighted": {
+   "tp": 164,
+   "fp": 32,
+   "fn": 26,
+   "precision": 0.8367346938775511,
+   "recall": 0.8631578947368421,
+   "f1": 0.8497409326424872
+  }
+ }
+}

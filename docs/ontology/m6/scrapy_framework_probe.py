@@ -37,9 +37,11 @@ class Fixture:
     name: str
     pages: dict[str, Response]
     limit: int = 24
+    seed: str = ROOT
+    hosts: tuple[str, ...] = ("example.org",)
 
     def plan(self):
-        return Plan(1, ROOT, ("example.org",), request_limit=self.limit)
+        return Plan(1, self.seed, self.hosts, request_limit=self.limit)
 
 
 def fixtures():
@@ -109,7 +111,8 @@ def robots_comparison():
     return {"named": named, "generated_cases": 4000, "generated_differences": differences}
 
 
-def scrapy_comparison(items):
+def scrapy_comparison(items, arms=(False, True), transport=Transport, observe=None):
+    """`arms`, `transport` and `observe` let a replay of saved sites reuse these two arms unchanged; the defaults are the M6f fixtures."""
     import scrapy
     from scrapy.crawler import CrawlerProcess
     from scrapy.exceptions import IgnoreRequest
@@ -173,17 +176,17 @@ def scrapy_comparison(items):
         def __init__(self, fixture, guarded=False, **kwargs):
             super().__init__(**kwargs)
             self.fixture = fixture
-            self.allowed_domains = ["example.org"]
-            self.start_urls = [ROOT]
+            self.allowed_domains = list(fixture.hosts)
+            self.start_urls = [fixture.seed]
             self.fetches, self.guard_denials, self.parse_errors = [], [], []
             self.candidates, self.generic_candidates = set(), set()
-            self.seen = {ROOT}
+            self.seen = {fixture.seed}
             self.scorer = KeywordScorer()
             self.guarded = guarded
             self.pending, self.visited, self.sequence = {}, set(), 0
             if guarded:
                 clock = FakeClock()
-                self.authority = Crawler(fixture.plan(), Recorder(), Transport(fixture.pages),
+                self.authority = Crawler(fixture.plan(), Recorder(), transport(fixture.pages),
                                          self.scorer, clock=clock, sleep=clock.sleep)
                 self.authority.deadline = clock() + self.authority.plan.time_limit_ms / 1000
                 self.authority.store.start(self.authority.plan, self.scorer.model)
@@ -211,7 +214,7 @@ def scrapy_comparison(items):
                     self.candidates.add(address.key)
                     if self.guarded:
                         self.authority.store.candidate(ref, address, result.meta["fixture_decision"])
-                elif depth < self.fixture.plan().depth_limit and self.fixture.plan().in_scope(link.url) and link.url not in self.seen:
+                elif link.tag == "a" and depth < self.fixture.plan().depth_limit and self.fixture.plan().in_scope(link.url) and link.url not in self.seen:
                     self.seen.add(link.url)
                     children.append((link, ref))
             if not children:
@@ -248,7 +251,7 @@ def scrapy_comparison(items):
     process = CrawlerProcess(settings)
     crawlers = []
     for fixture in items:
-        for guarded in (False, True):
+        for guarded in arms:
             crawler = process.create_crawler(FocusedSpider)
             if guarded:
                 # Existing Crawler.page handles robots, redirects and reservations
@@ -264,6 +267,8 @@ def scrapy_comparison(items):
         stats = crawler.stats.get_stats()
         if any(key.startswith("spider_exceptions/") for key in stats):
             raise RuntimeError(f"{fixture.name}: spider exception")
+        if observe:
+            observe(fixture, guarded, spider, stats)
         reports.append({"case": fixture.name, "arm": "guarded" if guarded else "standard",
                         "attempt_receipts": (len([e for e in spider.authority.store.events if e[0] == "reserve"])
                                              if guarded else None),

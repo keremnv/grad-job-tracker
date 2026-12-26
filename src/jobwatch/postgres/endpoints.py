@@ -12,6 +12,13 @@ class SourceCheckError(RuntimeError):
     pass
 
 
+class ActivationBlocked(SourceCheckError):
+    """A recorded review or board identity forbids monitoring this source; `reasons` holds the codes."""
+    def __init__(self,reasons):
+        super().__init__('Activation blocked by recorded evidence: '+', '.join(reasons))
+        self.reasons=list(reasons)
+
+
 def inspect_source(conn,source_id):
     source=conn.execute('SELECT s.*,e.name AS company FROM jobwatch.sources s LEFT JOIN jobwatch.employers e ON e.id=s.employer_id WHERE s.id=%s',(source_id,)).fetchone()
     if not source:raise SourceCheckError('Unknown source')
@@ -86,7 +93,11 @@ def check_endpoint(collector,source_id,*,run_id=None,get_json=None,pause=None,fi
 
 
 def activate_source(conn,source_id,run_id,*,actor):
-    """Owner-role convenience for the documented ordinary source→run SQL transaction."""
+    """Owner-role convenience for the documented ordinary source→run SQL transaction.
+
+    Also refuses a source whose board is under dispute or, when it was staged from a board, no longer has proof.
+    """
+    from .source_registration import activation_blocks
     if not isinstance(actor,str) or not actor.strip():raise SourceCheckError('Actor required')
     with conn.transaction():
         conn.execute("SELECT set_config('jobwatch.actor',%s,true)",(actor,))
@@ -106,5 +117,6 @@ def activate_source(conn,source_id,run_id,*,actor):
             raise SourceCheckError('Employer association evidence and a check receipt are required separately')
         if src['endpoint_checked_at'] and run['fetched_at']<src['endpoint_checked_at']:
             raise SourceCheckError('Endpoint timestamp downgrade refused')
+        if reasons:=activation_blocks(conn,source_id):raise ActivationBlocked(reasons)
         conn.execute("UPDATE jobwatch.sources SET endpoint_checked_at=%s,status='monitored' WHERE id=%s",(run['fetched_at'],source_id))
     return {'source_id':source_id,'status':'monitored','endpoint_checked_at':run['fetched_at'],'check_run_id':run['id']}

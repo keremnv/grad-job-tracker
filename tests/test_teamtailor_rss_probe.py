@@ -57,6 +57,13 @@ class RSSProbeTests(unittest.TestCase):
         self.assertFalse(r["contiguous_offsets"])
         self.assertFalse(r["terminal_short_page_observed"])
 
+    def test_short_page_then_empty_at_actual_offset(self):
+        saved = [probe.SavedPage(0, page(item())), probe.SavedPage(1, page())]
+        report = probe.audit(saved, HOST, per_page=100)
+        self.assertTrue(report["contiguous_offsets"])
+        self.assertTrue(report["terminal_short_page_observed"])
+        self.assertFalse(report["absence_safe"])
+
     def test_reject_extra_page_after_short(self):
         self.assertFalse(self.a(page(item()), page(item("2")))["terminal_short_page_observed"])
 

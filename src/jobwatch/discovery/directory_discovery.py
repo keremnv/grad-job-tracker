@@ -104,6 +104,30 @@ _HOSTED_ATS_DOMAINS = (
     "cloudflare.com",
     "googleapis.com",
     "gstatic.com",
+    # Pages about an employer, or tools it uses: never its own website (from the November identity work).
+    "bamboohr.com",
+    "recruitee.com",
+    "tiktok.com",
+    "threads.net",
+    "vimeo.com",
+    "medium.com",
+    "github.com",
+    "wikipedia.org",
+    "inc.com",
+    "forbes.com",
+    "crunchbase.com",
+    "builtin.com",
+    "wellfound.com",
+    "angel.co",
+    "otta.com",
+    "welcometothejungle.com",
+    "firststage.co",
+    "typeform.com",
+    "bit.ly",
+    "linktr.ee",
+    "amazonaws.com",
+    "hubspot.com",
+    "hsforms.com",
 )
 _NON_HTML_ASSET_SUFFIXES = (".svg", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".css", ".js", ".woff", ".woff2")
 
@@ -194,6 +218,9 @@ class IdentityCheckResult:
     checked_at: str = ""
     requests_made: int = 0
     bytes_read: int = 0
+    # Why the status is what it is, for retry decisions: verified | ambiguous | not_corroborated | blocked | transient_error.
+    outcome: str = ""
+    reason: str = ""
 
 
 @dataclass(frozen=True)
@@ -820,8 +847,26 @@ def _official_website_link(html: str) -> tuple[str, str, int]:
     return "", "", -1
 
 
-def _extract_official_website_from_hosted_html(html: str) -> str:
-    return _official_website_link(html)[0]
+def _extract_official_website_from_hosted_html(html: str, board: str = "", company_hint: str = "") -> str:
+    """The first employer website named by the page, or the first that fits the board's name when one does."""
+    from .employer_seeds import name_fits_website
+    first = _official_website_link(html)[0]
+    if not first or not board or name_fits_website(first, board, company_hint):
+        return first
+    for match in _ANCHOR_HREF_URL.finditer(html):
+        candidate = "https://" + re.sub(r"^https?://", "", match.group(1), flags=re.I)
+        if _is_candidate_official_website(candidate) and name_fits_website(candidate, board, company_hint):
+            return candidate
+    return first
+
+
+def _failure(statuses: list[int]) -> tuple[str, str]:
+    """Outcome and reason when no page was readable: silence, refusal and absence call for different retries."""
+    if any(st in (401, 403, 451) for st in statuses):
+        return "blocked", "http_refused"
+    if any(st <= 0 or st == 408 or st >= 500 for st in statuses):
+        return "transient_error", "unreachable"
+    return "not_corroborated", "page_missing"
 
 
 def _html_corroborates_board(html: str, provider: str, board: str, sample_posting_id: str = "", *, region="global") -> str | None:
@@ -856,6 +901,8 @@ def verify_board_identity(
     region: str = "global",
     hosted_website: str = "",
     sample_posting_id: str = "",
+    company_hint: str = "",
+    known_websites: tuple[str, ...] = (),
     get_bytes=default_http_get,
     now: datetime | None = None,
 ) -> IdentityCheckResult:
@@ -863,11 +910,25 @@ def verify_board_identity(
 
     Never guesses domains blindly and never bypasses JS/WAF gates. Returns explicit
     verification status + dated evidence for owner review prior to any activation.
+
+    A link in both directions is not enough when the website does not fit the board's name: an
+    aggregator can link to anybody's board. That is `domain_mismatch`, for the owner, unless the
+    website is one of `known_websites`, which the owner already records for an employer.
     """
+    from .board_addresses import from_url
+    from .employer_seeds import name_fits_website, same_website
     at_iso = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
     reqs = 0
     nbytes = 0
     official_site = hosted_website if _is_candidate_official_website(hosted_website) else ""
+
+    def names_board(url: str) -> bool:
+        address = from_url(provider, url)
+        return bool(address and address.board.lower() == board.lower() and address.region == region)
+
+    def result(status, evidence, careers_url="", *, outcome, reason):
+        return IdentityCheckResult(status=status, official_website=official_site, careers_url=careers_url, evidence=evidence,
+                                   checked_at=at_iso, requests_made=reqs, bytes_read=nbytes, outcome=outcome, reason=reason)
 
     if not official_site:
         hosted_url = _hosted_board_url(provider, board, region)
@@ -876,19 +937,16 @@ def verify_board_identity(
         nbytes += len(raw)
         if st == 429:
             raise _rate_limited(hosted_url, "inspecting hosted page")
-        from .board_addresses import from_url
-        address = from_url(provider, final_hosted_url)
-        if (st == 200 and raw and address and address.board.lower() == board.lower() and address.region == region):
-            official_site = _extract_official_website_from_hosted_html(raw.decode("utf-8", "replace"))
-
-    if not official_site:
-        return IdentityCheckResult(
-            status="unverified_js_or_blocked",
-            evidence="No official employer website link found on hosted ATS board.",
-            checked_at=at_iso,
-            requests_made=reqs,
-            bytes_read=nbytes,
-        )
+        if st == 200 and raw:
+            if names_board(final_hosted_url):
+                official_site = _extract_official_website_from_hosted_html(raw.decode("utf-8", "replace"), board, company_hint)
+            elif provider == "greenhouse" and _is_candidate_official_website(final_hosted_url):
+                # The employer has Greenhouse send its board to its own careers page. That is a one-way
+                # claim like any other; the page must still link back (owner decision, 29 November).
+                official_site = final_hosted_url
+        if not official_site:
+            outcome, reason = ("not_corroborated", "no_declared_website") if st == 200 else _failure([st])
+            return result("unverified_js_or_blocked", "No official employer website link found on hosted ATS board.", outcome=outcome, reason=reason)
 
     # Check the discovered official website (and `/careers` if the link is a root homepage).
     parsed = urlsplit(official_site)
@@ -896,35 +954,33 @@ def verify_board_identity(
     if parsed.path in ("", "/"):
         candidate_pages.append(urljoin(official_site.rstrip("/") + "/", "careers"))
 
+    statuses = []
+    redirected = ""
     for page_url in candidate_pages[:2]:
         st, raw, final_url = get_bytes(page_url, max_bytes=MAX_SITE_BYTES, timeout=12, accept="text/html,*/*", allow_truncate=True)
         reqs += 1
         nbytes += len(raw)
+        statuses.append(st)
         if st == 429:
             raise _rate_limited(page_url, "checking official site")
-        from jobwatch.discovery.employer_seeds import host
-        if (st != 200 or not raw or not _is_candidate_official_website(final_url)
-                or host(official_site) != host(final_url)):
+        if st != 200:
             continue
-        html = raw.decode("utf-8", "replace")
-        corroboration = _html_corroborates_board(html, provider, board, sample_posting_id, region=region)
+        if names_board(final_url):
+            redirected = page_url  # not proof (M6b), but worth the owner's attention: November accepted it
+        if not raw or not _is_candidate_official_website(final_url) or not same_website(official_site, final_url):
+            continue
+        careers_url = final_url
+        corroboration = _html_corroborates_board(raw.decode("utf-8", "replace"), provider, board, sample_posting_id, region=region)
         if corroboration:
-            return IdentityCheckResult(
-                status="verified_official_link",
-                official_website=official_site,
-                careers_url=final_url if feeds.public_url(final_url) else page_url,
-                evidence=f"{corroboration} at {final_url or page_url}",
-                checked_at=at_iso,
-                requests_made=reqs,
-                bytes_read=nbytes,
-            )
+            evidence = f"{corroboration} at {careers_url}"
+            if name_fits_website(official_site, board, company_hint) or any(same_website(official_site, w) for w in known_websites):
+                return result("verified_official_link", evidence, careers_url, outcome="verified", reason="board_referenced")
+            return result("domain_mismatch", evidence + "; the website does not fit the name of the board or company", careers_url,
+                          outcome="ambiguous", reason="domain_name_mismatch")
 
-    return IdentityCheckResult(
-        status="hosted_link_only",
-        official_website=official_site,
-        careers_url="",
-        evidence=f"Hosted board links to {official_site}, but static HTML did not corroborate {provider}:{board} (JS-rendered or separate careers portal; manual review required).",
-        checked_at=at_iso,
-        requests_made=reqs,
-        bytes_read=nbytes,
-    )
+    if redirected:
+        return result("hosted_link_only", f"Hosted board links to {official_site}, and {redirected} redirects to {provider}:{board}, "
+                      "but no page of the site names the board (manual review required).", outcome="not_corroborated", reason="official_redirect_to_board")
+    outcome, reason = ("not_corroborated", "careers_not_corroborated") if 200 in statuses else _failure(statuses)
+    return result("hosted_link_only", f"Hosted board links to {official_site}, but static HTML did not corroborate {provider}:{board} "
+                  "(JS-rendered or separate careers portal; manual review required).", outcome=outcome, reason=reason)
