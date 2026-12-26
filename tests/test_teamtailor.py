@@ -74,6 +74,12 @@ class TeamtailorTests(unittest.TestCase):
         jobs, stats, _ = collect(site := Site([item(n) for n in range(1, 151)], ignore_offset=True))
         self.assertEqual((len(jobs), len(site.asked), stats['coverage']['enumeration']['ended']), (100, 2, 'repeated_page'))
 
+    def test_oversized_and_misplaced_items_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'oversized'):
+            parse_feed(feed(item(description='x' * 4_000_000)))
+        with self.assertRaises(ValueError):
+            parse_feed(feed().replace('</channel>', '</channel>' + item()))
+
     def test_absence_is_never_safe(self):
         for site in (Site([]), Site([item()]), Site([item()], ignore_offset=True)):
             coverage = collect(site)[1]['coverage']

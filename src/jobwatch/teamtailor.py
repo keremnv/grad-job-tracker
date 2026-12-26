@@ -21,6 +21,8 @@ REQUEST_VERSION = 'teamtailor:jobs-rss-v0-unverified'
 PAGE_SIZE = 100
 MAX_JOBS = 500
 MAX_DEPTH = 6
+MAX_PAGE_BYTES = 4_000_000
+MAX_FEED_BYTES = 40_000_000
 PAUSE = 1.0
 TT = '{https://teamtailor.com/locations}'
 HOST = re.compile(r'(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}')
@@ -59,6 +61,8 @@ def _tree(element, depth=0):
     node = {'tag': element.tag, 'text': element.text or ''}
     if element.attrib:
         node['attributes'] = dict(element.attrib)
+    if element.tail:
+        node['tail'] = element.tail
     if len(element):
         node['children'] = [_tree(child, depth + 1) for child in element]
     return node
@@ -80,6 +84,8 @@ def parse_feed(text):
     """The items of one feed page. Anything but a plain RSS 2.0 document with one channel is an error, not an empty board."""
     if not isinstance(text, str) or re.search(r'<!(?:DOCTYPE|ENTITY)', text, re.I):
         raise ValueError('Teamtailor feed must be plain XML without a DTD')
+    if len(text.encode()) > MAX_PAGE_BYTES:
+        raise ValueError('oversized Teamtailor page')
     try:
         root = ElementTree.fromstring(text.lstrip('\ufeff'))
     except ElementTree.ParseError:
@@ -87,7 +93,12 @@ def parse_feed(text):
     channels = root.findall('channel')
     if root.tag != 'rss' or root.get('version') != '2.0' or len(channels) != 1:
         raise ValueError('unexpected Teamtailor feed shape')
-    return [_tree(item) for item in channels[0].findall('item')]
+    items = channels[0].findall('item')
+    if len(items) > PAGE_SIZE:
+        raise ValueError('Teamtailor page holds more jobs than requested')
+    if len(list(root.iter('item'))) != len(items):
+        raise ValueError('unexpected Teamtailor item location')
+    return [_tree(item) for item in items]
 
 
 def _places(item):
@@ -127,13 +138,15 @@ def collect_teamtailor(entry, *, get_text, pause=time.sleep, stats=None):
     """Read pages until one brings no new job. The extra request replaces trust in an undocumented page size or a short page."""
     board_host(entry)
     postings, guids, pages, offset = {}, {}, [], 0
+    total_bytes = 0
     while True:
         if offset:
             pause(PAUSE)
         text = get_text(page_url(entry, offset))
         items = parse_feed(text)
-        if len(items) > PAGE_SIZE:
-            raise ValueError('Teamtailor page holds more jobs than requested')
+        total_bytes += len(text.encode())
+        if total_bytes > MAX_FEED_BYTES:
+            raise ValueError('over-budget Teamtailor feed bytes')
         new = 0
         for item in items:
             posting = teamtailor_posting(entry, {'feed_item': item})
