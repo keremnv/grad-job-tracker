@@ -7,6 +7,8 @@ Add to the records; do not rewrite old entries, mark them replaced.
 
 **26 December: read [M6f decisions](DECISIONS_M6F.md) and [consolidation sequence](CONSOLIDATION_M6F.md) next.** The first draft PR is open; main remains unchanged. The guarded Scrapy probe is experimental only; the M6e crawler remains the runtime baseline. Ontology objectives are retained; unused relations are reviewed after integrated evaluation.
 
+**26 December — M6g follow-up:** [offline readiness and review stack](OFFLINE_READINESS_M6G.md), [four independent agent workstreams](AGENT_HANDOFF_M6G.md), [Teamtailor RSS probe](TEAMTAILOR_RSS_PROBE.md), and [semantic competency cases](SEMANTIC_COMPETENCY_M6G.md). This follow-up records new offline work; previous reports remain historical. No production or live approval.
+
 ## What exists now
 
 One bounded run per employer, `run_focused` with a plan from `discovery_plan` (`postgres/focused_discovery.py`):
