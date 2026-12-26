@@ -1,0 +1,15 @@
+{
+ "fixed_before_review_and_scoring": "2026-12-26",
+ "builder": "sources.py",
+ "digests": {
+  "e_entities": "dc3048719eff545a8ff69db2d94ec04e9f2e9eca188a057851eb35d66a3723b1",
+  "e_links": "f95590f15fa6c342e38e087f75c3ad688880324022d7be6aa0bccb1913cf66ba",
+  "i_pairs": "15cdfdffb222be7b8301569899dc41acefa4945b97cfbe6c62d0296614b39008",
+  "i_records": "bee620d65339248651f67336af11fec384a610261aba261786c807a894bf9ebe",
+  "p_queries": "8259d17a90c0f7dce6baa43667fc4736517637f6ab771ea2946baa360347aa62",
+  "postings": "a9b53bc46544803fd6989b67d0c19c25706518d75258fbff37ad6e425baa7672"
+ },
+ "seed": "m6g-er-v1",
+ "splits": "employer hash, 50/50; aliases and corporate groups share a split",
+ "test_rule": "dev may be used for training, thresholds and error analysis; test is scored once per configuration"
+}
