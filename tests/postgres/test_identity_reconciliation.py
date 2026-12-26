@@ -1,5 +1,6 @@
 """Board identity, registration reviews and activation as one workflow. Disposable PostgreSQL 17, synthetic records, no network."""
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 import threading
 from unittest.mock import patch
 
@@ -195,6 +196,21 @@ class DisputeTests(Workflow):
         self.assertEqual(report['identity_attention'], [{'source_id': sid, 'board_key': 'ashby:acme', 'reasons': ['conflicting_registration_reviews']}])
         self.assertEqual((report['flagged'], report['paused']), ([], []))
         self.assertEqual(self.status(sid), 'monitored')
+
+    def test_activation_from_the_sql_cookbook_is_only_for_sources_the_owner_mapped(self):
+        text = (Path(__file__).resolve().parents[2] / 'sql/postgresql/operational_queries.sql').read_text()
+        update = 'UPDATE jobwatch.sources s SET endpoint_checked_at' + text.split('UPDATE jobwatch.sources s SET endpoint_checked_at', 1)[1].split(';', 1)[0]
+        _, _, sid = self.staged()
+        run = self.scalar('SELECT id FROM jobwatch.collection_runs WHERE source_id=%s ORDER BY run_order DESC LIMIT 1', (sid,))
+        for mapped_by_owner in (False, True):
+            if mapped_by_owner:
+                with self.target.connect() as conn, conn.transaction():
+                    actor(conn)
+                    conn.execute("UPDATE jobwatch.sources SET discovered_by='manual' WHERE id=%s", (sid,))
+            with self.owner() as conn, conn.transaction():
+                actor(conn)
+                done = conn.execute(update.replace(":'source_id'", f"'{sid}'").replace(":'check_run'", f"'{run}'")).fetchall()
+            self.assertEqual(len(done), int(mapped_by_owner))
 
     def test_identity_and_scope_are_checked_again_at_activation(self):
         _, _, sid = self.staged()

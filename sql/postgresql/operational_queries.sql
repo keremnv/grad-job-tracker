@@ -55,8 +55,10 @@ FROM jobwatch.employers e LEFT JOIN jobwatch.sources s ON s.employer_id=e.id ORD
 SELECT job_key,posting_key,company,role,stage,date_applied,next_action,next_action_date FROM jobwatch.applications;
 SELECT posting_key,decision,reason_code,revisit_on,decided_at,recorded_by FROM jobwatch.triage;
 
--- Owner activation equivalent to the convenience helper. Requires a REAL successful
+-- Owner activation of a source you mapped yourself. Requires a REAL successful
 -- latest same-endpoint validation plus separately established mapping evidence.
+-- It returns no row for a source staged from discovery or an employer dataset: use
+-- `jobwatch-pg-ops source activate` for those, which also checks board identity and reviews.
 -- Source lock also serializes trusted validation finalizers. Owner needs no UPDATE on runs.
 BEGIN;
 SELECT set_config('jobwatch.actor',:'actor',true);
@@ -69,6 +71,7 @@ WHERE s.id=:'source_id'::bigint AND r.id=:'check_run'::uuid AND r.source_id=s.id
   AND r.details->'source'=jsonb_build_object('provider',s.provider,'board',s.board,'region',s.region)
   AND (s.endpoint_checked_at IS NULL OR r.fetched_at>=s.endpoint_checked_at)
   AND r.id=(SELECT id FROM jobwatch.collection_runs WHERE source_id=s.id AND mode='validate' ORDER BY run_order DESC LIMIT 1)
+  AND coalesce(s.discovered_by,'') !~ '^(auto_activation|registration):'
 RETURNING s.id,s.provider,s.board,s.status,s.endpoint_checked_at;
 -- Require exactly one returned row; otherwise roll back and inspect the facts.
 -- Missing mapping facts cause the existing monitored-status CHECK to fail atomically.

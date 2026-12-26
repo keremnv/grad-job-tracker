@@ -6,6 +6,12 @@ An older release (default: main at the start of this work) creates, fills and ba
 backup elsewhere, applies one stage at a time and compares everything version 15 contained. No network, no AWS, no real records:
 each database is a new container without a network, reached through a socket in the work directory. Prints one JSON report.
 Exit status 0 only if every check holds. Containers are removed at the end; the work directory is kept.
+
+  ... --work NEW_PRIVATE_DIR --archive BACKUP.dump --manifest BACKUP.json
+
+For the owner: the same restore, interruption, staged upgrade and recovery on a downloaded real backup, without the synthetic rows and
+without running either release's daily work. The report has table names, row counts, sizes and timings, no stored text. The work directory
+then holds private data: keep it out of Git and shared folders, and delete it when finished.
 """
 import argparse
 import contextlib
@@ -123,6 +129,7 @@ def picture(conn, columns=None):
     with conn.transaction():
         conn.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
         conn.execute("SET LOCAL search_path=jobwatch,pg_catalog; SET LOCAL TimeZone='UTC'; SET LOCAL extra_float_digits=3")
+        conn.execute("SET LOCAL statement_timeout='15min'; SET LOCAL idle_in_transaction_session_timeout='15min'")   # hashing a large table; upgrades keep the real limits
         found = {}
         for r in q("""SELECT c.relname,a.attname,format_type(a.atttypid,a.atttypmod) AS type,a.attnotnull,a.attgenerated,a.attidentity,
                 pg_get_expr(d.adbin,d.adrelid) AS standard,a.attacl::text AS acl FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid
@@ -364,7 +371,7 @@ def use_new_release(box, legacy_key):
     return out
 
 
-def recovery(work, source, target):
+def recovery(work, source, target, use=True):
     """Back up with this checkout, restore into a server that has never seen the database, then use it."""
     import database_backup as b
     from jobwatch.postgres.collection import fetch
@@ -390,6 +397,8 @@ def recovery(work, source, target):
         except b.BackupError as exc:
             out['second restore'] = str(exc)
         out['migrations pending'] = migrate(conn)
+        if not use:
+            return out
         sid = conn.execute("SELECT id FROM jobwatch.sources WHERE provider='greenhouse' AND board='test'").fetchone()['id']
     collector = Collector(target.config('jobwatch_collector'), actor='collector:rehearsal')
     out['collection continues'] = collector.publish(fetch(collector.register(sid), collector.processing, get_json=feed(job(1, 'Wording D'), job(9, 'New role'))))
@@ -450,11 +459,18 @@ def empty_target(box, db='jobwatch'):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--work', type=Path, required=True)
+    p.add_argument('--archive', type=Path, help='a downloaded backup to use instead of the synthetic one')
+    p.add_argument('--manifest', type=Path)
     p.add_argument('--release-python', default=sys.executable, help='interpreter for the scheduler steps, with only the packages of a release')
     p.add_argument('--keep', action='store_true', help='leave the containers running for inspection')
     a = p.parse_args()
     global RELEASE_PYTHON
     RELEASE_PYTHON = a.release_python
+    if bool(a.archive) != bool(a.manifest):
+        p.error('--archive and --manifest belong together')
+    context = json.loads(subprocess.check_output(['docker', 'context', 'inspect']))[0]
+    if not context['Endpoints']['docker']['Host'].startswith('unix://'):
+        raise SystemExit('a local Docker engine is required')
     if os.environ.get('DOCKER_HOST', 'unix://').split('://')[0] != 'unix':
         raise SystemExit('a local Docker engine is required')
     os.umask(0o077)
@@ -474,31 +490,33 @@ def main():
         return report[name]
     try:
         with ThreadPoolExecutor(4) as pool:
-            waiting = [pool.submit(Box, work, n) for n in ('old', 'upgrade', 'recovery')]
-            exports = {ref: pool.submit(release, work, ref) for ref in (MAIN, *(s[1] for s in STAGES))}
+            waiting = [pool.submit(Box, work, n) for n in (('upgrade', 'recovery') if a.archive else ('old', 'upgrade', 'recovery'))]
+            exports = {} if a.archive else {ref: pool.submit(release, work, ref) for ref in (MAIN, *(s[1] for s in STAGES))}
             for w in waiting:
                 boxes.append(w.result())
             releases = {ref: e.result() for ref, e in exports.items()}
-            legacy = releases[MAIN]
-        old, new, spare = boxes
+        *_, new, spare = boxes
 
-        # Version 15 as the old release makes it.
-        old.admin('CREATE DATABASE jobwatch;', 'postgres')
-        scripts = lambda names: [old.admin((legacy / f'sql/postgresql/{n}.sql').read_text()) for n in names]
-        scripts(BEFORE)
-        timed('migrations of the old release', lambda: len(old_code(legacy, old, 'migrate', '-')))
-        scripts(AFTER)
-        old.admin('GRANT CONNECT ON DATABASE jobwatch TO jobwatch_agent_evidence,jobwatch_corroborator;')
-        timed('legacy rows', lambda: old_code(legacy, old, 'populate', '-'))
-        archive = work / 'legacy.dump'
-        timed('legacy backup', lambda: old_code(legacy, old, 'backup', archive, legacy))
-        with old.connect() as conn:
-            original, columns = picture(conn)
-        legacy_key = [r for r in old.admin("SELECT job_key FROM jobwatch.applications WHERE posting_key LIKE 'workable:%'").decode().split() if r.startswith('workable:')][0]
-        report['legacy content'] = {t[1]: v[0] for t, v in original.items() if t[0] == 'rows'}
+        archive, original, columns = a.archive, None, None
+        if not a.archive:
+            old, legacy = boxes[0], releases[MAIN]
+            # Version 15 as the old release makes it.
+            old.admin('CREATE DATABASE jobwatch;', 'postgres')
+            scripts = lambda names: [old.admin((legacy / f'sql/postgresql/{n}.sql').read_text()) for n in names]
+            scripts(BEFORE)
+            timed('migrations of the old release', lambda: len(old_code(legacy, old, 'migrate', '-')))
+            scripts(AFTER)
+            old.admin('GRANT CONNECT ON DATABASE jobwatch TO jobwatch_agent_evidence,jobwatch_corroborator;')
+            timed('legacy rows', lambda: old_code(legacy, old, 'populate', '-'))
+            archive = work / 'legacy.dump'
+            timed('legacy backup', lambda: old_code(legacy, old, 'backup', archive, legacy))
+            with old.connect() as conn:
+                original, columns = picture(conn)
+            legacy_key = [r for r in old.admin("SELECT job_key FROM jobwatch.applications WHERE posting_key LIKE 'workable:%'").decode().split() if r.startswith('workable:')][0]
+            report['legacy content'] = {t[1]: v[0] for t, v in original.items() if t[0] == 'rows'}
 
         # Recovery of that backup by the new code, without changing it.
-        manifest = json.loads(archive.with_suffix('.json').read_text())
+        manifest = json.loads((a.manifest or archive.with_suffix('.json')).read_text())
 
         def restore_old():
             empty_target(new)
@@ -512,11 +530,15 @@ def main():
                     early = 'NOT REFUSED'
                 except b.BackupError as exc:
                     early = str(exc)
-            return {'exact': result['exact_rows_schema_and_sequences'], 'differences': {k: v for k, v in changes(original, same).items() if v},
+            return {'exact': result['exact_rows_schema_and_sequences'], 'differences': {k: v for k, v in changes(original or same, same).items() if v},
                     'new release refuses to back up version 15': early}
         timed('legacy backup restored by this release', restore_old)
         with new.connect() as conn:
-            baseline, _ = picture(conn, columns)
+            applied = conn.execute('SELECT max(version) AS v FROM jobwatch.schema_migrations').fetchone()['v']
+            if applied != 15:
+                raise SystemExit(f'this rehearsal starts at version 15; the backup has {applied}')
+            baseline, columns = picture(conn, columns)
+        report['rows'] = sum(v[0] for k, v in baseline.items() if k[0] == 'rows')
         timed('interrupted upgrades', lambda: failures(new, plan, baseline, columns))
 
         # One stage at a time.
@@ -530,7 +552,8 @@ def main():
                     now, _ = picture(conn, columns)
                 stages[f'#{number}'] = {'applied': [m[:4] for m in applied], 'seconds': took, **changes(previous, now), 'against version 15': changes(baseline, now)['altered'],
                                         'new access for online roles': online_access(now, previous)}
-                new.admin(f'CREATE DATABASE stage{number} TEMPLATE jobwatch;', 'postgres')
+                if not a.archive:
+                    new.admin(f'CREATE DATABASE stage{number} TEMPLATE jobwatch;', 'postgres')
                 tables[number] = {k[1] for k in now if k[0] == 'rows'}
                 previous = now
 
@@ -543,12 +566,19 @@ def main():
                     with new.connect(db=db) as conn:
                         conn.execute("INSERT INTO jobwatch.payloads VALUES (encode(sha256('x'::bytea),'hex'),1,'x') ON CONFLICT DO NOTHING")
                 return own
+            if a.archive:
+                return stages
             with ThreadPoolExecutor(3) as pool:
                 for (number, *_), own in zip(STAGES, pool.map(lambda s: own_backup(*s[:2]), STAGES)):
                     stages[f'#{number}']['its own backup'] = own
             report['damage the comparison must notice'] = controls(new, 'stage13')
             return stages
         timed('staged upgrade', staged)
+
+        if a.archive:
+            timed('recovery of the upgraded database', lambda: recovery(work, new, spare, use=False))
+            report['problems'] = problems(report)
+            return finish(report, seconds, started, work)
 
         # Old release on the new schema, before the new release has written anything.
         def mixed():
@@ -565,6 +595,10 @@ def main():
     finally:
         for box in boxes if not a.keep else ():
             box.remove()
+    return finish(report, seconds, started, work)
+
+
+def finish(report, seconds, started, work):
     report['seconds'] = {**seconds, 'total': round(time.monotonic() - started, 1)}
     text = json.dumps(report, indent=1, default=str)
     (work / 'report.json').write_text(text + '\n')
@@ -579,15 +613,20 @@ WIDENED = ['constraint discovered_boards.discovered_boards_board_key_check', 'co
 def problems(r):
     """Every expectation of this rehearsal. An empty list is the pass condition; mixed releases are reported, not judged."""
     bad = lambda name, ok: [] if ok else [name]
-    stages, new, rec, old = r['staged upgrade'], r['new release on the upgraded rows'], r['recovery of the upgraded database'], r['legacy backup restored by this release']
+    stages, rec, old = r['staged upgrade'], r['recovery of the upgraded database'], r['legacy backup restored by this release']
+    found = [*bad('legacy restore', old['exact'] and not old['differences'] and 'NOT' not in old['new release refuses to back up version 15']),
+             *bad('interrupted upgrade changed something', all(v != 'NOT REFUSED' and v['unchanged'] for k, v in r['interrupted upgrades'].items() if not k.startswith('locks'))),
+             *(f'{n} changed version 15: {s["against version 15"]} {s["removed"]}' for n, s in stages.items()
+               if s['removed'] or s['against version 15'] != (WIDENED if int(n[1:]) >= 12 else [])),
+             *(f'{n} gives online roles access' for n, s in stages.items() if s['new access for online roles']),
+             *bad('recovery', rec['restored exactly'] and not rec['differences'] and rec['migrations pending'] == [] and 'fresh' in rec['second restore'])]
+    if 'legacy content' not in r:   # a real backup: nothing below was run
+        return found
+    new, history = r['new release on the upgraded rows'], r['proposed identity history']
     empty, reads = [t for t, n in r['legacy content'].items() if not n], new['read interface']
-    return [*bad('the comparison missed damage', all(r['damage the comparison must notice'].values())),
+    return [*found,
+            *bad('the comparison missed damage', all(r['damage the comparison must notice'].values())),
             *bad('legacy tables left empty: ' + ', '.join(empty), not empty),
-            *bad('legacy restore', old['exact'] and not old['differences'] and 'NOT' not in old['new release refuses to back up version 15']),
-            *bad('interrupted upgrade changed something', all(v != 'NOT REFUSED' and v['unchanged'] for k, v in r['interrupted upgrades'].items() if not k.startswith('locks'))),
-            *(f'{n} changed version 15: {s["against version 15"]} {s["removed"]}' for n, s in stages.items()
-              if s['removed'] or s['against version 15'] != (WIDENED if int(n[1:]) >= 12 else [])),
-            *(f'{n} gives online roles access' for n, s in stages.items() if s['new access for online roles']),
             *bad('replay', new['the last legacy feed again adds (versions, events)'] == [0, 0] and new['second upgrade'] == [] and new['analysed again'] == 0),
             *bad('states', new['states after it'] == {1: 'listed', 2: 'not_seen', 4: 'listed'} and new['posting missing from a paged feed stays'] == 'listed'
                  and new['broken feed'] == ['failed', 'listed']),
@@ -595,10 +634,11 @@ def problems(r):
             *bad('read interface', not new['private text in read answers'] and all(reads[k] == 'ok' for k in ('schema', 'search', 'daily report', 'postings', 'leads'))
                  and all(reads[k] == 'permission_denied' for k in ('private notes', 'new tables')) and reads['a write'] != 'ok'),
             *bad('scheduler', len(new['scheduler steps']) == 3 and all(s['exit_code'] == 0 for s in new['scheduler steps'].values())),
-            *bad('proposed history', not (h := r['proposed identity history'])['altered'] and not h['removed'] and not h['new access for online roles'] and h['restored exactly']
-                 and h['again'] == [] and h['reviews can be deleted'] == 'ObjectNotInPrerequisiteState' and h['audited reviews'] == 1 and len(h['covered tables']) == 4),
             *bad('claims', new['claims found in them'] > 0),
-            *bad('recovery', rec['restored exactly'] and not rec['differences'] and rec['migrations pending'] == [] and rec['collection continues'] == 'published')]
+            *bad('proposed history', not history['altered'] and not history['removed'] and not history['new access for online roles'] and history['restored exactly']
+                 and history['again'] == [] and history['reviews can be deleted'] == 'ObjectNotInPrerequisiteState' and history['audited reviews'] == 1
+                 and len(history['covered tables']) == 4),
+            *bad('collection after recovery', rec['collection continues'] == 'published')]
 
 
 if __name__ == '__main__':
