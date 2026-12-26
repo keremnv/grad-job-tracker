@@ -1,4 +1,4 @@
-"""Condition claims on the disposable harness. The SQL is an unnumbered proposal, applied here only."""
+"""Condition claims on the disposable harness. The condition views are installed by packaged migration 0024."""
 import copy
 import importlib.util
 from pathlib import Path
@@ -6,7 +6,8 @@ import unittest
 
 import psycopg
 
-from support import DatabaseTest, actor, run, version
+from support import DatabaseTest, Target, actor, run, version
+from jobwatch.postgres.migrate import MigrationError, load_migrations, migrate
 from jobwatch.postgres.publisher import Collector
 
 AVAILABLE = all(importlib.util.find_spec(x) for x in ('hamilton', 'cassis', 'bs4', 'yaml'))
@@ -14,17 +15,11 @@ if AVAILABLE:
     from jobwatch.analysis.condition_mappings import MAPPING
     from jobwatch.analysis.postgres import analyse_retained_version
 
-PROPOSAL = (Path(__file__).parents[2] / 'sql/postgresql/proposals/condition_claims_v06.sql').read_text()
+EDUCATION = (Path(__file__).parents[2] / 'sql/postgresql/proposals/education_research.sql').read_text()
 
 
 @unittest.skipUnless(AVAILABLE, 'Install .[analysis]')
 class ConditionClaimTests(DatabaseTest):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        with cls.target.connect() as conn, conn.transaction():
-            conn.execute(PROPOSAL)
-
     def setUp(self):
         super().setUp()
         self.collector = Collector(self.target.config('jobwatch_collector'), actor='collector:condition-test')
@@ -102,6 +97,8 @@ class ConditionClaimTests(DatabaseTest):
                 self.rejected(psycopg.errors.CheckViolation, insert, params=('x', aid, kind, modality, availability, 'w'))
 
     def test_education_and_read_scope(self):
+        with self.target.connect() as conn, conn.transaction():
+            conn.execute(EDUCATION)
         _, vid, _ = self.seed(evidence={'id': '1', 'content': '<p>You must have a degree with at least a 2:1.</p>'})
         report = analyse_retained_version(self.collector, vid, outputs=('education',))
         self.assertFalse(report['failures'])
@@ -118,6 +115,32 @@ class ConditionClaimTests(DatabaseTest):
         for role in ('jobwatch_chat_readonly', 'jobwatch_agent_readonly'):
             if self.scalar('SELECT count(*) FROM pg_roles WHERE rolname=%s', (role,)):
                 self.assertFalse(self.scalar("SELECT has_table_privilege(%s,'jobwatch.research_condition_claims','SELECT')", (role,)))
+
+
+class ConditionUpgradeTests(unittest.TestCase):
+    def test_existing_sponsorship_is_not_silently_reinterpreted(self):
+        target = Target.verified()
+        target.reset_schema()
+        plan = load_migrations()
+        with target.connect() as conn:
+            migrate(conn, plan[:23])
+            conn.execute("""SET LOCAL jobwatch.actor='fixture:upgrade';
+                INSERT INTO jobwatch.transformations VALUES ('t','fixture','1');
+                INSERT INTO jobwatch.transformation_executions VALUES ('e','t',clock_timestamp());
+                INSERT INTO jobwatch.employers(slug,name) VALUES ('fixture','Fixture');
+                INSERT INTO jobwatch.assertions(assertion_id,basis,produced_by,recorded_at,record_order,about_employer)
+                SELECT 'a','system_interpretation','e',clock_timestamp(),1,id FROM jobwatch.employers;
+                INSERT INTO jobwatch.condition_claims VALUES ('c','a','sponsorship','required','Original wording')""")
+            with self.assertRaisesRegex(MigrationError, '23514'):
+                migrate(conn, plan)
+            self.assertEqual(conn.execute('SELECT max(version) AS v FROM jobwatch.schema_migrations').fetchone()['v'], 23)
+            self.assertIsNone(conn.execute("SELECT to_regclass('jobwatch.research_condition_state') AS view").fetchone()['view'])
+            self.assertEqual(conn.execute("SELECT modality FROM jobwatch.condition_claims").fetchone()['modality'], 'required')
+            conn.execute("UPDATE jobwatch.condition_claims SET kind='clearance'")
+            self.assertEqual(migrate(conn, plan), [plan[-1].filename])
+            self.assertEqual(migrate(conn, plan), [])
+            row = conn.execute("SELECT modality, availability, wording FROM jobwatch.condition_claims").fetchone()
+            self.assertEqual(tuple(row.values()), ('required', None, 'Original wording'))
 
 
 if __name__ == '__main__':

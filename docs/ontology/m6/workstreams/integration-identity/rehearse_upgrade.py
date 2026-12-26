@@ -1,5 +1,7 @@
 """Staged upgrade, failure, recovery and mixed-release rehearsal on a populated synthetic version-15 database.
 
+Use --from-23 with --archive and --manifest for the isolated 0024 upgrade and restore only.
+
   .venv/bin/python docs/ontology/m6/workstreams/integration-identity/rehearse_upgrade.py --work NEW_PRIVATE_DIR
 
 An older release (default: main at the start of this work) creates, fills and backs up its own database. This checkout restores that
@@ -477,19 +479,12 @@ def proposed_history(work, box):
 
 
 def proposed_analysis(work, box):
-    """Alternative 0024 on the recovered v23 copy. Exercise real read roles and a second exact restore."""
+    """Exercise the separate grants and restore the resulting backup exactly."""
     import database_backup as b
-    from unittest.mock import patch
     from jobwatch.analysis.postgres import analyse_retained_version
-    from jobwatch.postgres import schema_contract
-    from jobwatch.postgres.migrate import Migration, load_migrations, migrate
+    from jobwatch.postgres.migrate import migrate
     from jobwatch.postgres.publisher import Collector
     proposals = ROOT / 'sql/postgresql/proposals'
-    sql = (proposals / 'condition_claims_v06.sql').read_bytes()
-    plan = load_migrations()
-    if len(plan) != 23:
-        raise ValueError('Expected the packaged v23 baseline')
-    plan.append(Migration(24, '0024_condition_claims_v06.sql', sha256(sql).hexdigest(), sql.decode()))
     archive = work / 'analysis.dump'
     empty_target(box)
     baseline = work / 'upgraded.dump'
@@ -499,32 +494,36 @@ def proposed_analysis(work, box):
     with box.connect() as conn:
         b.restore(conn, baseline, manifest, execute=box.utility())
         before, _ = picture(conn)
-        out = {'applied': migrate(conn, plan), 'again': migrate(conn, plan)}
-        after, _ = picture(conn)
-        out['new access for online roles'] = online_access(after, before)
+        out = {'again': migrate(conn)}
         vid = conn.execute("""SELECT current_version_id FROM jobwatch.postings
                               WHERE provider='greenhouse' AND native_id='1' AND board='test'""").fetchone()['current_version_id']
     collector = Collector(box.config('jobwatch_collector'), actor='collector:rehearsal')
-    result = analyse_retained_version(collector, vid, outputs=('conditions', 'education'))
+    result = analyse_retained_version(collector, vid, outputs=('conditions',))
     if result['failures']:
         raise ValueError('analysis failed')
     with box.connect() as conn:
         conn.execute((proposals / 'condition_research_access.sql').read_text())
-        with patch.object(schema_contract, 'load_migrations', return_value=plan):
-            manifest = b.backup(conn, archive, execute=box.utility())
-            empty_target(box, 'analysis')
-            with box.connect('postgres', 'analysis') as admin:
-                b.prepare_recovery_roles(admin, manifest)
-            with box.connect(db='analysis') as fresh:
-                out['restored exactly'] = b.restore(fresh, archive, manifest, execute=box.utility('analysis'))['exact_rows_schema_and_sequences']
-                out['again'] += migrate(fresh, plan)
+        conn.execute((proposals / 'condition_research_access.sql').read_text())
+        after, _ = picture(conn)
+        out['grants'] = sorted(' '.join(k[1:]) for k in after if k[0] == 'may' and after[k] != before[k])
+        expected = {f'{role} SELECT research_condition_{name}' for role in ('jobwatch_chat_readonly', 'jobwatch_agent_readonly')
+                    for name in ('analysis', 'claims', 'support', 'state')}
+        if set(out['grants']) != expected or any(after['may', role, 'SELECT', name] != 'all'
+                for role, _, name in (item.split() for item in expected)):
+            raise ValueError('unexpected grant scope')
+        manifest = b.backup(conn, archive, execute=box.utility())
+        empty_target(box, 'analysis')
+        with box.connect('postgres', 'analysis') as admin:
+            b.prepare_recovery_roles(admin, manifest)
+        with box.connect(db='analysis') as fresh:
+            out['restored exactly'] = b.restore(fresh, archive, manifest, execute=box.utility('analysis'))['exact_rows_schema_and_sequences']
+            out['again'] += migrate(fresh)
     from jobwatch.postgres.read_tools import ReadTools
     queries = (proposals / 'condition_queries.sql').read_text().split(';')
     out['reads'] = {}
     for role in ('jobwatch_chat_readonly', 'jobwatch_agent_readonly'):
         with box.connect(role) as conn:
-            for name in ('condition_state', 'condition_claims', 'condition_support', 'condition_analysis',
-                         'education_claims', 'education_support', 'education_analysis'):
+            for name in ('condition_state', 'condition_claims', 'condition_support', 'condition_analysis'):
                 conn.execute('SELECT * FROM jobwatch.research_' + name + ' LIMIT 1').fetchall()
             if conn.execute("SELECT has_table_privilege(current_user,'jobwatch.payloads','SELECT') AS ok").fetchone()['ok']:
                 raise ValueError('unexpected payload access')
@@ -533,8 +532,8 @@ def proposed_analysis(work, box):
             if not overview['ok']:
                 raise ValueError('schema overview exceeds the agent contract')
             out['reads'][role] = len(json.dumps(overview).encode())
-            for i in (1, 2, 3):
-                parameters = [str(vid)] if i != 3 else [str(vid), '2030-01-01', '2030-01-01']
+            for i in (1, 2):
+                parameters = [str(vid)] if i != 2 else [str(vid), '2030-01-01', '2030-01-01']
                 answer = tools.call('sql_query', {'sql': queries[i].strip(), 'limit': 20, 'parameters': parameters})
                 if not answer['ok']:
                     raise ValueError('agent query failed: ' + str(answer.get('error')))
@@ -553,10 +552,13 @@ def main():
     p.add_argument('--archive', type=Path, help='a downloaded backup to use instead of the synthetic one')
     p.add_argument('--manifest', type=Path)
     p.add_argument('--release-python', default=sys.executable, help='interpreter for the scheduler steps, with only the packages of a release')
+    p.add_argument('--from-23', action='store_true', help='rehearse 0024 on an existing disposable v23 backup')
     p.add_argument('--keep', action='store_true', help='leave the containers running for inspection')
     a = p.parse_args()
     global RELEASE_PYTHON
     RELEASE_PYTHON = a.release_python
+    if a.from_23 and not a.archive:
+        p.error('--from-23 requires a v23 backup and manifest')
     if bool(a.archive) != bool(a.manifest):
         p.error('--archive and --manifest belong together')
     context = json.loads(subprocess.check_output(['docker', 'context', 'inspect']))[0]
@@ -622,12 +624,34 @@ def main():
                 except b.BackupError as exc:
                     early = str(exc)
             return {'exact': result['exact_rows_schema_and_sequences'], 'differences': {k: v for k, v in changes(original or same, same).items() if v},
-                    'new release refuses to back up version 15': early}
+                    'new release refuses to back up version 23' if a.from_23 else 'new release refuses to back up version 15': early}
         timed('legacy backup restored by this release', restore_old)
         with new.connect() as conn:
             applied = conn.execute('SELECT max(version) AS v FROM jobwatch.schema_migrations').fetchone()['v']
-            if applied != 15:
-                raise SystemExit(f'this rehearsal starts at version 15; the backup has {applied}')
+        if a.from_23:
+            if applied != 23 or len(plan) != 24:
+                raise SystemExit('Expected v23 input and packaged migration 0024')
+            with new.connect() as conn:
+                before, columns = picture(conn)
+                report['rows'] = sum(v[0] for k,v in before.items() if k[0] == 'rows')
+                report['applied'] = timed('migration 0024', lambda: migrate(conn, plan))
+                after, _ = picture(conn, columns)
+                report['changes'] = changes(before, after)
+                report['new online access'] = online_access(after, before)
+            rec = timed('recovery of the upgraded database', lambda: recovery(work, new, spare, use=False))
+            expected = ['column condition_claims modality', 'may jobwatch_collector INSERT condition_claims', 'table condition_claims']
+            report['problems'] = []
+            initial = report['legacy backup restored by this release']
+            if not initial['exact'] or initial['differences'] or initial['new release refuses to back up version 23'] == 'NOT REFUSED':
+                report['problems'].append('v23 restore or prefix guard')
+            if report['changes']['altered'] != expected or report['changes']['removed'] or report['new online access']:
+                report['problems'].append('unexpected changes to v23')
+            if not rec['restored exactly'] or rec['differences'] or rec['migrations pending'] or 'fresh' not in rec['second restore']:
+                report['problems'].append('recovery')
+            return finish(report, seconds, started, work)
+        if applied != 15:
+            raise SystemExit(f'this rehearsal starts at version 15; the backup has {applied}')
+        with new.connect() as conn:
             baseline, columns = picture(conn, columns)
         report['rows'] = sum(v[0] for k, v in baseline.items() if k[0] == 'rows')
         timed('interrupted upgrades', lambda: failures(new, plan, baseline, columns))
@@ -657,6 +681,12 @@ def main():
                     with new.connect(db=db) as conn:
                         conn.execute("INSERT INTO jobwatch.payloads VALUES (encode(sha256('x'::bytea),'hex'),1,'x') ON CONFLICT DO NOTHING")
                 return own
+            with new.connect() as conn:
+                applied = migrate(conn, plan)
+                final, _ = picture(conn, columns)
+            stages['#16'] = {'applied': [m[:4] for m in applied], **changes(previous, final),
+                             'against version 15': changes(baseline, final)['altered'],
+                             'new access for online roles': online_access(final, previous)}
             if a.archive:
                 return stages
             with ThreadPoolExecutor(3) as pool:
@@ -680,8 +710,8 @@ def main():
         timed('recovery of the upgraded database', lambda: recovery(work, new, spare))
         trial = Box(work, 'analysis')
         boxes.append(trial)
-        timed('proposed conditions and education', lambda: proposed_analysis(work, trial))
-        # The two proposals must be evaluated against independent copies of v23.
+        timed('condition grants', lambda: proposed_analysis(work, trial))
+        # Identity history remains a separate trial after the packaged migrations.
         timed('proposed identity history', lambda: proposed_history(work, spare))
         timed('return to the backup on the same server', lambda: return_to_backup(work, new, archive, manifest, original['sequence', 'owner_audit_id_seq'][0]))
         report['problems'] = problems(report)
@@ -740,12 +770,11 @@ def problems(r):
             *bad('proposed history', not history['altered'] and not history['removed'] and not history['new access for online roles'] and history['restored exactly']
                  and history['again'] == [] and history['reviews can be deleted'] == 'ObjectNotInPrerequisiteState' and history['audited reviews'] == 1
                  and len(history['covered tables']) == 4),
-            *bad('proposed conditions and education', r['proposed conditions and education']['restored exactly']
-                 and not r['proposed conditions and education']['new access for online roles']
-                 and not r['proposed conditions and education']['again']),
+            *bad('condition grants', r['condition grants']['restored exactly']
+                 and not r['condition grants']['again']),
             *bad('collection after recovery', rec['collection continues'] == 'published'),
             *bad('return to the backup', back['restored exactly'] and back['version'] == 15 and back['settings follow the name'] and not mixed(back['old release'])
-                 and back['owner changes to repeat'] != [] and back['the failed database is kept'] == 23)]
+                 and back['owner changes to repeat'] != [] and back['the failed database is kept'] == 24)]
 
 
 if __name__ == '__main__':

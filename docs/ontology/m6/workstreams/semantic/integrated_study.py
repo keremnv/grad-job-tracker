@@ -20,6 +20,7 @@ def frozen(work):
 def education_counts(docs):
     contract = contracts.check_model(contracts.ontology(), education.cas_analysis.typesystem())["qualification"]
     totals = Counter()
+    reasons = Counter()
     for d in docs:
         if not d["kept"] or not d["is_current"] or d["status"] != "listed":
             continue
@@ -32,12 +33,24 @@ def education_counts(docs):
                        "with_grade":any("classification_code" in c["detail"] for c in ready),
                        "with_review":bool(result["unresolved"] or len(ready) < len(result["candidates"])),
                        "employer_held_out":d["split"]=="test"})
+        # Diagnostic counts overlap. Count each reason once per listing and measure
+        # wording on the unresolved statements separately from the listing totals.
+        reasons.update({why for item in result["unresolved"] for why in item["reason"].split(",")})
+        for item in result["unresolved"]:
+            wording = item["proposed_detail"]["wording"]
+            block = p["blocks"][item["evidence"][0]["block_ordinal"]]
+            context = p["text"][block["begin"]:block["end"]]
+            totals.update({"unresolved_statements": 1, "no_local_cue": not education.CUE.search(wording),
+                           "contains_or": bool(re.search(r"\bor\b", wording, re.I)),
+                           "grade_mentions": bool(education.GRADE.search(wording)),
+                           "context_only_complexity": bool(education.COMPLEX.search(context)) and
+                               not education.COMPLEX.search(wording)})
         for item in result["candidates"] + result["unresolved"]:
             for span in item["evidence"]:
                 if span["exact_quote"] != d["text"][span["start_offset"]:span["end_offset"]]:
                     raise ValueError("wrong quote")
                 totals["checked_spans"] += 1
-    return dict(totals)
+    return {**totals, "review_reasons_by_version": dict(reasons)}
 
 
 def main(work):
