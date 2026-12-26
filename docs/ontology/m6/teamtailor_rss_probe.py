@@ -104,13 +104,18 @@ def audit(pages, approved_host, *, per_page=100):
     if not pages or len(pages) > MAX_PAGES or any(type(p.offset) is not int or p.offset < 0 for p in pages):
         raise ValueError("bounded positive list of saved pages required")
     parsed = [parse_page(p, approved_host, per_page) for p in pages]
-    offsets = [p.offset for p in pages]
-    contiguous = offsets == list(range(0, len(pages)*per_page, per_page))
+    # The requested page size is an upper bound. A short page may be followed
+    # by another request, including an empty page at the actual end offset.
+    expected = 0
+    contiguous = True
+    for i, (page, result) in enumerate(zip(pages, parsed, strict=True)):
+        if page.offset != expected or result["status"] != "parsed" or (i and not parsed[i-1]["item_count"]):
+            contiguous = False
+            break
+        expected += result["item_count"]
     counts = Counter(i for r in parsed for i in r.pop("candidate_ids"))
     duplicate_count = sum(n-1 for n in counts.values() if n > 1)
-    terminal = (contiguous and all(r["status"] == "parsed" for r in parsed)
-                and all(r["item_count"] == per_page for r in parsed[:-1])
-                and parsed[-1]["item_count"] < per_page)
+    terminal = contiguous and parsed[-1]["item_count"] < per_page
     return {"pages": parsed, "page_size": per_page, "contiguous_offsets": contiguous,
             "candidate_occurrences": sum(counts.values()), "unique_candidate_tokens": len(counts),
             "duplicate_candidate_occurrences": duplicate_count, "terminal_short_page_observed": terminal,
