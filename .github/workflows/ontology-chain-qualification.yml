@@ -1,0 +1,57 @@
+# Qualification-only branch; intentionally not a production workflow.
+name: Pinned ontology chain - disposable qualification
+on:
+  push:
+    branches: [qualify/m6f-full-chain]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    if: github.ref_name == 'qualify/m6f-full-chain'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - milestone: m2
+            ref: 95edbb006e36050ddab5a3e578359e1a23e37536
+            extras: postgres,acquisition,chat-mcp
+          - milestone: m3
+            ref: 639543ba2c65c51211b879f3ac7e13688f793d42
+            extras: postgres,analysis,acquisition,chat-mcp
+          - milestone: m4
+            ref: 8495bd0217869bca3a24cc2cdc577fe7e6b9074a
+            extras: postgres,analysis,acquisition,chat-mcp
+          - milestone: m5
+            ref: a47b95117b002f2176a2e88b0c74635d7d5e1998
+            extras: postgres,analysis,acquisition,chat-mcp
+          - milestone: m6b
+            ref: 81eb7a6bae0903015a44a0a2c627527126d1b367
+            extras: postgres,analysis,acquisition,chat-mcp
+          - milestone: m6e
+            ref: 9e4ccfa23880a5460489e4ddde26f325eeb53c26
+            extras: postgres,analysis,acquisition,chat-mcp
+          - milestone: m6f
+            ref: 3668dc393ab4fd82390a527e627d320d9c78f672
+            extras: postgres,analysis,acquisition,chat-mcp,crawler-evaluation
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Display pinned inputs
+        run: |
+          git rev-parse HEAD
+          python --version
+      - name: Install test dependencies
+        run: python -m pip install -e '.[${{ matrix.extras }}]'
+      - name: Offline suite
+        run: python -m unittest discover -s tests -v
+      - name: Disposable PostgreSQL 17 / pgvector
+        run: bash scripts/test_postgres.sh
