@@ -1,0 +1,900 @@
+{
+  "snapshot": "2026-12-26",
+  "method": "Git tree blob SHA comparison; no migration execution implied",
+  "summary": [
+    {
+      "name": "main",
+      "sha": "efe7c016467d77ca17a0fcace24e5858956f473a",
+      "truncated": false,
+      "migrations": 15,
+      "added": [],
+      "changed": [],
+      "workflowsChanged": []
+    },
+    {
+      "name": "m2",
+      "sha": "95edbb006e36050ddab5a3e578359e1a23e37536",
+      "truncated": false,
+      "migrations": 17,
+      "added": [
+        "0016_ontology_foundation.sql",
+        "0017_acquisition_writer.sql"
+      ],
+      "changed": [],
+      "workflowsChanged": []
+    },
+    {
+      "name": "m3",
+      "sha": "639543ba2c65c51211b879f3ac7e13688f793d42",
+      "truncated": false,
+      "migrations": 18,
+      "added": [
+        "0018_analysis_artifacts.sql"
+      ],
+      "changed": [],
+      "workflowsChanged": []
+    },
+    {
+      "name": "m4",
+      "sha": "8495bd0217869bca3a24cc2cdc577fe7e6b9074a",
+      "truncated": false,
+      "migrations": 19,
+      "added": [
+        "0019_resolution_scope.sql"
+      ],
+      "changed": [],
+      "workflowsChanged": []
+    },
+    {
+      "name": "m5",
+      "sha": "a47b95117b002f2176a2e88b0c74635d7d5e1998",
+      "truncated": false,
+      "migrations": 20,
+      "added": [
+        "0020_analysis_research.sql"
+      ],
+      "changed": [],
+      "workflowsChanged": []
+    },
+    {
+      "name": "m6b",
+      "sha": "81eb7a6bae0903015a44a0a2c627527126d1b367",
+      "truncated": false,
+      "migrations": 22,
+      "added": [
+        "0021_employer_registration.sql",
+        "0022_source_registration.sql"
+      ],
+      "changed": [],
+      "workflowsChanged": []
+    },
+    {
+      "name": "m6e",
+      "sha": "9e4ccfa23880a5460489e4ddde26f325eeb53c26",
+      "truncated": false,
+      "migrations": 23,
+      "added": [
+        "0023_focused_discovery.sql"
+      ],
+      "changed": [],
+      "workflowsChanged": [
+        ".github/workflows/m6c-qualification.yml"
+      ]
+    },
+    {
+      "name": "m6f",
+      "sha": "3668dc393ab4fd82390a527e627d320d9c78f672",
+      "truncated": false,
+      "migrations": 23,
+      "added": [],
+      "changed": [],
+      "workflowsChanged": []
+    }
+  ],
+  "milestones": [
+    {
+      "name": "main",
+      "sha": "efe7c016467d77ca17a0fcace24e5858956f473a",
+      "truncated": false,
+      "migrations": [
+        {
+          "path": "src/jobwatch/postgres/migrations/0001_initial.sql",
+          "sha": "112f7b26a8259564a8454ff212e92b13da6af8e5"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0002_collection_receipts.sql",
+          "sha": "8150b0f26981bb96da9147ed9660bc429e9ca8c5"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0003_operational_views.sql",
+          "sha": "90cdcba4d5026f6b8cb137830006dd7026d7bf89"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0004_embeddings.sql",
+          "sha": "49fb23f832d592181c7b904ac00230c24169a498"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0005_lead_deadline_provenance.sql",
+          "sha": "eec05343187486613085230b2d9a4e1d28b4866a"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0006_posting_deadline_supersession.sql",
+          "sha": "e3909da6f4eee6fb0a8d0cc51032b45ee0b071e9"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0007_calendar_selections.sql",
+          "sha": "05cb01acde18c869aa2837ad87320c7d4ab9c2a3"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0008_workable_and_discovery.sql",
+          "sha": "2e9966638070adb78041d61c5d03374709909491"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0009_scalable_retrieval_and_indexes.sql",
+          "sha": "d047a89731c30fc5b8d437972229cf2d48f07e84"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0010_discovered_boards.sql",
+          "sha": "e95f66a2657ea249d1fe755e274f0ac209c01058"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0011_discovery_evidence_fidelity.sql",
+          "sha": "d1adaddf10e5a00f087201ea42cba612c8e69a12"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0012_agent_evidence_and_snapshot_fidelity.sql",
+          "sha": "86ee75f253053997f1a89d94fea95b6134a2eed7"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0013_deadline_claims_distinct_and_targeted_probe.sql",
+          "sha": "d7f21f649f140045f5b7cb264c26a0c32900033b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0014_backfill_etag_and_discovery_search.sql",
+          "sha": "69220b346ec9cf64dbe22f038fbd3092ff8a209b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0015_workday_coverage_and_activation_audit.sql",
+          "sha": "7de78cf18ffbd9be4fd5e962e050498aaee3b025"
+        }
+      ],
+      "workflows": [
+        {
+          "path": ".github/workflows/portfolio-demo.yml",
+          "sha": "60d82b4ff70eb5789d1dd211d8e4622fc33ebe77"
+        },
+        {
+          "path": ".github/workflows/scan.yml",
+          "sha": "02c9139fe05afbf2ba8c067eccaf069e778c70c3"
+        },
+        {
+          "path": ".github/workflows/test.yml",
+          "sha": "7333732bfd3e94e7fdcdbf0edd45ac977e6d8e28"
+        }
+      ]
+    },
+    {
+      "name": "m2",
+      "sha": "95edbb006e36050ddab5a3e578359e1a23e37536",
+      "truncated": false,
+      "migrations": [
+        {
+          "path": "src/jobwatch/postgres/migrations/0001_initial.sql",
+          "sha": "112f7b26a8259564a8454ff212e92b13da6af8e5"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0002_collection_receipts.sql",
+          "sha": "8150b0f26981bb96da9147ed9660bc429e9ca8c5"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0003_operational_views.sql",
+          "sha": "90cdcba4d5026f6b8cb137830006dd7026d7bf89"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0004_embeddings.sql",
+          "sha": "49fb23f832d592181c7b904ac00230c24169a498"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0005_lead_deadline_provenance.sql",
+          "sha": "eec05343187486613085230b2d9a4e1d28b4866a"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0006_posting_deadline_supersession.sql",
+          "sha": "e3909da6f4eee6fb0a8d0cc51032b45ee0b071e9"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0007_calendar_selections.sql",
+          "sha": "05cb01acde18c869aa2837ad87320c7d4ab9c2a3"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0008_workable_and_discovery.sql",
+          "sha": "2e9966638070adb78041d61c5d03374709909491"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0009_scalable_retrieval_and_indexes.sql",
+          "sha": "d047a89731c30fc5b8d437972229cf2d48f07e84"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0010_discovered_boards.sql",
+          "sha": "e95f66a2657ea249d1fe755e274f0ac209c01058"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0011_discovery_evidence_fidelity.sql",
+          "sha": "d1adaddf10e5a00f087201ea42cba612c8e69a12"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0012_agent_evidence_and_snapshot_fidelity.sql",
+          "sha": "86ee75f253053997f1a89d94fea95b6134a2eed7"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0013_deadline_claims_distinct_and_targeted_probe.sql",
+          "sha": "d7f21f649f140045f5b7cb264c26a0c32900033b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0014_backfill_etag_and_discovery_search.sql",
+          "sha": "69220b346ec9cf64dbe22f038fbd3092ff8a209b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0015_workday_coverage_and_activation_audit.sql",
+          "sha": "7de78cf18ffbd9be4fd5e962e050498aaee3b025"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0016_ontology_foundation.sql",
+          "sha": "a727107d6e48d29adfdb74b7b6b5eb9d731dd9bd"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0017_acquisition_writer.sql",
+          "sha": "3a6485ca0addda92584beed7d5e85086dee78d6b"
+        }
+      ],
+      "workflows": [
+        {
+          "path": ".github/workflows/portfolio-demo.yml",
+          "sha": "60d82b4ff70eb5789d1dd211d8e4622fc33ebe77"
+        },
+        {
+          "path": ".github/workflows/scan.yml",
+          "sha": "02c9139fe05afbf2ba8c067eccaf069e778c70c3"
+        },
+        {
+          "path": ".github/workflows/test.yml",
+          "sha": "7333732bfd3e94e7fdcdbf0edd45ac977e6d8e28"
+        }
+      ]
+    },
+    {
+      "name": "m3",
+      "sha": "639543ba2c65c51211b879f3ac7e13688f793d42",
+      "truncated": false,
+      "migrations": [
+        {
+          "path": "src/jobwatch/postgres/migrations/0001_initial.sql",
+          "sha": "112f7b26a8259564a8454ff212e92b13da6af8e5"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0002_collection_receipts.sql",
+          "sha": "8150b0f26981bb96da9147ed9660bc429e9ca8c5"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0003_operational_views.sql",
+          "sha": "90cdcba4d5026f6b8cb137830006dd7026d7bf89"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0004_embeddings.sql",
+          "sha": "49fb23f832d592181c7b904ac00230c24169a498"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0005_lead_deadline_provenance.sql",
+          "sha": "eec05343187486613085230b2d9a4e1d28b4866a"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0006_posting_deadline_supersession.sql",
+          "sha": "e3909da6f4eee6fb0a8d0cc51032b45ee0b071e9"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0007_calendar_selections.sql",
+          "sha": "05cb01acde18c869aa2837ad87320c7d4ab9c2a3"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0008_workable_and_discovery.sql",
+          "sha": "2e9966638070adb78041d61c5d03374709909491"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0009_scalable_retrieval_and_indexes.sql",
+          "sha": "d047a89731c30fc5b8d437972229cf2d48f07e84"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0010_discovered_boards.sql",
+          "sha": "e95f66a2657ea249d1fe755e274f0ac209c01058"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0011_discovery_evidence_fidelity.sql",
+          "sha": "d1adaddf10e5a00f087201ea42cba612c8e69a12"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0012_agent_evidence_and_snapshot_fidelity.sql",
+          "sha": "86ee75f253053997f1a89d94fea95b6134a2eed7"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0013_deadline_claims_distinct_and_targeted_probe.sql",
+          "sha": "d7f21f649f140045f5b7cb264c26a0c32900033b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0014_backfill_etag_and_discovery_search.sql",
+          "sha": "69220b346ec9cf64dbe22f038fbd3092ff8a209b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0015_workday_coverage_and_activation_audit.sql",
+          "sha": "7de78cf18ffbd9be4fd5e962e050498aaee3b025"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0016_ontology_foundation.sql",
+          "sha": "a727107d6e48d29adfdb74b7b6b5eb9d731dd9bd"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0017_acquisition_writer.sql",
+          "sha": "3a6485ca0addda92584beed7d5e85086dee78d6b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0018_analysis_artifacts.sql",
+          "sha": "f9dc1ba96cc056696cd3139a507d3d0f9c13df80"
+        }
+      ],
+      "workflows": [
+        {
+          "path": ".github/workflows/portfolio-demo.yml",
+          "sha": "60d82b4ff70eb5789d1dd211d8e4622fc33ebe77"
+        },
+        {
+          "path": ".github/workflows/scan.yml",
+          "sha": "02c9139fe05afbf2ba8c067eccaf069e778c70c3"
+        },
+        {
+          "path": ".github/workflows/test.yml",
+          "sha": "7333732bfd3e94e7fdcdbf0edd45ac977e6d8e28"
+        }
+      ]
+    },
+    {
+      "name": "m4",
+      "sha": "8495bd0217869bca3a24cc2cdc577fe7e6b9074a",
+      "truncated": false,
+      "migrations": [
+        {
+          "path": "src/jobwatch/postgres/migrations/0001_initial.sql",
+          "sha": "112f7b26a8259564a8454ff212e92b13da6af8e5"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0002_collection_receipts.sql",
+          "sha": "8150b0f26981bb96da9147ed9660bc429e9ca8c5"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0003_operational_views.sql",
+          "sha": "90cdcba4d5026f6b8cb137830006dd7026d7bf89"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0004_embeddings.sql",
+          "sha": "49fb23f832d592181c7b904ac00230c24169a498"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0005_lead_deadline_provenance.sql",
+          "sha": "eec05343187486613085230b2d9a4e1d28b4866a"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0006_posting_deadline_supersession.sql",
+          "sha": "e3909da6f4eee6fb0a8d0cc51032b45ee0b071e9"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0007_calendar_selections.sql",
+          "sha": "05cb01acde18c869aa2837ad87320c7d4ab9c2a3"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0008_workable_and_discovery.sql",
+          "sha": "2e9966638070adb78041d61c5d03374709909491"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0009_scalable_retrieval_and_indexes.sql",
+          "sha": "d047a89731c30fc5b8d437972229cf2d48f07e84"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0010_discovered_boards.sql",
+          "sha": "e95f66a2657ea249d1fe755e274f0ac209c01058"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0011_discovery_evidence_fidelity.sql",
+          "sha": "d1adaddf10e5a00f087201ea42cba612c8e69a12"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0012_agent_evidence_and_snapshot_fidelity.sql",
+          "sha": "86ee75f253053997f1a89d94fea95b6134a2eed7"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0013_deadline_claims_distinct_and_targeted_probe.sql",
+          "sha": "d7f21f649f140045f5b7cb264c26a0c32900033b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0014_backfill_etag_and_discovery_search.sql",
+          "sha": "69220b346ec9cf64dbe22f038fbd3092ff8a209b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0015_workday_coverage_and_activation_audit.sql",
+          "sha": "7de78cf18ffbd9be4fd5e962e050498aaee3b025"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0016_ontology_foundation.sql",
+          "sha": "a727107d6e48d29adfdb74b7b6b5eb9d731dd9bd"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0017_acquisition_writer.sql",
+          "sha": "3a6485ca0addda92584beed7d5e85086dee78d6b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0018_analysis_artifacts.sql",
+          "sha": "f9dc1ba96cc056696cd3139a507d3d0f9c13df80"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0019_resolution_scope.sql",
+          "sha": "2735caac07c0ab8655eac2f085e755ab086f5c19"
+        }
+      ],
+      "workflows": [
+        {
+          "path": ".github/workflows/portfolio-demo.yml",
+          "sha": "60d82b4ff70eb5789d1dd211d8e4622fc33ebe77"
+        },
+        {
+          "path": ".github/workflows/scan.yml",
+          "sha": "02c9139fe05afbf2ba8c067eccaf069e778c70c3"
+        },
+        {
+          "path": ".github/workflows/test.yml",
+          "sha": "7333732bfd3e94e7fdcdbf0edd45ac977e6d8e28"
+        }
+      ]
+    },
+    {
+      "name": "m5",
+      "sha": "a47b95117b002f2176a2e88b0c74635d7d5e1998",
+      "truncated": false,
+      "migrations": [
+        {
+          "path": "src/jobwatch/postgres/migrations/0001_initial.sql",
+          "sha": "112f7b26a8259564a8454ff212e92b13da6af8e5"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0002_collection_receipts.sql",
+          "sha": "8150b0f26981bb96da9147ed9660bc429e9ca8c5"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0003_operational_views.sql",
+          "sha": "90cdcba4d5026f6b8cb137830006dd7026d7bf89"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0004_embeddings.sql",
+          "sha": "49fb23f832d592181c7b904ac00230c24169a498"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0005_lead_deadline_provenance.sql",
+          "sha": "eec05343187486613085230b2d9a4e1d28b4866a"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0006_posting_deadline_supersession.sql",
+          "sha": "e3909da6f4eee6fb0a8d0cc51032b45ee0b071e9"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0007_calendar_selections.sql",
+          "sha": "05cb01acde18c869aa2837ad87320c7d4ab9c2a3"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0008_workable_and_discovery.sql",
+          "sha": "2e9966638070adb78041d61c5d03374709909491"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0009_scalable_retrieval_and_indexes.sql",
+          "sha": "d047a89731c30fc5b8d437972229cf2d48f07e84"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0010_discovered_boards.sql",
+          "sha": "e95f66a2657ea249d1fe755e274f0ac209c01058"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0011_discovery_evidence_fidelity.sql",
+          "sha": "d1adaddf10e5a00f087201ea42cba612c8e69a12"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0012_agent_evidence_and_snapshot_fidelity.sql",
+          "sha": "86ee75f253053997f1a89d94fea95b6134a2eed7"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0013_deadline_claims_distinct_and_targeted_probe.sql",
+          "sha": "d7f21f649f140045f5b7cb264c26a0c32900033b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0014_backfill_etag_and_discovery_search.sql",
+          "sha": "69220b346ec9cf64dbe22f038fbd3092ff8a209b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0015_workday_coverage_and_activation_audit.sql",
+          "sha": "7de78cf18ffbd9be4fd5e962e050498aaee3b025"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0016_ontology_foundation.sql",
+          "sha": "a727107d6e48d29adfdb74b7b6b5eb9d731dd9bd"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0017_acquisition_writer.sql",
+          "sha": "3a6485ca0addda92584beed7d5e85086dee78d6b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0018_analysis_artifacts.sql",
+          "sha": "f9dc1ba96cc056696cd3139a507d3d0f9c13df80"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0019_resolution_scope.sql",
+          "sha": "2735caac07c0ab8655eac2f085e755ab086f5c19"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0020_analysis_research.sql",
+          "sha": "e008ffdee0050a69445acbf913a5de9d949c65c9"
+        }
+      ],
+      "workflows": [
+        {
+          "path": ".github/workflows/portfolio-demo.yml",
+          "sha": "60d82b4ff70eb5789d1dd211d8e4622fc33ebe77"
+        },
+        {
+          "path": ".github/workflows/scan.yml",
+          "sha": "02c9139fe05afbf2ba8c067eccaf069e778c70c3"
+        },
+        {
+          "path": ".github/workflows/test.yml",
+          "sha": "7333732bfd3e94e7fdcdbf0edd45ac977e6d8e28"
+        }
+      ]
+    },
+    {
+      "name": "m6b",
+      "sha": "81eb7a6bae0903015a44a0a2c627527126d1b367",
+      "truncated": false,
+      "migrations": [
+        {
+          "path": "src/jobwatch/postgres/migrations/0001_initial.sql",
+          "sha": "112f7b26a8259564a8454ff212e92b13da6af8e5"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0002_collection_receipts.sql",
+          "sha": "8150b0f26981bb96da9147ed9660bc429e9ca8c5"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0003_operational_views.sql",
+          "sha": "90cdcba4d5026f6b8cb137830006dd7026d7bf89"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0004_embeddings.sql",
+          "sha": "49fb23f832d592181c7b904ac00230c24169a498"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0005_lead_deadline_provenance.sql",
+          "sha": "eec05343187486613085230b2d9a4e1d28b4866a"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0006_posting_deadline_supersession.sql",
+          "sha": "e3909da6f4eee6fb0a8d0cc51032b45ee0b071e9"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0007_calendar_selections.sql",
+          "sha": "05cb01acde18c869aa2837ad87320c7d4ab9c2a3"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0008_workable_and_discovery.sql",
+          "sha": "2e9966638070adb78041d61c5d03374709909491"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0009_scalable_retrieval_and_indexes.sql",
+          "sha": "d047a89731c30fc5b8d437972229cf2d48f07e84"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0010_discovered_boards.sql",
+          "sha": "e95f66a2657ea249d1fe755e274f0ac209c01058"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0011_discovery_evidence_fidelity.sql",
+          "sha": "d1adaddf10e5a00f087201ea42cba612c8e69a12"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0012_agent_evidence_and_snapshot_fidelity.sql",
+          "sha": "86ee75f253053997f1a89d94fea95b6134a2eed7"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0013_deadline_claims_distinct_and_targeted_probe.sql",
+          "sha": "d7f21f649f140045f5b7cb264c26a0c32900033b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0014_backfill_etag_and_discovery_search.sql",
+          "sha": "69220b346ec9cf64dbe22f038fbd3092ff8a209b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0015_workday_coverage_and_activation_audit.sql",
+          "sha": "7de78cf18ffbd9be4fd5e962e050498aaee3b025"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0016_ontology_foundation.sql",
+          "sha": "a727107d6e48d29adfdb74b7b6b5eb9d731dd9bd"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0017_acquisition_writer.sql",
+          "sha": "3a6485ca0addda92584beed7d5e85086dee78d6b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0018_analysis_artifacts.sql",
+          "sha": "f9dc1ba96cc056696cd3139a507d3d0f9c13df80"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0019_resolution_scope.sql",
+          "sha": "2735caac07c0ab8655eac2f085e755ab086f5c19"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0020_analysis_research.sql",
+          "sha": "e008ffdee0050a69445acbf913a5de9d949c65c9"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0021_employer_registration.sql",
+          "sha": "f2e0a28013f50e33ee06454eba14d9fbe6aeeed4"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0022_source_registration.sql",
+          "sha": "12c5b32183c95b1f72f9f98e5126653e9b37fce2"
+        }
+      ],
+      "workflows": [
+        {
+          "path": ".github/workflows/portfolio-demo.yml",
+          "sha": "60d82b4ff70eb5789d1dd211d8e4622fc33ebe77"
+        },
+        {
+          "path": ".github/workflows/scan.yml",
+          "sha": "02c9139fe05afbf2ba8c067eccaf069e778c70c3"
+        },
+        {
+          "path": ".github/workflows/test.yml",
+          "sha": "7333732bfd3e94e7fdcdbf0edd45ac977e6d8e28"
+        }
+      ]
+    },
+    {
+      "name": "m6e",
+      "sha": "9e4ccfa23880a5460489e4ddde26f325eeb53c26",
+      "truncated": false,
+      "migrations": [
+        {
+          "path": "src/jobwatch/postgres/migrations/0001_initial.sql",
+          "sha": "112f7b26a8259564a8454ff212e92b13da6af8e5"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0002_collection_receipts.sql",
+          "sha": "8150b0f26981bb96da9147ed9660bc429e9ca8c5"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0003_operational_views.sql",
+          "sha": "90cdcba4d5026f6b8cb137830006dd7026d7bf89"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0004_embeddings.sql",
+          "sha": "49fb23f832d592181c7b904ac00230c24169a498"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0005_lead_deadline_provenance.sql",
+          "sha": "eec05343187486613085230b2d9a4e1d28b4866a"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0006_posting_deadline_supersession.sql",
+          "sha": "e3909da6f4eee6fb0a8d0cc51032b45ee0b071e9"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0007_calendar_selections.sql",
+          "sha": "05cb01acde18c869aa2837ad87320c7d4ab9c2a3"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0008_workable_and_discovery.sql",
+          "sha": "2e9966638070adb78041d61c5d03374709909491"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0009_scalable_retrieval_and_indexes.sql",
+          "sha": "d047a89731c30fc5b8d437972229cf2d48f07e84"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0010_discovered_boards.sql",
+          "sha": "e95f66a2657ea249d1fe755e274f0ac209c01058"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0011_discovery_evidence_fidelity.sql",
+          "sha": "d1adaddf10e5a00f087201ea42cba612c8e69a12"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0012_agent_evidence_and_snapshot_fidelity.sql",
+          "sha": "86ee75f253053997f1a89d94fea95b6134a2eed7"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0013_deadline_claims_distinct_and_targeted_probe.sql",
+          "sha": "d7f21f649f140045f5b7cb264c26a0c32900033b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0014_backfill_etag_and_discovery_search.sql",
+          "sha": "69220b346ec9cf64dbe22f038fbd3092ff8a209b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0015_workday_coverage_and_activation_audit.sql",
+          "sha": "7de78cf18ffbd9be4fd5e962e050498aaee3b025"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0016_ontology_foundation.sql",
+          "sha": "a727107d6e48d29adfdb74b7b6b5eb9d731dd9bd"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0017_acquisition_writer.sql",
+          "sha": "3a6485ca0addda92584beed7d5e85086dee78d6b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0018_analysis_artifacts.sql",
+          "sha": "f9dc1ba96cc056696cd3139a507d3d0f9c13df80"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0019_resolution_scope.sql",
+          "sha": "2735caac07c0ab8655eac2f085e755ab086f5c19"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0020_analysis_research.sql",
+          "sha": "e008ffdee0050a69445acbf913a5de9d949c65c9"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0021_employer_registration.sql",
+          "sha": "f2e0a28013f50e33ee06454eba14d9fbe6aeeed4"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0022_source_registration.sql",
+          "sha": "12c5b32183c95b1f72f9f98e5126653e9b37fce2"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0023_focused_discovery.sql",
+          "sha": "b17a63732271354844fd4f63cc0a9304a155e058"
+        }
+      ],
+      "workflows": [
+        {
+          "path": ".github/workflows/m6c-qualification.yml",
+          "sha": "2fff51c8a383d80bd82f371ad5f36c36b8205722"
+        },
+        {
+          "path": ".github/workflows/portfolio-demo.yml",
+          "sha": "60d82b4ff70eb5789d1dd211d8e4622fc33ebe77"
+        },
+        {
+          "path": ".github/workflows/scan.yml",
+          "sha": "02c9139fe05afbf2ba8c067eccaf069e778c70c3"
+        },
+        {
+          "path": ".github/workflows/test.yml",
+          "sha": "7333732bfd3e94e7fdcdbf0edd45ac977e6d8e28"
+        }
+      ]
+    },
+    {
+      "name": "m6f",
+      "sha": "3668dc393ab4fd82390a527e627d320d9c78f672",
+      "truncated": false,
+      "migrations": [
+        {
+          "path": "src/jobwatch/postgres/migrations/0001_initial.sql",
+          "sha": "112f7b26a8259564a8454ff212e92b13da6af8e5"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0002_collection_receipts.sql",
+          "sha": "8150b0f26981bb96da9147ed9660bc429e9ca8c5"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0003_operational_views.sql",
+          "sha": "90cdcba4d5026f6b8cb137830006dd7026d7bf89"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0004_embeddings.sql",
+          "sha": "49fb23f832d592181c7b904ac00230c24169a498"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0005_lead_deadline_provenance.sql",
+          "sha": "eec05343187486613085230b2d9a4e1d28b4866a"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0006_posting_deadline_supersession.sql",
+          "sha": "e3909da6f4eee6fb0a8d0cc51032b45ee0b071e9"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0007_calendar_selections.sql",
+          "sha": "05cb01acde18c869aa2837ad87320c7d4ab9c2a3"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0008_workable_and_discovery.sql",
+          "sha": "2e9966638070adb78041d61c5d03374709909491"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0009_scalable_retrieval_and_indexes.sql",
+          "sha": "d047a89731c30fc5b8d437972229cf2d48f07e84"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0010_discovered_boards.sql",
+          "sha": "e95f66a2657ea249d1fe755e274f0ac209c01058"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0011_discovery_evidence_fidelity.sql",
+          "sha": "d1adaddf10e5a00f087201ea42cba612c8e69a12"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0012_agent_evidence_and_snapshot_fidelity.sql",
+          "sha": "86ee75f253053997f1a89d94fea95b6134a2eed7"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0013_deadline_claims_distinct_and_targeted_probe.sql",
+          "sha": "d7f21f649f140045f5b7cb264c26a0c32900033b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0014_backfill_etag_and_discovery_search.sql",
+          "sha": "69220b346ec9cf64dbe22f038fbd3092ff8a209b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0015_workday_coverage_and_activation_audit.sql",
+          "sha": "7de78cf18ffbd9be4fd5e962e050498aaee3b025"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0016_ontology_foundation.sql",
+          "sha": "a727107d6e48d29adfdb74b7b6b5eb9d731dd9bd"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0017_acquisition_writer.sql",
+          "sha": "3a6485ca0addda92584beed7d5e85086dee78d6b"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0018_analysis_artifacts.sql",
+          "sha": "f9dc1ba96cc056696cd3139a507d3d0f9c13df80"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0019_resolution_scope.sql",
+          "sha": "2735caac07c0ab8655eac2f085e755ab086f5c19"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0020_analysis_research.sql",
+          "sha": "e008ffdee0050a69445acbf913a5de9d949c65c9"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0021_employer_registration.sql",
+          "sha": "f2e0a28013f50e33ee06454eba14d9fbe6aeeed4"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0022_source_registration.sql",
+          "sha": "12c5b32183c95b1f72f9f98e5126653e9b37fce2"
+        },
+        {
+          "path": "src/jobwatch/postgres/migrations/0023_focused_discovery.sql",
+          "sha": "b17a63732271354844fd4f63cc0a9304a155e058"
+        }
+      ],
+      "workflows": [
+        {
+          "path": ".github/workflows/m6c-qualification.yml",
+          "sha": "2fff51c8a383d80bd82f371ad5f36c36b8205722"
+        },
+        {
+          "path": ".github/workflows/portfolio-demo.yml",
+          "sha": "60d82b4ff70eb5789d1dd211d8e4622fc33ebe77"
+        },
+        {
+          "path": ".github/workflows/scan.yml",
+          "sha": "02c9139fe05afbf2ba8c067eccaf069e778c70c3"
+        },
+        {
+          "path": ".github/workflows/test.yml",
+          "sha": "7333732bfd3e94e7fdcdbf0edd45ac977e6d8e28"
+        }
+      ]
+    }
+  ]
+}

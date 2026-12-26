@@ -371,3 +371,7 @@ the [independent evaluation](ontology/m6/INDEPENDENT_EVALUATION.md) suggests; co
 ## M6f · Consolidation and crawler standardisation · 26 December 2026
 
 [Decisions 50–57](ontology/m6/DECISIONS_M6F.md) record the owner direction: preserve and evaluate the explicit knowledge model, pursue useful coverage and technically justified, measurable whole-project results, consolidate the linear chain in reviewed steps and assess Scrapy where it reduces maintenance. [Consolidation](ontology/m6/CONSOLIDATION_M6F.md) starts with draft PR #8, without merging/deploying. [Offline Scrapy probe](ontology/m6/SCRAPY_FRAMEWORK_PROBE.md): guarded 8/8 fixture parity, stock 6/8; no runtime switch. The M6e objections to unqualified backfill still apply, but proposals 40–41 are not adopted as general architecture policy. Retain manual review and production recovery/approval gates.
+
+## M6g · Offline readiness and agent workstreams · 26 December 2026
+
+[Readiness, evidence and decision statuses](ontology/m6/OFFLINE_READINESS_M6G.md). Seven stacked review PRs prepared; all original migration blob IDs unchanged and qualification workflow independent of production. The ontology is retained by owner's direction, Scrapy may be investigated, and a Teamtailor RSS probe plus scoped semantic competency examples are experimental. No individual merge or production change approved. [Independent workstreams](ontology/m6/AGENT_HANDOFF_M6G.md) are for offline continuation and independent feedback.

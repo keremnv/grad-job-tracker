@@ -14,6 +14,7 @@ postgres = ["psycopg[binary]>=3.2.13,<4"]
 analysis = ["psycopg[binary]>=3.2.13,<4", "apache-hamilton==1.90.0", "dkpro-cassis==0.12.0", "beautifulsoup4==4.15.0", "PyYAML==6.0.5"]
 acquisition = ["psycopg[binary]>=3.2.13,<4", "httpx>=0.28,<0.29"]
 crawler-evaluation = ["Scrapy==2.20.0", "Protego==0.7.0"]
+provider-evaluation = ["defusedxml==0.7.1"]
 chat-mcp = ["psycopg[binary]>=3.2.13,<4", "mcp>=1.30,<2"]
 embeddings = ["psycopg[binary]==3.2.13", "transformers==5.20.2", "torch==2.14.1", "safetensors==0.8.0", "tokenizers==0.23.3", "huggingface-hub==2.3.0"]
 
