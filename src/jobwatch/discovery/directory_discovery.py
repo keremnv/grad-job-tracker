@@ -86,6 +86,8 @@ _HOSTED_ATS_DOMAINS = (
     "ashbyprd.com",
     "lever.co",
     "workable.com",
+    "myworkdayjobs.com",
+    "smartrecruiters.com",
     "linkedin.com",
     "twitter.com",
     "x.com",
@@ -777,6 +779,13 @@ def _hosted_board_url(provider: str, board: str, region: str) -> str:
     if provider == "lever":
         host = "jobs.eu.lever.co" if region == "eu" else "jobs.lever.co"
         return f"https://{host}/{board}"
+    if provider == "workable":
+        return f"https://apply.workable.com/{board}"
+    if provider == "workday":
+        from jobwatch.workday import parse_board
+        return parse_board(board).base_url
+    if provider == "smartrecruiters":
+        return f"https://careers.smartrecruiters.com/{board}"
     raise ValueError(f"unsupported provider: {provider!r}")
 
 
@@ -812,35 +821,28 @@ def _extract_official_website_from_hosted_html(html: str) -> str:
     return ""
 
 
-def _html_corroborates_board(html: str, provider: str, board: str, sample_posting_id: str = "") -> str | None:
-    """Return concise evidence string if official-site HTML/JS references the exact ATS board."""
-    low = html.lower()
-    b = board.lower()
-    if provider == "greenhouse":
-        for needle in (
-            f"greenhouse.io/{b}",
-            f"greenhouse.io/embed/job_board?for={b}",
-            f"boards-api.greenhouse.io/v1/boards/{b}",
-            f"gh_jid={sample_posting_id}".lower() if sample_posting_id else "",
-        ):
-            if needle and needle in low:
-                return f"Official site references {needle}"
-    elif provider == "ashby":
-        for needle in (
-            f"ashbyhq.com/{b}",
-            f"posting-api/job-board/{b}",
-            sample_posting_id.lower() if sample_posting_id and len(sample_posting_id) >= 12 else "",
-        ):
-            if needle and needle in low:
-                return f"Official site references {needle}"
-    elif provider == "lever":
-        for needle in (
-            f"lever.co/{b}",
-            f"v0/postings/{b}",
-            sample_posting_id.lower() if sample_posting_id and len(sample_posting_id) >= 12 else "",
-        ):
-            if needle and needle in low:
-                return f"Official site references {needle}"
+def _html_corroborates_board(html: str, provider: str, board: str, sample_posting_id: str = "", *, region="global") -> str | None:
+    """Exact known provider address, not a substring or bare sample ID."""
+    from html import unescape
+    from .board_addresses import from_url
+    for token in re.findall(r"""https://[^"'<>\s]+""", unescape(html).replace(r"\/", "/")):
+        candidate = token.rstrip(");,]")
+        address = from_url(provider, candidate)
+        if address and address.board.lower() == board.lower() and address.region == region:
+            return f"Official site references {candidate}"
+        if not feeds.public_url(candidate):
+            continue
+        u = urlsplit(candidate)
+        api_layouts = {
+            ("greenhouse", "global"): ("boards-api.greenhouse.io", f"/v1/boards/{board}"),
+            ("greenhouse", "eu"): ("boards-api.eu.greenhouse.io", f"/v1/boards/{board}"),
+            ("ashby", "global"): ("api.ashbyhq.com", f"/posting-api/job-board/{board}"),
+            ("lever", "global"): ("api.lever.co", f"/v0/postings/{board}"),
+            ("lever", "eu"): ("api.eu.lever.co", f"/v0/postings/{board}"),
+        }
+        target = api_layouts.get((provider, region))
+        if target and u.hostname == target[0] and u.path.rstrip("/").lower() == target[1].lower():
+            return f"Official site references {candidate}"
     return None
 
 
@@ -862,16 +864,18 @@ def verify_board_identity(
     at_iso = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
     reqs = 0
     nbytes = 0
-    official_site = hosted_website if feeds.public_url(hosted_website) else ""
+    official_site = hosted_website if _is_candidate_official_website(hosted_website) else ""
 
     if not official_site:
         hosted_url = _hosted_board_url(provider, board, region)
-        st, raw, _ = get_bytes(hosted_url, max_bytes=MAX_SITE_BYTES, timeout=12, accept="text/html,*/*", allow_truncate=True)
+        st, raw, final_hosted_url = get_bytes(hosted_url, max_bytes=MAX_SITE_BYTES, timeout=12, accept="text/html,*/*", allow_truncate=True)
         reqs += 1
         nbytes += len(raw)
         if st == 429:
             raise _rate_limited(hosted_url, "inspecting hosted page")
-        if st == 200 and raw:
+        from .board_addresses import from_url
+        address = from_url(provider, final_hosted_url)
+        if (st == 200 and raw and address and address.board.lower() == board.lower() and address.region == region):
             official_site = _extract_official_website_from_hosted_html(raw.decode("utf-8", "replace"))
 
     if not official_site:
@@ -895,10 +899,12 @@ def verify_board_identity(
         nbytes += len(raw)
         if st == 429:
             raise _rate_limited(page_url, "checking official site")
-        if st != 200 or not raw:
+        from jobwatch.discovery.employer_seeds import host
+        if (st != 200 or not raw or not _is_candidate_official_website(final_url)
+                or host(official_site) != host(final_url)):
             continue
         html = raw.decode("utf-8", "replace")
-        corroboration = _html_corroborates_board(html, provider, board, sample_posting_id)
+        corroboration = _html_corroborates_board(html, provider, board, sample_posting_id, region=region)
         if corroboration:
             return IdentityCheckResult(
                 status="verified_official_link",

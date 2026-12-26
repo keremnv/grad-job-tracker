@@ -253,6 +253,13 @@ def stage_auto_candidates(
                 fleet_listed_postings=projected_listed,
                 policy=policy,
             )
+            company = (board["company_hint"] or board["board"]).strip()
+            base_slug = _slugify(company, board["board"])
+            if ok:
+                from .source_registration import resolve_board_employer
+                emp_id, identity_reason = resolve_board_employer(owner_conn, board, base_slug)
+                if identity_reason:
+                    ok, reasons = False, [identity_reason]
             if ok and staged_this_run + pending_staged >= policy.max_activations_per_run:
                 ok, reasons = False, ["per_run_activation_cap_reached"]
             decisions.append((reasons, board["board_key"]))
@@ -263,22 +270,26 @@ def stage_auto_candidates(
             if not dry_run:
                 with owner_conn.transaction():
                     owner_conn.execute("SELECT set_config('jobwatch.actor', %s, true)", (policy.actor,))
-                    company = (board["company_hint"] or board["board"]).strip()
-                    base_slug = _slugify(company, board["board"])
-                    emp = owner_conn.execute("SELECT id FROM jobwatch.employers WHERE slug=%s", (base_slug,)).fetchone()
-                    if emp:
-                        emp_id = emp["id"]
-                    else:
+                    # Re-evaluate the association inside the staging transaction.
+                    current = owner_conn.execute("SELECT * FROM jobwatch.discovered_boards WHERE board_key=%s FOR UPDATE", (board["board_key"],)).fetchone()
+                    if current is None or current != board:
+                        raise ValueError("Board evidence changed during staging; retry")
+                    emp_id, identity_reason = resolve_board_employer(owner_conn, current, base_slug)
+                    if identity_reason:
+                        raise ValueError("Employer identity changed during staging; retry")
+                    if emp_id is None:
                         emp_id = owner_conn.execute(
                             "INSERT INTO jobwatch.employers(slug, name, careers_url, watch_status) "
                             "VALUES (%s, %s, %s, 'listed_in_feed') RETURNING id",
                             (base_slug, company, board["careers_url"] or board["official_website"] or None),
                         ).fetchone()["id"]
                     src = owner_conn.execute(
-                        "SELECT id FROM jobwatch.sources WHERE provider=%s AND lower(board)=lower(%s)",
+                        "SELECT id,employer_id,region FROM jobwatch.sources WHERE provider=%s AND lower(board)=lower(%s)",
                         (board["provider"], board["board"]),
                     ).fetchone()
                     if src:
+                        if src["employer_id"] != emp_id or src["region"] != board["region"]:
+                            raise ValueError("Existing source conflicts with reviewed identity or scope")
                         sid = src["id"]
                     else:
                         sid = owner_conn.execute(
@@ -419,6 +430,10 @@ def activate_validated_candidates(
                 reasons.append("fleet_posting_cap_reached")
             if not fixture and r["evidence_kind"] != "live":
                 reasons.append("non_live_validation_evidence")
+            # Validation can take several runs; a review may have changed since staging.
+            from .source_registration import review_block
+            if blocked := review_block(owner_conn, r["id"]):
+                reasons.append(blocked)
             if reasons:
                 report["deferred"].append({"board_key": bk, "source_id": r["id"], "reasons": reasons})
                 continue

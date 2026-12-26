@@ -7,7 +7,7 @@ import time
 from typing import Callable
 from uuid import UUID
 
-from jobwatch import feeds, filtering, workday
+from jobwatch import feeds, filtering, workday, smartrecruiters
 from jobwatch.timing import deadline_evidence
 from .evidence import encode_evidence
 from .material import COMPARISON_VERSION
@@ -18,6 +18,7 @@ REQUESTS = {
     'ashby': 'ashby:compensation-v1',
     'workable': 'workable:widget-details-v1',
     'workday': workday.REQUEST_VERSION,
+    'smartrecruiters': smartrecruiters.REQUEST_VERSION,
 }
 NORMALIZER_VERSION = 'normalizer-v2'
 
@@ -149,6 +150,8 @@ def replay_native(entry, raw):
     provider = entry['provider']
     if provider == 'workday':
         return workday.workday_posting(entry, raw)
+    if provider == 'smartrecruiters':
+        return smartrecruiters.smartrecruiters_posting(entry, raw)
     if provider == 'lever':
         response = [raw]
     elif provider == 'workable':
@@ -208,7 +211,9 @@ def fetch_records(entry, *, get_json=feeds.request_json, get_text=feeds.request_
         raise ValueError('Collection accounting mismatch')
     response = responses[0]
     no_paging = isinstance(response, dict) and not any(response.get(k) for k in ('hasMore', 'nextCursor', 'nextPage', 'next'))
-    if entry['provider'] == 'greenhouse':
+    if entry['provider'] == 'smartrecruiters':
+        absence_safe = False
+    elif entry['provider'] == 'greenhouse':
         total = response.get('meta', {}).get('total')
         absence_safe = len(responses) == 1 and no_paging and type(total) is int and total == stats['source_records']
     elif entry['provider'] == 'ashby':

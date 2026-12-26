@@ -1,6 +1,6 @@
 version: 0.3.0.dev0
 name: GraduateJobWatch
-description: 'Graduate Job Watch ontology v0.4: persistent analysis with pair and candidate population scopes.'
+description: 'Graduate Job Watch ontology v0.5: employer identifier claims and employer-linked discovery.'
 concepts:
 - name: Modality
   type: ValueType
@@ -123,7 +123,7 @@ concepts:
   extends:
   - String
   requires:
-  - DiscoveryKind IN ('recruitment_hub', 'candidate_source', 'verified_source', 'listing_discovered')
+  - DiscoveryKind IN ('recruitment_hub', 'candidate_source', 'verified_source', 'listing_discovered', 'employer_website')
 - name: Employer
   type: EntityType
   description: An organisation identity. The display name is a label, not an identity key.
@@ -709,6 +709,48 @@ concepts:
     multiplicity: ManyToOne
     verbalizes:
     - '{IdentityClaim} has programme {RecruitmentProgramme}'
+- name: EmployerIdentifierClaim
+  type: EntityType
+  description: Namespaced source-reported identifier on an employer assertion; not a canonical identity key.
+  identify_by:
+  - employer_identifier_claim_id
+  requires:
+  - EmployerIdentifierClaim.employer_identifier_claim_id
+  - EmployerIdentifierClaim.assertion
+  - EmployerIdentifierClaim.namespace
+  - EmployerIdentifierClaim.value
+  - EmployerIdentifierClaim.status
+  relationships:
+  - name: employer_identifier_claim_id
+    roles:
+    - concept: String
+    multiplicity: OneToOne
+    verbalizes:
+    - '{EmployerIdentifierClaim} has id {String}'
+  - name: assertion
+    roles:
+    - concept: Assertion
+    multiplicity: OneToOne
+    verbalizes:
+    - '{EmployerIdentifierClaim} has assertion {Assertion}'
+  - name: namespace
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{EmployerIdentifierClaim} has namespace {String}'
+  - name: value
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{EmployerIdentifierClaim} has value {String}'
+  - name: status
+    roles:
+    - concept: Resolution
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{EmployerIdentifierClaim} has status {Resolution}'
 - name: ProgrammeMembershipClaim
   type: EntityType
   description: Supported link of a particular opportunity to a named programme, with a listing-version or matching opportunity
@@ -1979,6 +2021,12 @@ concepts:
     multiplicity: ManyToOne
     verbalizes:
     - '{DiscoveryOutcome} has status {Resolution}'
+  - name: employer
+    roles:
+    - concept: Employer
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{DiscoveryOutcome} relates to employer {Employer}'
   - name: source
     roles:
     - concept: Source

@@ -109,6 +109,9 @@ class Collector:
                 metadata = {'source': {k: src[k] for k in ('provider', 'board', 'region', 'company', 'employer_id', 'status')},
                             'normalizer_version': self.processing.normalizer_version, 'rules_version': self.processing.rules_version,
                             'comparison_version': COMPARISON_VERSION, 'advance_from': advance_from}
+                if src['provider'] == 'workday' and conn.execute("SELECT to_regclass('jobwatch.employer_registration_board_links') AS rel").fetchone()['rel']:
+                    from .source_registration import workday_leads
+                    metadata['source']['workday_leads'] = workday_leads(conn, src['board'])
                 if capture_http:
                     metadata[acquisition.MARKER] = acquisition_http.POLICY
                 conn.execute("INSERT INTO jobwatch.collection_runs(id,source_id,mode,request_version,processing_revision,details) "
@@ -225,11 +228,17 @@ class Collector:
                 or type(observation.request_count) is not int or observation.request_count < 1
                 or type(observation.absence_safe) is not bool
                 or not isinstance(observation.coverage, dict)
-                or (r.metadata['source']['provider'] == 'workday' and observation.absence_safe)
+                or (r.metadata['source']['provider'] in ('workday','smartrecruiters') and observation.absence_safe)
                 or observation.source_records != len(observation.records) + observation.skipped
                 or len({x.key for x in observation.records}) != len(observation.records)
                 or list(observation.records) != sorted(observation.records, key=lambda x: x.key)):
             raise CollectionError('Invalid observation or incompatible processing release', r.id)
+        if r.metadata['source']['provider'] == 'workday':
+            plan = {x['registration_id']: x['url'] for x in r.metadata['source'].get('workday_leads', [])}
+            for record in observation.records:
+                raw = json.loads(record.evidence)
+                if 'registration_id' in raw and plan.get(raw['registration_id']) != raw.get('job_url'):
+                    raise CollectionError('Unregistered Workday supplement', r.id)
         iso(observation.fetched_at)
         try:
             return self._retry(lambda: self._publish_once(observation))
@@ -299,7 +308,7 @@ class Collector:
                 return self._finish(conn, r.id, 'skipped', observation=observation)
             from . import acquisition
             captured = acquisition.enabled(r.metadata)
-            if captured and any(src[k] != r.metadata['source'][k] for k in ('provider','board','region')):
+            if (captured or src['provider'] in ('workday','smartrecruiters')) and any(src[k] != r.metadata['source'][k] for k in ('provider','board','region')):
                 return self._finish(conn, r.id, 'skipped', observation=observation)
             last = conn.execute('SELECT run_order,request_version,details FROM jobwatch.collection_runs WHERE id=%s', (src['last_published_run_id'],)).fetchone()
             expected = r.metadata.get('advance_from') or r.processing_revision

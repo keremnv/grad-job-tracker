@@ -16,3 +16,7 @@ ONTOLOGY_TABLES = ('document_versions', 'recruitment_programmes', 'recruitment_o
 ANALYSIS_TABLES = ('analysis_artifacts', 'analysis_artifact_inputs', 'analysis_failures')
 
 RESOLUTION_TABLES = ('analysis_artifact_population',)
+
+REGISTRATION_TABLES = ('employer_registrations', 'employer_registration_reviews', 'employer_identifier_claims')
+
+SOURCE_REGISTRATION_TABLES = ('employer_registration_board_links',)

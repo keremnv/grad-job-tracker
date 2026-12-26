@@ -161,6 +161,7 @@ def direct(source_document):
         'lever':('/id','/text','/hostedUrl','/categories','/createdAt'),
         'workable':('/shortcode','/title','/url','/published_on','/locations'),
         'workday':('/job_url','/json_ld/title','/json_ld/jobLocation','/json_ld/datePosted','/json_ld/validThrough'),
+        'smartrecruiters':('/detail/id','/detail/name','/detail/applyUrl','/detail/location','/detail/releasedDate','/summary/releasedDate'),
     }[provider]
     if source_document.get('evidence_origin')=='legacy_index':
         paths=('/legacy_row/title','/legacy_row/url','/legacy_row/location','/legacy_row/external_id')

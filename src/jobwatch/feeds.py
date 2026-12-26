@@ -295,6 +295,9 @@ def collect_board(entry: dict, get_json=request_json, pause=time.sleep, stats: d
         # Published standards (sitemap + schema.org JobPosting), not a JSON posting API.
         from .workday import collect_workday
         return collect_workday(entry, get_text=get_text or request_text, pause=pause, stats=stats)
+    if kind == "smartrecruiters":
+        from .smartrecruiters import collect_smartrecruiters
+        return collect_smartrecruiters(entry, get_json=get_json, pause=pause, stats=stats)
     if kind == "greenhouse":
         data = _object(get_json(f"https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true"), "Greenhouse response")
         jobs = _list(data.get("jobs"), "Greenhouse jobs")
