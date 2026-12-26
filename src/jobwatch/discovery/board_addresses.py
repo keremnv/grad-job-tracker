@@ -1,0 +1,122 @@
+"""Deterministic, exact ATS address parsing. Hints, not identity verification."""
+from dataclasses import dataclass
+import re
+from urllib.parse import parse_qs, urlsplit
+
+from jobwatch import feeds, workday
+
+PROVIDERS = ("greenhouse", "ashby", "lever", "workable", "workday", "smartrecruiters")
+
+
+@dataclass(frozen=True)
+class BoardAddress:
+    provider: str
+    board: str
+    region: str = "global"
+
+    @property
+    def key(self):
+        return f"{self.provider}:{self.board.lower()}"
+
+
+def from_url(provider, url, *, posting=False):
+    """Accept known provider URL layouts; never infer company from a name or generic host.
+
+    A posting path must identify its board. In particular Workable /j/<id> is
+    not a board address. Workday's tenant, instance and site are all required.
+    """
+    if provider not in PROVIDERS or not feeds.public_url(url):
+        return None
+    u = urlsplit(url)
+    parts = u.path.strip("/").split("/")
+    host = u.hostname
+    board = None
+    region = "global"
+    if provider == "workday":
+        m = re.fullmatch(r"([a-z0-9][a-z0-9-]{0,62})\.(wd[0-9]{1,3})\.myworkdayjobs\.com", host)
+        if not m:
+            return None
+        if parts and re.fullmatch(r"[a-z]{2}-[A-Z]{2}", parts[0]):
+            parts = parts[1:]
+        if not parts:
+            return None
+        board = ".".join((*m.groups(), parts[0]))
+        try:
+            site = workday.parse_board(board)
+            if posting:
+                workday.job_link(url, site)
+            elif len(parts) != 1:
+                # A directory can itself hold a posting URL; validate it.
+                workday.job_link(url, site)
+        except ValueError:
+            return None
+    elif provider == "greenhouse":
+        hosts = {
+            "boards.greenhouse.io": "global", "job-boards.greenhouse.io": "global",
+            "boards.eu.greenhouse.io": "eu", "job-boards.eu.greenhouse.io": "eu",
+        }
+        if host in hosts:
+            region = hosts[host]
+            if len(parts) == 2 and parts == ["embed", "job_board"] and not posting:
+                values = parse_qs(u.query).get("for", [])
+                board = values[0] if len(values) == 1 else None
+            elif len(parts) == 3 and parts[1] == "jobs" and re.fullmatch(r"[0-9]+", parts[2]):
+                board = parts[0]
+            elif not posting and len(parts) == 1:
+                board = parts[0]
+        elif posting:
+            for (slug, reg), pattern in feeds.CUSTOM_GREENHOUSE_URLS.items():
+                if pattern.fullmatch(url):
+                    board, region = slug, reg
+                    break
+    elif provider in ("ashby", "lever"):
+        hosts = ({"jobs.ashbyhq.com": "global"} if provider == "ashby" else
+                 {"jobs.lever.co": "global", "jobs.eu.lever.co": "eu"})
+        if host in hosts:
+            region = hosts[host]
+            if len(parts) == 3 and parts[-1] in ("apply", "application"):
+                parts = parts[:-1]
+            if len(parts) == 2 or (not posting and len(parts) == 1):
+                board = parts[0]
+    elif provider == "workable" and host == "apply.workable.com":
+        if len(parts) in (3, 4) and parts[1] == "j" and (len(parts) == 3 or parts[-1] == "apply"):
+            board = parts[0]
+        elif len(parts) == 1 and not posting and parts[0] != "j":
+            board = parts[0]
+    elif provider == "smartrecruiters":
+        if host in ("jobs.smartrecruiters.com", "www.smartrecruiters.com", "careers.smartrecruiters.com"):
+            if len(parts) == 2 and re.fullmatch(r"[0-9]+(?:-[^/]+)?", parts[1]):
+                board = parts[0]
+            elif len(parts) == 1 and not posting:
+                board = parts[0]
+        elif not posting and host == "api.smartrecruiters.com":
+            if len(parts) == 4 and parts[:2] == ["v1", "companies"] and parts[3] == "postings":
+                board = parts[2]
+    if not board or not feeds.BOARD.fullmatch(board):
+        return None
+    return BoardAddress(provider, board, region)
+
+
+def from_registration(row):
+    provider = (row.get("provider_hint") or "").lower()
+    if provider not in PROVIDERS:
+        return None
+    if row.get("posting_url"):
+        # Do not fall back to a possibly unrelated inventory hint.
+        return from_url(provider, row["posting_url"], posting=True)
+    for value in (row.get("board_url"), row.get("board_hint")):
+        parsed = from_url(provider, value)
+        if parsed:
+            return parsed
+    # Slug-only inventory rows cannot disambiguate EU/global on GH or Lever.
+    # Workday and the other providers require a syntactically complete slug.
+    slug = row.get("board_hint") or ""
+    if provider == "workday":
+        try:
+            workday.parse_board(slug)
+            return BoardAddress(provider, slug)
+        except ValueError:
+            return None
+    if provider in ("ashby", "workable", "smartrecruiters") and feeds.BOARD.fullmatch(slug):
+        return BoardAddress(provider, slug)
+    return None

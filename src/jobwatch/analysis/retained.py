@@ -3,9 +3,9 @@ import json
 import re
 from .common import AnalysisError, bytes_digest, digest
 from jobwatch.feeds import _identity, _link
-from jobwatch.workday import job_link, parse_board
+from jobwatch.workday import validate_raw_route, parse_board
 
-PROVIDERS = {'greenhouse', 'ashby', 'lever', 'workable', 'workday'}
+PROVIDERS = {'greenhouse', 'ashby', 'lever', 'workable', 'workday', 'smartrecruiters'}
 ORIGINS = {'collector', 'git_history', 'legacy_index'}
 
 
@@ -34,9 +34,12 @@ def validate_identity(record, *, provider, origin, board, native_id, region='glo
             return
         if provider == 'workday':
             site = parse_board(board)
-            if record['sitemap_url'] != site.sitemap_url or not isinstance(record['json_ld'], dict):
+            if not isinstance(record['json_ld'], dict):
                 raise ValueError
-            _, supplied = job_link(record['job_url'], site)
+            _, supplied = validate_raw_route(record, site)
+        elif provider == 'smartrecruiters':
+            from jobwatch.smartrecruiters import validate_raw
+            supplied = validate_raw({'board': board, 'region': region}, record)
         elif provider == 'ashby':
             if origin == 'git_history' and record.get('id') is not None:
                 # The frozen importer validated these old native IDs directly.
@@ -84,6 +87,14 @@ def fields(record, provider, origin):
         return [('/description', 'html')]
     if provider == 'workday':
         return [('/json_ld/description', 'html')]
+    if provider == 'smartrecruiters':
+        from jobwatch.smartrecruiters import SECTIONS
+        sections = at(record, '/detail/jobAd/sections')
+        if not isinstance(sections, dict):
+            raise AnalysisError('invalid_smartrecruiters_sections')
+        return [(f'/detail/jobAd/sections/{key}/{field}', kind)
+                for key in SECTIONS if key in sections
+                for field, kind in (('title', 'heading'), ('text', 'html'))]
     if provider == 'ashby':
         return [('/descriptionHtml', 'html')] if record.get('descriptionHtml') else [('/descriptionPlain', 'plain')]
     if provider == 'lever':
