@@ -18,7 +18,7 @@ from .condition_mappings import MAPPING as CONDITION_MAPPING
 DEFAULT_GRADES={'2:1':'UK_2_1','2:2':'UK_2_2'}
 OUTPUTS=('qualification','timing','direct_fields')
 # Conditions need the v0.6 columns, so callers ask for them by name; default runs are unchanged.
-AVAILABLE=(*OUTPUTS,'conditions')
+AVAILABLE=(*OUTPUTS,'conditions','education')
 # Versioned tables shared by every listing: stored once as a payload and referenced by digest.
 SHARED_INPUTS=('condition_mapping','condition_contract')
 MODULES={
@@ -28,9 +28,11 @@ MODULES={
     'timing':('mappings.py','cas_analysis.py','dkpro-structure.xml','contracts.py'),
     'direct_fields':('projection.py',),
     'condition_document':('condition_cas.py','cas_analysis.py','dkpro-structure.xml'),
+    'education_document':('education.py','condition_cas.py','mappings.py','cas_analysis.py','dkpro-structure.xml'),
+    'education':('education.py','condition_cas.py','mappings.py','cas_analysis.py','dkpro-structure.xml','contracts.py'),
     'conditions':('condition_mappings.py','condition_cas.py','condition_store.py','cas_analysis.py','dkpro-structure.xml','contracts.py'),
 }
-LIBS={'projection':('beautifulsoup4',),'annotated_document':('dkpro-cassis',),
+LIBS={'education_document':('dkpro-cassis',),'education':('dkpro-cassis','PyYAML'),'projection':('beautifulsoup4',),'annotated_document':('dkpro-cassis',),
       'qualification':('dkpro-cassis','PyYAML'),'timing':('dkpro-cassis','PyYAML'),'direct_fields':('beautifulsoup4',),
       'condition_document':('dkpro-cassis',),'conditions':('dkpro-cassis','PyYAML')}
 

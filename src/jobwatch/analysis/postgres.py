@@ -172,7 +172,7 @@ class PostgresStore:
             elif 'artifact' in ref:
                 if name=='projection':
                     parent_docs.append(_doc(ref['artifact'],'projected_text'))
-                elif name=='annotated_document':
+                elif name in {'annotated_document','education_document'}:
                     parent_docs.append(_doc(ref['artifact'],'uima_cas_xmi'))
                 elif name=='condition_document' and kwargs[name]['xmi'] is not None:
                     parent_docs.append(_doc(ref['artifact'],'uima_cas_xmi'))
@@ -185,7 +185,7 @@ class PostgresStore:
             conn.execute('INSERT INTO jobwatch.execution_input_documents VALUES (%s,%s)',(meta['id'],parent))
         if node=='projection':
             _create_document(conn,meta,'projected_text',result['text'].encode('utf-8'),[source_id])
-        elif node=='annotated_document':
+        elif node in {'annotated_document','education_document'}:
             _create_document(conn,meta,'uima_cas_xmi',result['xmi'].encode('utf-8'),parent_docs)
         elif node=='condition_document':
             if result['xmi'] is not None:
@@ -193,7 +193,7 @@ class PostgresStore:
         elif node=='conditions':
             projection_id=_doc(meta['inputs']['projection']['artifact'],'projected_text')
             condition_store.publish(conn,meta,result,lambda span: _locator(conn,source_id,projection_id,kwargs['projection'],span))
-        elif node in {'qualification','timing'}:
+        elif node in {'qualification','timing','education'}:
             projection=kwargs['projection']
             projection_id=_doc(meta['inputs']['projection']['artifact'],'projected_text')
             self._claims(conn,meta,result,projection,projection_id)
@@ -233,10 +233,11 @@ class PostgresStore:
             conn.execute("""INSERT INTO jobwatch.assertions(assertion_id,about,basis,produced_by,recorded_at,record_order,scope_text)
                 VALUES (%s,%s,'system_interpretation',%s,clock_timestamp(),%s,%s)""",
                 (aid,meta['listing_version'],meta['id'],order,scope))
-            if c['type']=='QualificationClaim' and meta['node']=='qualification':
+            if c['type']=='QualificationClaim' and meta['node'] in {'qualification','education'}:
                 conn.execute("""INSERT INTO jobwatch.qualification_claims
-                    (qualification_claim_id,assertion,modality,wording,classification_code)
-                    VALUES (%s,%s,%s,%s,%s)""",(aid,aid,detail['modality'],detail['wording'],detail['classification_code']))
+                    (qualification_claim_id,assertion,modality,wording,classification_code,degree_level,grade_comparator)
+                    VALUES (%s,%s,%s,%s,%s,%s,%s)""",(aid,aid,detail['modality'],detail['wording'],
+                        detail.get('classification_code'),detail.get('degree_level'),detail.get('grade_comparator')))
             elif c['type']=='TimingClaim' and meta['node']=='timing':
                 conn.execute("""INSERT INTO jobwatch.timing_claims(timing_claim_id,assertion,kind,wording,
                     earliest,latest,precision_label,normalised_value) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",

@@ -476,6 +476,71 @@ def proposed_history(work, box):
     return out
 
 
+def proposed_analysis(work, box):
+    """Alternative 0024 on the recovered v23 copy. Exercise real read roles and a second exact restore."""
+    import database_backup as b
+    from unittest.mock import patch
+    from jobwatch.analysis.postgres import analyse_retained_version
+    from jobwatch.postgres import schema_contract
+    from jobwatch.postgres.migrate import Migration, load_migrations, migrate
+    from jobwatch.postgres.publisher import Collector
+    proposals = ROOT / 'sql/postgresql/proposals'
+    sql = (proposals / 'condition_claims_v06.sql').read_bytes()
+    plan = load_migrations()
+    if len(plan) != 23:
+        raise ValueError('Expected the packaged v23 baseline')
+    plan.append(Migration(24, '0024_condition_claims_v06.sql', sha256(sql).hexdigest(), sql.decode()))
+    archive = work / 'analysis.dump'
+    empty_target(box)
+    baseline = work / 'upgraded.dump'
+    manifest = json.loads(baseline.with_suffix('.json').read_text())
+    with box.connect('postgres') as admin:
+        b.prepare_recovery_roles(admin, manifest)
+    with box.connect() as conn:
+        b.restore(conn, baseline, manifest, execute=box.utility())
+        before, _ = picture(conn)
+        out = {'applied': migrate(conn, plan), 'again': migrate(conn, plan)}
+        after, _ = picture(conn)
+        out['new access for online roles'] = online_access(after, before)
+        vid = conn.execute("""SELECT current_version_id FROM jobwatch.postings
+                              WHERE provider='greenhouse' AND native_id='1' AND board='test'""").fetchone()['current_version_id']
+    collector = Collector(box.config('jobwatch_collector'), actor='collector:rehearsal')
+    result = analyse_retained_version(collector, vid, outputs=('conditions', 'education'))
+    if result['failures']:
+        raise ValueError('analysis failed')
+    with box.connect() as conn:
+        conn.execute((proposals / 'condition_research_access.sql').read_text())
+        with patch.object(schema_contract, 'load_migrations', return_value=plan):
+            manifest = b.backup(conn, archive, execute=box.utility())
+            empty_target(box, 'analysis')
+            with box.connect('postgres', 'analysis') as admin:
+                b.prepare_recovery_roles(admin, manifest)
+            with box.connect(db='analysis') as fresh:
+                out['restored exactly'] = b.restore(fresh, archive, manifest, execute=box.utility('analysis'))['exact_rows_schema_and_sequences']
+                out['again'] += migrate(fresh, plan)
+    from jobwatch.postgres.read_tools import ReadTools
+    queries = (proposals / 'condition_queries.sql').read_text().split(';')
+    out['reads'] = {}
+    for role in ('jobwatch_chat_readonly', 'jobwatch_agent_readonly'):
+        with box.connect(role) as conn:
+            for name in ('condition_state', 'condition_claims', 'condition_support', 'condition_analysis',
+                         'education_claims', 'education_support', 'education_analysis'):
+                conn.execute('SELECT * FROM jobwatch.research_' + name + ' LIMIT 1').fetchall()
+            if conn.execute("SELECT has_table_privilege(current_user,'jobwatch.payloads','SELECT') AS ok").fetchone()['ok']:
+                raise ValueError('unexpected payload access')
+            tools = ReadTools(box.config(role), shared=role == 'jobwatch_agent_readonly')
+            overview = tools.call('sql_schema', {})
+            if not overview['ok']:
+                raise ValueError('schema overview exceeds the agent contract')
+            out['reads'][role] = len(json.dumps(overview).encode())
+            for i in (1, 2, 3):
+                parameters = [str(vid)] if i != 3 else [str(vid), '2030-01-01', '2030-01-01']
+                answer = tools.call('sql_query', {'sql': queries[i].strip(), 'limit': 20, 'parameters': parameters})
+                if not answer['ok']:
+                    raise ValueError('agent query failed: ' + str(answer.get('error')))
+    return out
+
+
 def empty_target(box, db='jobwatch'):
     box.admin(f'CREATE DATABASE {db};', 'postgres')
     box.admin((ROOT / 'sql/postgresql/vector_extension.sql').read_text(), db)
@@ -613,6 +678,10 @@ def main():
         timed('mixed releases', mixed)
         timed('new release on the upgraded rows', lambda: use_new_release(new, legacy_key))
         timed('recovery of the upgraded database', lambda: recovery(work, new, spare))
+        trial = Box(work, 'analysis')
+        boxes.append(trial)
+        timed('proposed conditions and education', lambda: proposed_analysis(work, trial))
+        # The two proposals must be evaluated against independent copies of v23.
         timed('proposed identity history', lambda: proposed_history(work, spare))
         timed('return to the backup on the same server', lambda: return_to_backup(work, new, archive, manifest, original['sequence', 'owner_audit_id_seq'][0]))
         report['problems'] = problems(report)
@@ -671,6 +740,9 @@ def problems(r):
             *bad('proposed history', not history['altered'] and not history['removed'] and not history['new access for online roles'] and history['restored exactly']
                  and history['again'] == [] and history['reviews can be deleted'] == 'ObjectNotInPrerequisiteState' and history['audited reviews'] == 1
                  and len(history['covered tables']) == 4),
+            *bad('proposed conditions and education', r['proposed conditions and education']['restored exactly']
+                 and not r['proposed conditions and education']['new access for online roles']
+                 and not r['proposed conditions and education']['again']),
             *bad('collection after recovery', rec['collection continues'] == 'published'),
             *bad('return to the backup', back['restored exactly'] and back['version'] == 15 and back['settings follow the name'] and not mixed(back['old release'])
                  and back['owner changes to repeat'] != [] and back['the failed database is kept'] == 23)]

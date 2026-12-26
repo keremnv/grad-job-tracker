@@ -61,7 +61,7 @@ def check_model(model,ts):
     specs={}
     for node,detail,field,enum,targets,required in [
         ('qualification','QualificationClaim','modality','Modality',
-         {'assertion':'Assertion','wording':'String','modality':'Modality','classification_code':'String'}, {'qualification_claim_id','assertion','wording','modality'}),
+         {'assertion':'Assertion','wording':'String','modality':'Modality','classification_code':'String','degree_level':'String','grade_comparator':'String'}, {'qualification_claim_id','assertion','wording','modality'}),
         ('timing','TimingClaim','kind','TimingKind',{'assertion':'Assertion','wording':'String','kind':'TimingKind',
           'earliest':'Date','latest':'Date','precision_label':'String','normalised_value':'String'},{'timing_claim_id','assertion','wording','kind'})]:
         rels=fields(detail,targets)
@@ -85,6 +85,8 @@ def check_graph(graph):
     expected={'projection':{'source_document'},'annotated_document':{'projection','source_document'},
        'qualification':{'projection','annotated_document','source_document','grade_codes','qualification_contract'},
        'timing':{'projection','annotated_document','source_document','timing_contract'},
+       'education_document':{'projection','source_document'},
+       'education':{'projection','education_document','source_document','grade_codes','qualification_contract'},
        'condition_document':{'projection','source_document'},
        'conditions':{'projection','condition_document','source_document','condition_mapping','condition_contract'},
        'direct_fields':{'source_document'}}

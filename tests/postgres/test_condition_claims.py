@@ -101,6 +101,17 @@ class ConditionClaimTests(DatabaseTest):
             with self.subTest(kind=kind, modality=modality, availability=availability):
                 self.rejected(psycopg.errors.CheckViolation, insert, params=('x', aid, kind, modality, availability, 'w'))
 
+    def test_education_and_read_scope(self):
+        _, vid, _ = self.seed(evidence={'id': '1', 'content': '<p>You must have a degree with at least a 2:1.</p>'})
+        report = analyse_retained_version(self.collector, vid, outputs=('education',))
+        self.assertFalse(report['failures'])
+        claim, = self.rows('SELECT * FROM jobwatch.research_education_claims')
+        self.assertEqual((claim['degree_level'], claim['classification_code']), ('degree','UK_2_1'))
+        self.assertTrue(self.rows('SELECT * FROM jobwatch.research_education_support'))
+        self.assertEqual(self.state(vid), ('not_analysed', None))
+        with self.target.connect() as conn:
+            self.assertFalse(conn.execute("SELECT has_table_privilege('jobwatch_owner','jobwatch.qualification_claims','INSERT') AS ok").fetchone()['ok'])
+
     def test_agents_and_owner_cannot_write(self):
         self.rejected(psycopg.errors.InsufficientPrivilege, "INSERT INTO jobwatch.condition_claims(condition_claim_id,assertion,kind,availability,wording) VALUES ('x','x','sponsorship','offered','w')", user='jobwatch_owner')
         self.rejected(psycopg.errors.InsufficientPrivilege, 'DELETE FROM jobwatch.condition_claims', user='jobwatch_collector')
