@@ -3,6 +3,7 @@
 Hamilton schedules nodes and supplies actual kwargs. This adapter does not
 traverse or execute another DAG; it checks the durable result for that invocation.
 """
+from functools import lru_cache
 from importlib.metadata import version
 from importlib.resources import files
 import inspect
@@ -12,20 +13,29 @@ from hamilton.lifecycle import NodeExecutionMethod
 
 from . import nodes, contracts
 from .common import AnalysisError,bytes_digest,digest,pack
+from .condition_mappings import MAPPING as CONDITION_MAPPING
 
 DEFAULT_GRADES={'2:1':'UK_2_1','2:2':'UK_2_2'}
 OUTPUTS=('qualification','timing','direct_fields')
+# Conditions need the v0.6 columns, so callers ask for them by name; default runs are unchanged.
+AVAILABLE=(*OUTPUTS,'conditions')
+# Versioned tables shared by every listing: stored once as a payload and referenced by digest.
+SHARED_INPUTS=('condition_mapping','condition_contract')
 MODULES={
     'projection':('projection.py',),
     'annotated_document':('cas_analysis.py','dkpro-structure.xml'),
     'qualification':('mappings.py','cas_analysis.py','dkpro-structure.xml','contracts.py'),
     'timing':('mappings.py','cas_analysis.py','dkpro-structure.xml','contracts.py'),
     'direct_fields':('projection.py',),
+    'condition_document':('condition_cas.py','cas_analysis.py','dkpro-structure.xml'),
+    'conditions':('condition_mappings.py','condition_cas.py','condition_store.py','cas_analysis.py','dkpro-structure.xml','contracts.py'),
 }
 LIBS={'projection':('beautifulsoup4',),'annotated_document':('dkpro-cassis',),
-      'qualification':('dkpro-cassis','PyYAML'),'timing':('dkpro-cassis','PyYAML'),'direct_fields':('beautifulsoup4',)}
+      'qualification':('dkpro-cassis','PyYAML'),'timing':('dkpro-cassis','PyYAML'),'direct_fields':('beautifulsoup4',),
+      'condition_document':('dkpro-cassis',),'conditions':('dkpro-cassis','PyYAML')}
 
 
+@lru_cache(maxsize=1)
 def revisions():
     package=files(__package__)
     return {node:digest({'node':inspect.getsource(getattr(nodes,node)),
@@ -61,6 +71,8 @@ class DurableExecution(NodeExecutionMethod):
                     manifest[name].update(evidence_origin=value['evidence_origin'],
                         evidence_digest=value['evidence_digest'],provider=value['provider'],
                         source_fields=[list(x) for x in value['source_fields']])
+            elif name in SHARED_INPUTS:
+                manifest[name]={'digest':digest(value)}
             else:
                 manifest[name]={'digest':digest(value),'value':value}
         meta={'listing_version':self.source['listing_version'],'node':node_name,
@@ -102,8 +114,8 @@ class DurableExecution(NodeExecutionMethod):
             raise
 
 
-def run(store,source_document,*,grade_codes=None,outputs=OUTPUTS):
-    if not outputs or not set(outputs)<=set(OUTPUTS):
+def run(store,source_document,*,grade_codes=None,outputs=OUTPUTS,condition_mapping=None):
+    if not outputs or not set(outputs)<=set(AVAILABLE):
         raise AnalysisError('unsupported_analysis_output')
     grade_codes=dict(DEFAULT_GRADES if grade_codes is None else grade_codes)
     if any(not isinstance(k,str) or not isinstance(v,str) or not v.strip() for k,v in grade_codes.items()):
@@ -112,7 +124,9 @@ def run(store,source_document,*,grade_codes=None,outputs=OUTPUTS):
     graph=driver.Builder().with_modules(nodes).with_adapters(adapter).build()
     specs=contracts.validate(graph)
     inputs={'source_document':source_document,'grade_codes':grade_codes,
-            'qualification_contract':specs['qualification'],'timing_contract':specs['timing']}
+            'qualification_contract':specs['qualification'],'timing_contract':specs['timing'],
+            'condition_contract':specs['conditions'],
+            'condition_mapping':CONDITION_MAPPING if condition_mapping is None else condition_mapping}
     results,failures={},{}
     # Independent branches can finish even if one mapping fails; Hamilton
     # computes ancestors each time, durable results prevent repeated work.

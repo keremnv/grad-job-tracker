@@ -1,6 +1,6 @@
 version: 0.3.0.dev0
 name: GraduateJobWatch
-description: 'Graduate Job Watch ontology v0.5: employer identifier claims and employer-linked discovery.'
+description: 'Graduate Job Watch ontology v0.6: what an employer provides (availability) is separate from what binds an applicant (modality).'
 concepts:
 - name: Modality
   type: ValueType
@@ -8,6 +8,13 @@ concepts:
   - String
   requires:
   - Modality IN ('required', 'preferred', 'accepted', 'explicitly_waived', 'unresolved')
+- name: Availability
+  type: ValueType
+  description: Whether an employer says it provides something. Silence has no value here and is never unavailable.
+  extends:
+  - String
+  requires:
+  - Availability IN ('offered', 'conditional', 'unavailable')
 - name: EvidenceBasis
   type: ValueType
   extends:
@@ -1096,14 +1103,14 @@ concepts:
     - '{CompensationClaim} has period {String}'
 - name: ConditionClaim
   type: EntityType
-  description: A scoped condition or process clause. Preserve alternative and exception language.
+  description: A scoped condition or process clause. Preserve alternative and exception language. Sponsorship is something the employer
+    provides and has an availability; every other kind binds the applicant and has a modality. Exactly one of the two is present.
   identify_by:
   - condition_claim_id
   requires:
   - ConditionClaim.condition_claim_id
   - ConditionClaim.assertion
   - ConditionClaim.kind
-  - ConditionClaim.modality
   - ConditionClaim.wording
   relationships:
   - name: condition_claim_id
@@ -1130,6 +1137,19 @@ concepts:
     multiplicity: ManyToOne
     verbalizes:
     - '{ConditionClaim} has modality {Modality}'
+  - name: availability
+    roles:
+    - concept: Availability
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{ConditionClaim} has availability {Availability}'
+  - name: condition_text
+    description: Exact words that limit, qualify or except the statement. Null when none are stated.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{ConditionClaim} has condition text {String}'
   - name: wording
     roles:
     - concept: String

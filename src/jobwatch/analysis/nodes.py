@@ -1,5 +1,5 @@
 """The dataflow. Hamilton derives all edges from these ordinary Python signatures."""
-from . import projection as projectors, cas_analysis, mappings
+from . import projection as projectors, cas_analysis, mappings, condition_cas, condition_mappings
 
 
 def projection(source_document: dict) -> dict:
@@ -17,6 +17,14 @@ def qualification(projection: dict, annotated_document: dict, grade_codes: dict,
 
 def timing(projection: dict, annotated_document: dict, timing_contract: dict) -> dict:
     return mappings.mapped(projection,annotated_document,'timing',timing_contract)
+
+
+def condition_document(projection: dict) -> dict:
+    return condition_cas.annotate(projection)
+
+
+def conditions(projection: dict, condition_document: dict, condition_mapping: dict, condition_contract: dict) -> dict:
+    return condition_mappings.mapped(projection,condition_document,condition_contract,condition_mapping)
 
 
 def direct_fields(source_document: dict) -> dict:
