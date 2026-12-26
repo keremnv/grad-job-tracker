@@ -14,13 +14,17 @@ ALTER TABLE condition_claims
 GRANT INSERT ON condition_claims TO jobwatch_collector;
 CREATE INDEX assertions_produced_by ON assertions (produced_by);
 
--- One row per interpretation of a listing version. Earlier interpretations stay; interpretation_rank 1 is the newest.
--- For "as known on date T", filter executed_at <= T and rank again.
+-- One row per interpretation of a listing version. Earlier interpretations stay readable beside the latest one.
+-- For "as known on date T", take the greatest executed_at <= T per version.
+-- The latest one is found by an indexed check per row. A window function here made filtered claim queries take 34 s.
 CREATE VIEW research_condition_analysis AS
 SELECT ar.listing_version AS version_id, v.posting_key, v.provider, v.company, v.title, v.origin, v.evidence_time, v.evidence_time_basis,
        ar.artifact_id, t.revision AS transformation_revision, ar.input_manifest->'condition_mapping'->>'digest' AS mapping_digest,
        e.executed_at, ar.output AS output_digest,
-       row_number() OVER (PARTITION BY ar.listing_version ORDER BY e.executed_at DESC, ar.artifact_id) AS interpretation_rank
+       NOT EXISTS (SELECT 1 FROM analysis_artifacts later JOIN transformation_executions le ON le.execution_id = later.execution
+                   WHERE later.listing_version = ar.listing_version AND later.comparison_version IS NULL
+                     AND le.operation IN (SELECT transformation_id FROM transformations WHERE definition_key = 'conditions')
+                     AND (le.executed_at, later.artifact_id) > (e.executed_at, ar.artifact_id)) AS is_latest_interpretation
 FROM analysis_artifacts ar
 JOIN transformation_executions e ON e.execution_id = ar.execution
 JOIN transformations t ON t.transformation_id = e.operation AND t.definition_key = 'conditions'
@@ -31,7 +35,7 @@ WHERE ar.comparison_version IS NULL;
 CREATE VIEW research_condition_claims AS
 SELECT a.assertion_id, r.version_id, r.posting_key, r.provider, r.company, r.title, r.origin, r.evidence_time, r.evidence_time_basis,
        p.current_version_id IS NOT DISTINCT FROM r.version_id AS is_current_version, p.status AS posting_status,
-       r.artifact_id, r.transformation_revision, r.mapping_digest, r.executed_at, r.interpretation_rank,
+       r.artifact_id, r.transformation_revision, r.mapping_digest, r.executed_at, r.is_latest_interpretation,
        c.kind::text AS kind, coalesce(c.availability::text, c.modality::text) AS value,
        CASE WHEN c.availability IS NULL THEN 'applicant_requirement' ELSE 'employer_provision' END AS value_type,
        c.condition_text, a.scope_text, c.wording, a.basis, a.recorded_at
@@ -55,32 +59,32 @@ JOIN document_versions pdoc ON pdoc.document_version_id = loc.document;
 
 -- What one version says about each kind, including the three ways of having no answer.
 CREATE VIEW research_condition_state AS
-WITH newest AS (SELECT * FROM research_condition_analysis WHERE interpretation_rank = 1),
-said AS (
-  SELECT a.produced_by AS artifact_id, c.kind::text AS kind, array_agg(DISTINCT coalesce(c.availability::text, c.modality::text)) AS stated_values,
-         count(*) AS statements, count(DISTINCT concat_ws('|', a.scope_text, c.condition_text)) AS settings,
-         bool_and(a.scope_text IS NOT NULL OR c.condition_text IS NOT NULL) AS every_statement_limited
-  FROM condition_claims c JOIN assertions a ON a.assertion_id = c.assertion GROUP BY 1, 2),
-open_mentions AS (
-  SELECT n.artifact_id, m->>'kind' AS kind, count(*) AS mentions
-  FROM newest n JOIN payloads p ON p.sha256 = n.output_digest
-  CROSS JOIN LATERAL jsonb_array_elements(convert_from(p.stored_bytes, 'UTF8')::jsonb->'unresolved') m GROUP BY 1, 2)
 SELECT v.version_id, v.posting_key, v.provider, v.company, v.title, v.origin, v.evidence_time,
        p.current_version_id IS NOT DISTINCT FROM v.version_id AS is_current_version, p.status AS posting_status, k.kind,
        CASE WHEN n.artifact_id IS NULL THEN 'not_analysed'
             WHEN cardinality(s.stated_values) = 1 THEN 'stated'
             WHEN s.every_statement_limited AND s.settings = s.statements THEN 'differs_by_scope_or_condition'
             WHEN s.stated_values IS NOT NULL THEN 'conflicting'
-            WHEN o.mentions IS NOT NULL THEN 'mentioned_without_answer'
+            WHEN o.mentions > 0 THEN 'mentioned_without_answer'
             WHEN NOT v.has_retained_description THEN 'no_text_to_read'
             ELSE 'no_statement_found' END AS state,
        s.stated_values, coalesce(s.statements, 0) AS statements, coalesce(o.mentions, 0) AS open_mentions, n.executed_at, n.transformation_revision
 FROM research_version_history v
 JOIN postings p ON p.posting_key = v.posting_key
 CROSS JOIN (VALUES ('sponsorship'), ('work_authorisation'), ('citizenship'), ('clearance')) k(kind)
-LEFT JOIN newest n ON n.version_id = v.version_id
-LEFT JOIN said s ON s.artifact_id = n.artifact_id AND s.kind = k.kind
-LEFT JOIN open_mentions o ON o.artifact_id = n.artifact_id AND o.kind = k.kind;
+LEFT JOIN LATERAL (
+  SELECT r.artifact_id, r.output_digest, r.executed_at, r.transformation_revision
+  FROM research_condition_analysis r WHERE r.version_id = v.version_id AND r.is_latest_interpretation) n ON true
+LEFT JOIN LATERAL (
+  SELECT array_agg(DISTINCT coalesce(c.availability::text, c.modality::text)) AS stated_values, count(*) AS statements,
+         count(DISTINCT concat_ws('|', a.scope_text, c.condition_text)) AS settings,
+         bool_and(a.scope_text IS NOT NULL OR c.condition_text IS NOT NULL) AS every_statement_limited
+  FROM assertions a JOIN condition_claims c ON c.assertion = a.assertion_id
+  WHERE a.produced_by = n.artifact_id AND c.kind::text = k.kind) s ON true
+LEFT JOIN LATERAL (
+  SELECT count(*) AS mentions FROM payloads y
+  CROSS JOIN LATERAL jsonb_array_elements(convert_from(y.stored_bytes, 'UTF8')::jsonb->'unresolved') m
+  WHERE y.sha256 = n.output_digest AND m->>'kind' = k.kind) o ON true;
 
 COMMENT ON VIEW research_condition_state IS 'no_statement_found means the advert was read and no statement was recognised. It is never a refusal.';
 REVOKE ALL ON research_condition_analysis, research_condition_claims, research_condition_support, research_condition_state FROM PUBLIC;

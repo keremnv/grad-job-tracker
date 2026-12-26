@@ -20,7 +20,7 @@ Two different values for one kind are both labelled.
 
 1. **Sponsorship is something an employer provides**, so it takes an availability. The other kinds bind the applicant, so they take a modality.
 2. "Without requiring sponsorship", "unsponsored" and "must not need sponsorship" are labelled **twice**: `work_authorisation: required` and
-   `sponsorship: unavailable`. The advert excludes relying on sponsorship, whoever's choice that is.
+   `sponsorship: unavailable`. The advert excludes anyone who relies on sponsorship.
 3. A right-to-work requirement alone says nothing about sponsorship.
 4. `conditional`: the text leaves it open or restricts it. Examples: "may", "case by case", "for some roles", "not for every candidate", "if you meet the salary threshold".
    "Currently" or "at this time" alone does not make a refusal conditional.

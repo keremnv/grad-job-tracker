@@ -85,10 +85,10 @@ class ConditionClaimTests(DatabaseTest):
         self.assertEqual(self.analyse(vid, condition_mapping=changed), ['conditions'])
         self.assertEqual(self.state(vid, 'clearance'), ('mentioned_without_answer', None))
         old, = self.rows('SELECT * FROM jobwatch.research_condition_claims')
-        self.assertEqual((old['value'], old['interpretation_rank']), ('preferred', 2))
+        self.assertEqual((old['value'], old['is_latest_interpretation']), ('preferred', False))
         self.assertLess(old['executed_at'], before)
         maps = self.rows("""SELECT convert_from(p.stored_bytes,'UTF8')::jsonb->>'revision' AS r FROM jobwatch.research_condition_analysis a
-            JOIN jobwatch.payloads p ON p.sha256=a.mapping_digest ORDER BY interpretation_rank""")
+            JOIN jobwatch.payloads p ON p.sha256=a.mapping_digest ORDER BY executed_at DESC""")
         self.assertEqual([m['r'] for m in maps], ['test-map', MAPPING['revision']])
 
     def test_database_refuses_meaningless_values(self):

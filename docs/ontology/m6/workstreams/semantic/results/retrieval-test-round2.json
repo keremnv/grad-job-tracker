@@ -1,0 +1,202 @@
+{
+ "adverts": 164,
+ "employers": 27,
+ "not_analysed_rows": 0,
+ "set_questions": {
+  "refuses sponsorship": {
+   "claims": {
+    "answers": 15,
+    "returned": 15,
+    "correct": 15
+   },
+   "regex": {
+    "answers": 15,
+    "returned": 10,
+    "correct": 10
+   },
+   "fts": {
+    "answers": 15,
+    "returned": 5,
+    "correct": 5
+   },
+   "bm25": {
+    "answers": 15,
+    "returned": 15,
+    "correct": 7
+   },
+   "minilm": {
+    "answers": 15,
+    "returned": 15,
+    "correct": 10
+   }
+  },
+  "offers sponsorship, fully or with conditions": {
+   "claims": {
+    "answers": 3,
+    "returned": 3,
+    "correct": 3
+   },
+   "regex": {
+    "answers": 3,
+    "returned": 10,
+    "correct": 3
+   },
+   "fts": {
+    "answers": 3,
+    "returned": 12,
+    "correct": 3
+   },
+   "bm25": {
+    "answers": 3,
+    "returned": 3,
+    "correct": 2
+   },
+   "minilm": {
+    "answers": 3,
+    "returned": 3,
+    "correct": 1
+   }
+  },
+  "needs right to work, says nothing on sponsorship": {
+   "claims": {
+    "answers": 24,
+    "returned": 23,
+    "correct": 23
+   },
+   "regex": {
+    "answers": 24,
+    "returned": 16,
+    "correct": 15
+   },
+   "fts": {
+    "answers": 24,
+    "returned": 83,
+    "correct": 15
+   },
+   "bm25": {
+    "answers": 24,
+    "returned": 24,
+    "correct": 2
+   },
+   "minilm": {
+    "answers": 24,
+    "returned": 24,
+    "correct": 6
+   }
+  },
+  "needs or may need clearance": {
+   "claims": {
+    "answers": 30,
+    "returned": 31,
+    "correct": 30
+   },
+   "regex": {
+    "answers": 30,
+    "returned": 31,
+    "correct": 30
+   },
+   "fts": {
+    "answers": 30,
+    "returned": 28,
+    "correct": 24
+   },
+   "bm25": {
+    "answers": 30,
+    "returned": 30,
+    "correct": 24
+   },
+   "minilm": {
+    "answers": 30,
+    "returned": 30,
+    "correct": 2
+   }
+  },
+  "prefers clearance but does not require it": {
+   "claims": {
+    "answers": 4,
+    "returned": 3,
+    "correct": 3
+   },
+   "regex": {
+    "answers": 4,
+    "returned": 3,
+    "correct": 3
+   },
+   "fts": {
+    "answers": 4,
+    "returned": 7,
+    "correct": 2
+   },
+   "bm25": {
+    "answers": 4,
+    "returned": 4,
+    "correct": 1
+   },
+   "minilm": {
+    "answers": 4,
+    "returned": 4,
+    "correct": 1
+   }
+  },
+  "needs a nationality or citizenship": {
+   "claims": {
+    "answers": 3,
+    "returned": 3,
+    "correct": 3
+   },
+   "regex": {
+    "answers": 3,
+    "returned": 2,
+    "correct": 2
+   },
+   "fts": {
+    "answers": 3,
+    "returned": 67,
+    "correct": 3
+   },
+   "bm25": {
+    "answers": 3,
+    "returned": 3,
+    "correct": 1
+   },
+   "minilm": {
+    "answers": 3,
+    "returned": 3,
+    "correct": 1
+   }
+  }
+ },
+ "listing_question": {
+  "claims": {
+   "correct": 164,
+   "of": 164,
+   "stated_correct": 16,
+   "stated": 16,
+   "silent_given_an_answer": 0
+  },
+  "regex": {
+   "correct": 157,
+   "of": 164,
+   "stated_correct": 11,
+   "stated": 16,
+   "silent_given_an_answer": 2
+  }
+ },
+ "evidence": {
+  "claims": {
+   "labelled_statements": 93,
+   "evidence_contains_it": 90,
+   "mean_characters": 232
+  },
+  "search snippet": {
+   "labelled_statements": 93,
+   "evidence_contains_it": 40,
+   "mean_characters": 229
+  },
+  "whole advert": {
+   "labelled_statements": 93,
+   "evidence_contains_it": 93,
+   "mean_characters": 6659
+  }
+ }
+}

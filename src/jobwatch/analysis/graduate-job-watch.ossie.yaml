@@ -8,13 +8,6 @@ concepts:
   - String
   requires:
   - Modality IN ('required', 'preferred', 'accepted', 'explicitly_waived', 'unresolved')
-- name: Availability
-  type: ValueType
-  description: Whether an employer says it provides something. Silence has no value here and is never unavailable.
-  extends:
-  - String
-  requires:
-  - Availability IN ('offered', 'conditional', 'unavailable')
 - name: EvidenceBasis
   type: ValueType
   extends:
@@ -1137,6 +1130,12 @@ concepts:
     multiplicity: ManyToOne
     verbalizes:
     - '{ConditionClaim} has modality {Modality}'
+  - name: wording
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{ConditionClaim} has wording {String}'
   - name: availability
     roles:
     - concept: Availability
@@ -1150,12 +1149,6 @@ concepts:
     multiplicity: ManyToOne
     verbalizes:
     - '{ConditionClaim} has condition text {String}'
-  - name: wording
-    roles:
-    - concept: String
-    multiplicity: ManyToOne
-    verbalizes:
-    - '{ConditionClaim} has wording {String}'
 - name: Resource
   type: EntityType
   description: Individually addressable resource. A link may identify a resource before any source is verified.
@@ -2201,3 +2194,10 @@ concepts:
     multiplicity: ManyToOne
     verbalizes:
     - '{AnalysisFailure} compared with {ListingVersion}'
+- name: Availability
+  type: ValueType
+  description: Whether an employer says it provides something. Silence has no value here and is never unavailable.
+  extends:
+  - String
+  requires:
+  - Availability IN ('offered', 'conditional', 'unavailable')
