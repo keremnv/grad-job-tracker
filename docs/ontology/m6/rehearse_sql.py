@@ -117,4 +117,48 @@ with tempfile.TemporaryDirectory(prefix="gjw-m6-") as tmp:
         role="jobwatch_collector",expected="violates check constraint")
     sql("BEGIN; SELECT set_config('jobwatch.actor','fixture:m6b',true); INSERT INTO sources(provider,board,region) VALUES ('smartrecruiters','Acme','global'); COMMIT;",role="jobwatch_owner")
     sql("BEGIN; SELECT set_config('jobwatch.actor','fixture:m6b',true); INSERT INTO sources(provider,board,region) VALUES ('smartrecruiters','Other','eu'); COMMIT;",role="jobwatch_owner",expected="violates check constraint")
-    print(f"Applied {len(migrations)} migrations; 12 rejection checks passed; evidence and activation boundary preserved.")
+    sql("""BEGIN;
+      INSERT INTO acquisition_plans(acquisition_plan_id,plan_key,revision,mode,employer,scope_key,scope_definition,contract_revision,request_limit,byte_limit,time_limit_ms,decision_budget_usd)
+        VALUES ('crawl-plan','employer:1','fixture','exploration',1,'employer:1','{}','fixture',4,1000,1000,0.01);
+      INSERT INTO acquisition_runs(acquisition_run_id,plan,scope_key,scope_definition,status,publication_status,registered_at,started_at)
+        VALUES ('crawl-run','crawl-plan','employer:1','{}','running','pending',clock_timestamp(),clock_timestamp());
+      INSERT INTO resources(resource_id,uri,resource_kind) VALUES ('web','https://example.org/','web_resource'),('ats','https://jobs.smartrecruiters.com/Test','web_resource');
+      INSERT INTO fetch_attempts(fetch_attempt_id,run,resource,purpose,method,requested_uri,outcome,reserved_at)
+        VALUES ('page','crawl-run','web','page','GET','https://example.org/','reserved',clock_timestamp());
+      INSERT INTO payloads(sha256,byte_length,stored_bytes)
+        SELECT encode(sha256(b),'hex'),octet_length(b),b FROM (SELECT convert_to('<a href="https://jobs.smartrecruiters.com/Test">Apply</a>','UTF8') b) x;
+      INSERT INTO captured_representations(captured_representation_id,run,resource,origin_attempt,payload,kind,completeness,captured_at,recorded_at)
+        SELECT 'page-capture','crawl-run','web','page',sha256,'http_body','complete',clock_timestamp(),clock_timestamp()
+        FROM payloads WHERE stored_bytes=convert_to('<a href="https://jobs.smartrecruiters.com/Test">Apply</a>','UTF8');
+      UPDATE fetch_attempts SET outcome='response',status_code=200,bytes_received=55,dispatched_at=reserved_at,finished_at=clock_timestamp(),result_recorded_at=clock_timestamp()
+        WHERE fetch_attempt_id='page';
+      INSERT INTO transformation_executions VALUES ('crawl-exec','t',clock_timestamp());
+      INSERT INTO execution_input_captures VALUES ('crawl-exec','page-capture');
+      INSERT INTO document_versions(document_version_id,content_digest,representation,origin_capture,payload,produced_by)
+        SELECT 'crawl-doc',payload,'html','page-capture',payload,'crawl-exec' FROM captured_representations WHERE captured_representation_id='page-capture';
+      INSERT INTO evidence_locators(evidence_locator_id,document,field_path,exact_quote,path_scheme)
+        VALUES ('crawl-link-loc','crawl-doc','0','<a href="https://jobs.smartrecruiters.com/Test">','html_anchor_ordinal');
+      INSERT INTO link_occurrences VALUES ('crawl-link','crawl-doc','crawl-link-loc','ats','https://jobs.smartrecruiters.com/Test','Apply',0);
+      INSERT INTO acquisition_decisions(acquisition_decision_id,plan,kind,outcome,within_run,eligible_candidates_ref,reason,decided_at,recorded_at)
+        VALUES ('crawl-batch','crawl-plan','link_selection','deferred','crawl-run','[]','fixture',clock_timestamp(),clock_timestamp());
+      INSERT INTO discovery_outcomes(discovery_outcome_id,run,resource,kind,status,produced_by,recorded_at,employer)
+        VALUES ('candidate','crawl-run','ats','candidate_source','candidate','crawl-exec',clock_timestamp(),1);
+      INSERT INTO discovery_outcome_support VALUES ('candidate','crawl-link-loc');
+      SELECT status,publication_status FROM acquisition_runs WHERE acquisition_run_id='crawl-run' FOR UPDATE;
+      INSERT INTO coverage_assessments(coverage_assessment_id,run,scope_key,scope_definition,contract_revision,
+        capture_validity,enumeration,absence_safe,basis,assessed_at,recorded_at)
+        VALUES ('crawl-coverage','crawl-run','employer:1','{}','fixture','valid','not_applicable',false,'focused exploration',clock_timestamp(),clock_timestamp());
+      INSERT INTO coverage_evidence_attempts VALUES ('crawl-coverage','page');
+      INSERT INTO coverage_evidence_captures VALUES ('crawl-coverage','page-capture');
+      UPDATE acquisition_runs SET status='completed',publication_status='not_published',finished_at=clock_timestamp(),
+        result_recorded_at=clock_timestamp(),termination_reason='frontier_exhausted' WHERE acquisition_run_id='crawl-run';
+    COMMIT;""",role="jobwatch_collector")
+    sql("UPDATE acquisition_decisions SET reason='changed';",role="jobwatch_collector",expected="permission denied")
+    sql("DELETE FROM discovery_outcomes;",role="jobwatch_collector",expected="permission denied")
+    sql("SELECT * FROM discovery_outcomes;",role="jobwatch_chat_readonly",expected="permission denied")
+    sql("""DO $$ BEGIN
+      IF (SELECT count(*) FROM discovery_outcomes)<>1 OR (SELECT count(*) FROM discovery_outcome_support)<>1
+        OR (SELECT count(*) FROM postings)<>0 OR (SELECT count(*) FROM sources)<>1
+        OR (SELECT count(*) FROM discovered_boards)<>2 OR (SELECT count(*) FROM coverage_assessments WHERE absence_safe)<>0
+      THEN RAISE EXCEPTION 'unexpected crawler publication'; END IF; END $$;""")
+    print(f"Applied {len(migrations)} migrations; 15 rejection checks passed; evidence and activation boundary preserved.")

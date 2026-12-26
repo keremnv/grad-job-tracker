@@ -120,7 +120,7 @@ def recover(archive, manifest_path, output):
         with connect(config('jobwatch_migrator')) as conn:
             restored = backup.restore(conn, archive, manifest, execute=utility)
             restored_at = time.monotonic()
-            actual = backup.fingerprint(conn)
+            actual = backup.fingerprint_for_manifest(conn, manifest)
             assert actual == manifest['fingerprint']
             assert actual['tables']['triage']['count'] == 1
             assert actual['tables']['posting_events']['count'] == 1
