@@ -414,3 +414,14 @@ because the local wording often lacks an explicit cue and contains alternative p
 Preserve the corresponding ontology concepts. Identity history remains an unapproved
 0025 trial. The existing crawler, Teamtailor priority, SuccessFactors follow-up and
 shadow-only resolution are confirmed. No additional Jev work is authorised.
+
+### M6g · Hosted review and bounded provider check · 26 December 2026
+
+The [release review](ontology/m6/RELEASE_REVIEW.md) records the owner's approval of
+the development pushes, hosted checks and the seven-host Teamtailor experiment.
+The repaired #12 passed its hosted checks. Retain the existing crawler and its
+actual-item offset rule. The saved-page probe now follows that rule. The first
+observation confirms the reader's field and pagination contract on the sample.
+The second observation tests stability. Keep Teamtailor unrouted, with no absence
+authority. SuccessFactors remains next under a separate scope. Education and ER
+remain experimental. Neither model spending nor production access is authorised.

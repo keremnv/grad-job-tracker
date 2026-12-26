@@ -22,6 +22,11 @@ are separate, with education held for owner review. The production-sized public 
 passed. An authorised full owner-data rehearsal, hosted CI, reviewed merges and production
 approval are outstanding.
 
+**26 December — hosted review.** See [release review](m6/RELEASE_REVIEW.md) for the
+repaired #12, the verified development heads, first Teamtailor observation and the exact
+remaining backup scope. The owner authorised development pushes and the bounded
+experiment. Mainline approval, deployment and agent grants remain separate.
+
 ## Stable design and scope
 
 Graduate Job Watch is evidence infrastructure for agents. Its goal is broader,

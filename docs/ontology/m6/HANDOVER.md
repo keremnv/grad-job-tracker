@@ -18,6 +18,10 @@ qualification after the Teamtailor checks. The next owner input is the private b
 checkpoint. Review the stack with the #12 repair and packaged 0024. The private review and
 Teamtailor scope are ready. Separate production approval and real owner-data rehearsal remain open.
 
+**Hosted checks and Teamtailor.** See [release review](RELEASE_REVIEW.md) for
+the current merge sequence and the first live results. The second observation
+is limited to the approved experiment. Keep the review files private.
+
 ## What exists now
 
 One bounded run per employer, `run_focused` with a plan from `discovery_plan` (`postgres/focused_discovery.py`):

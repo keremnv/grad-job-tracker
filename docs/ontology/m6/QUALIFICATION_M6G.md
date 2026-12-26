@@ -6,6 +6,9 @@ changes and deployment each need separate authority. The [integrated record](INT
 describes the previous v23 checkpoint. This update supersedes its proposed migration order,
 the seven-view grant and the release ceiling.
 
+**Later review.** See [hosted verification and the approval sequence](RELEASE_REVIEW.md).
+These supersede the local-only CI snapshot and add the bounded Teamtailor trial.
+
 ## Development sequence
 
 Reference code `778eda30ec4bf12586cd86ae3c7c1231d51d767a` plus this documentation update.
