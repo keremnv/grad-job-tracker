@@ -99,7 +99,7 @@ def synthetic(path):
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--work', type=Path)
-    p.add_argument('--split', choices=('dev', 'test'), default='dev')
+    p.add_argument('--split', choices=('dev', 'test', 'round2'), default='dev')
     p.add_argument('--show', action='store_true')
     a = p.parse_args()
     print('synthetic cases wrong:', synthetic(Path(__file__).with_name('synthetic_cases.json')))

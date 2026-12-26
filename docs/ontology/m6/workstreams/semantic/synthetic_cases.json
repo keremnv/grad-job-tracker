@@ -94,5 +94,14 @@
  {"id": "q21", "text": "You will need to be authorised to work in Germany; relocation support is available.", "expect": [["work_authorisation", "required"]]},
  {"id": "q22", "text": "Applicants who need sponsorship are welcome to apply.", "expect": [["sponsorship", "offered"]]},
  {"id": "q23", "text": "Citizens of all countries can use our app.", "expect": []},
- {"id": "q24", "text": "Employment is conditional on you holding the right to work in the UK.", "expect": [["work_authorisation", "required"]]}
+ {"id": "q24", "text": "Employment is conditional on you holding the right to work in the UK.", "expect": [["work_authorisation", "required"]]},
+ {"id": "r01", "text": "Applicants need legal authorization to work in Germany.", "expect": [["work_authorisation", "required"]]},
+ {"id": "r02", "text": "We are happy to sponsor a visa after you complete a trial period.", "expect": [["sponsorship", "conditional"]]},
+ {"id": "r03", "text": "Must be able to obtain government clearance.", "expect": [["clearance", "required"]]},
+ {"id": "r04", "text": "You may need to pass Developed Vetting (DV) for certain clients.", "expect": [["clearance", "unresolved"]]},
+ {"id": "r05", "text": "You will work under UK National Law and with UK National Archives records.", "expect": []},
+ {"id": "r06", "text": "Must be a UK national, and able to satisfy SC vetting including background checks.", "expect": [["citizenship", "required"], ["clearance", "required"]]},
+ {"id": "r07", "text": "Living near Bristol with current UK right to work.", "heading": "Who you are", "expect": [["work_authorisation", "required"]]},
+ {"id": "r08", "text": "Candidates must be eligible for SC clearance and willing to visit client sites, which may involve overnight stays.", "expect": [["clearance", "required"]]},
+ {"id": "r09", "text": "Partnering with managers to plan visa sponsorship budgets.", "expect": []}
 ]

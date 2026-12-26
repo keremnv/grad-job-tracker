@@ -173,7 +173,7 @@ def run(work, split, python, model):
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--work', type=Path, required=True)
-    p.add_argument('--split', choices=('dev', 'test'), default='dev')
+    p.add_argument('--split', choices=('dev', 'test', 'round2'), default='dev')
     p.add_argument('--model', type=Path, required=True)
     p.add_argument('--model-python', required=True)
     p.add_argument('--out', type=Path)

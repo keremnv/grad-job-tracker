@@ -74,6 +74,31 @@ def signature(doc):
     return tuple(sorted(found))
 
 
+def second_round(work, per_employer):
+    """Held-out employers again, but only wording clusters that round one did not include. Drawn after version 2 was committed."""
+    docs = [json.loads(x) for x in (work / 'projected.jsonl').open()]
+    read = {d['version_id'] for d in json.loads((work / 'sample-test.json').read_text())}
+    order = lambda d: sha256((d['version_id'] + 'm6g-sample-2').encode()).hexdigest()
+    groups = defaultdict(lambda: defaultdict(list))
+    for d in docs:
+        if d['split'] == 'test' and (s := signature(d)):
+            groups[d['slug']][s].append(d)
+    chosen = []
+    for slug, clusters in sorted(groups.items()):
+        left = sorted((c for c in clusters.values() if not any(x['version_id'] in read for x in c)), key=lambda c: min(map(order, c)))
+        for c in left[:per_employer]:
+            chosen.append({**min(c, key=order), 'stratum': 'hit', 'cluster_docs': len(c), 'cluster_kept': sum(x['kept'] for x in c),
+                           'employer_hit_docs': sum(map(len, clusters.values())), 'employer_clusters': len(clusters)})
+    chosen.sort(key=order)
+    for n, d in enumerate(chosen, 1):
+        d['doc'] = f'R{n:03d}'
+    path = work / 'sample-round2.json'
+    path.write_text(json.dumps(chosen))
+    print('round2 adverts', len(chosen), 'employers', len({d['slug'] for d in chosen}), 'unread clusters available',
+          sum(not any(x['version_id'] in read for x in c) for g in groups.values() for c in g.values()), 'adverts covered', sum(d['cluster_docs'] for d in chosen),
+          'sha256', sha256(path.read_bytes()).hexdigest()[:16])
+
+
 def sample(work, per_employer, silent):
     docs = [json.loads(x) for x in (work / 'projected.jsonl').open()]
     order = lambda d: sha256((d['version_id'] + 'm6g-sample-1').encode()).hexdigest()
@@ -109,10 +134,15 @@ def sample(work, per_employer, silent):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('action', choices=('project', 'sample'))
+    p.add_argument('action', choices=('project', 'sample', 'round2'))
     p.add_argument('--work', type=Path, required=True)
     p.add_argument('--workers', type=int, default=6)
     p.add_argument('--per-employer', type=int, default=6)
     p.add_argument('--silent', type=int, default=16)
     a = p.parse_args()
-    project_all(a.work, a.workers) if a.action == 'project' else sample(a.work, a.per_employer, a.silent)
+    if a.action == 'project':
+        project_all(a.work, a.workers)
+    elif a.action == 'sample':
+        sample(a.work, a.per_employer, a.silent)
+    else:
+        second_round(a.work, a.per_employer)
