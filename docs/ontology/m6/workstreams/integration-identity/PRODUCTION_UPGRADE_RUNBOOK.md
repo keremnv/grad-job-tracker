@@ -1,7 +1,7 @@
 # Production upgrade from migration 15 to 24, and recovery
 
 **For the owner or an operator the owner names. Nothing here has been run on production.** It needs a separate explicit GO, after the
-[reviewed sequence](../../QUALIFICATION_M6G.md) is complete. The database steps were rehearsed on synthetic data. [Earlier v23 results](rehearsal-result.json). The `systemctl`,
+[reviewed sequence](../../MAINLINE_M6G.md) is complete. The database steps were rehearsed on synthetic data. [Earlier v23 results](rehearsal-result.json). The `systemctl`,
 S3 and installer steps were not.
 
 Starting point on record: release `a38b15e`, migration 15, deployed on 29 November 2026 (`docs/DISCOVERY_M0_M1_IMPLEMENTATION_REPORT.md`, section 7).
@@ -20,7 +20,7 @@ Starting point on record: release `a38b15e`, migration 15, deployed on 29 Novemb
 Set these in each shell. The archives' hashes are printed when they are built.
 
 ```sh
-COMMIT=...            # full SHA on main, containing #8 to #15 and the approved integrated follow-up
+COMMIT=...            # full approved SHA on main containing #8 to #16
 APP_KEY=artifacts/$COMMIT.tar.gz;          APP_SHA256=...
 AGENT_KEY=artifacts/$COMMIT-agent.tar.gz;  AGENT_SHA256=...
 BUCKET=...            # from the private configuration
@@ -40,7 +40,7 @@ BUCKET=...            # from the private configuration
      --work "$PRIVATE/rehearsal" --archive "$PRIVATE/database.dump" --manifest "$PRIVATE/database.json"
    ```
 
-   It uses local containers without a network. The report has names, counts and timings, no stored text. The directory holds private data: never commit or share it.
+   Use the reviewed lock-test correction in the rehearsal script. It uses local containers without a network. The report has names, counts and timings, no stored text. The directory holds private data: never commit or share it.
 
 **Checkpoint A.** Exit status 0 and `"problems": []`. If the backup is not at version 15, it stops and says so. Note the upgrade and restore times; they are the only
 measurements at real size.

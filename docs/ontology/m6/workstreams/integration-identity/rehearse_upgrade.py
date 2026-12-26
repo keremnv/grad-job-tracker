@@ -233,7 +233,10 @@ def failures(box, plan, baseline, known):
     altered[4] = replace(plan[4], checksum='0' * 64)
     attempt('an applied file was edited', altered)
     with box.connect('jobwatch_owner') as reader, reader.transaction():   # an open session that has read a table which the upgrade alters
-        reader.execute('SELECT count(*) FROM jobwatch.sources, jobwatch.discovery_candidates, jobwatch.collection_runs, jobwatch.postings').fetchone()
+        # Each read takes the same AccessShareLock until the transaction ends.
+        # Counting the Cartesian product timed out on a populated backup.
+        for table in ("sources", "discovery_candidates", "collection_runs", "postings"):
+            reader.execute("SELECT 1 FROM jobwatch." + table + " LIMIT 1").fetchone()
         attempt('an open session holds a table', plan)
     return out
 

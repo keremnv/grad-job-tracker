@@ -27,6 +27,13 @@ repaired #12, the verified development heads, first Teamtailor observation and t
 remaining backup scope. The owner authorised development pushes and the bounded
 experiment. Mainline approval, deployment and agent grants remain separate.
 
+**26 December — consolidated mainline.** [M6g mainline receipt](m6/MAINLINE_M6G.md)
+supersedes the earlier draft and v23 plans. The approved development sequence merged
+through #16 at `6dee7c4`. Main contains migrations 0001–0024. The owner-authorised
+offline rehearsal of the complete 22 December backup passed. Production remains a
+separate decision. The status of the Teamtailor trial and the remaining steps appear
+in the current receipt.
+
 ## Stable design and scope
 
 Graduate Job Watch is evidence infrastructure for agents. Its goal is broader,
@@ -112,7 +119,20 @@ verified employers, authorised sources or successful collections. The 880 names
 were approximately 780 employers after a single manual deduplication pass.
 The registered initial sample is neither exhaustive nor the full employer market.
 
-## Ordered continuation (proposed engineering sequence, not a new architecture decision)
+## Ordered continuation
+
+1. Close the bounded Teamtailor check with the second observation. Review any
+   identifier change, incomplete response or scope concern before provider routing.
+   SuccessFactors remains the next provider for offline qualification.
+2. Review the independent condition and education cases. Evaluate conditional
+   scope and alternatives before widening extraction. Keep ER in shadow and
+   pursue the existing roadmap with new independent labels before further model use.
+3. Review a release of the qualified mainline and the lock-test correction. Verify
+   a fresh owner-approved backup and the coordinated application and agent-runtime
+   window before a separate production decision. Keep the four condition-view
+   grants and any source activation separately gated.
+
+### Historical engineering sequence
 
 **26 December 2026 — current direction:** [M6f decision checkpoint](m6/DECISIONS_M6F.md) and [reviewed consolidation sequence](m6/CONSOLIDATION_M6F.md) take precedence over the earlier proposed order. [Draft PR #8](https://github.com/keremnv/grad-job-tracker/pull/8) opens review of M1–M2; no merger or deployment. [Scrapy compatibility probe](m6/SCRAPY_FRAMEWORK_PROBE.md) is opt-in, not a runtime replacement. Preserve the ontology and knowledge-integration objectives, revisit materialisation after evaluation, and continue independent coverage/identity/extraction work. Production recovery remains mandatory. The older steps below are preserved as historical engineering context.
 
