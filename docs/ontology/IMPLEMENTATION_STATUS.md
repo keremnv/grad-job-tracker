@@ -8,6 +8,14 @@ is authoritative ([operating contract](../../AGENTS.md)).
 
 **26 December — M6g update:** See [offline readiness](m6/OFFLINE_READINESS_M6G.md) for the seven prepared stacked PRs, exact migration audit, qualification CI, and offline experiments. [Agent workstreams](m6/AGENT_HANDOFF_M6G.md) are ready; none of these changes are production or merge approval.
 
+**26 December — integrated M6g.** [Current record and release sequence](m6/INTEGRATED_M6G.md).
+All four workstreams are incorporated into the local development branch. This update supersedes
+the handoff as the next-work list and the earlier recommendation to accept a failing #12.
+The integrated ledger ends at 0023. Synthetic recovery passed, including separate trials of the
+two proposed migrations. A real backup rehearsal, reviewed merges and an approved upgrade
+window remain outstanding. Start with independent human review and the screened worklist.
+The earlier milestones below retain their historical status.
+
 ## Stable design and scope
 
 Graduate Job Watch is evidence infrastructure for agents. Its goal is broader,

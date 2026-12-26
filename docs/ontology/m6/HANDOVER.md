@@ -9,6 +9,11 @@ Add to the records; do not rewrite old entries, mark them replaced.
 
 **26 December — M6g follow-up:** [offline readiness and review stack](OFFLINE_READINESS_M6G.md), [four independent agent workstreams](AGENT_HANDOFF_M6G.md), [Teamtailor RSS probe](TEAMTAILOR_RSS_PROBE.md), and [semantic competency cases](SEMANTIC_COMPETENCY_M6G.md). This follow-up records new offline work; previous reports remain historical. No production or live approval.
 
+**26 December — integrated continuation.** See [current qualification and decisions](INTEGRATED_M6G.md).
+The four workstreams are now incorporated. The earlier open questions and test counts below
+describe M6e. Retain manual review, use the existing crawler, and prioritise offline SuccessFactors
+qualification after the Teamtailor checks. The next owner input is the private blinded review.
+
 ## What exists now
 
 One bounded run per employer, `run_focused` with a plan from `discovery_plan` (`postgres/focused_discovery.py`):
