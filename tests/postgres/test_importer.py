@@ -202,7 +202,7 @@ class ImporterTests(unittest.TestCase):
         with self.target.connect() as conn:
             conn.execute('CREATE TABLE jobwatch.unexpected(value text)')
             try:
-                with self.assertRaisesRegex(ImportProblem,'Unexpected tables'):
+                with self.assertRaisesRegex(ImportProblem,'Unexpected or missing tables'):
                     apply_import(conn,self.plan)
             finally:
                 conn.execute('DROP TABLE jobwatch.unexpected')

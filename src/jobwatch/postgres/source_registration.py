@@ -19,6 +19,15 @@ def route_registration(conn, registration_id):
                          (registration_id,)).fetchone()
         if not c:
             raise ValueError("unknown registration")
+        if c["source_kind"]=="focused_crawl":
+            # Unlike bulk static inventory, crawler candidates do not enter
+            # the live board-check queue until explicitly reviewed.
+            conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+                         ("gjw:m6:employer-registration:"+registration_id,))
+            review=conn.execute("""SELECT status FROM jobwatch.employer_registration_reviews
+                WHERE registration=%s ORDER BY review_id DESC LIMIT 1""",(registration_id,)).fetchone()
+            if not review or review["status"]!="accepted":
+                return {"status":"review_required"}
         address = from_registration(c)
         if address is None:
             return {"status": "unresolved_address"}
@@ -234,10 +243,16 @@ def verify_routed_board(conn, board_key, *, get_bytes):
         raise ValueError("unknown discovered board")
     scope = tuple(board[k] for k in ("provider","board","region"))
     result = verify_board_identity(scope[0],scope[1],region=scope[2],get_bytes=get_bytes)
+    save_identity(conn, board_key, scope, result)
+    return result
+
+
+def save_identity(conn, board_key, scope, result):
+    """Record one identity result on a routed board, unless its scope changed or a newer check exists."""
     with conn.transaction():
         current = conn.execute("SELECT * FROM jobwatch.discovered_boards WHERE board_key=%s FOR UPDATE",
                                (board_key,)).fetchone()
-        if not current or tuple(current[k] for k in ("provider","board","region")) != scope:
+        if not current or (current["provider"],current["board"].lower(),current["region"]) != (scope[0],scope[1].lower(),scope[2]):
             raise ValueError("board scope changed during verification")
         # Do not replace a newer concurrent check with an older receipt.
         from datetime import datetime
@@ -247,4 +262,3 @@ def verify_routed_board(conn, board_key, *, get_bytes):
         conn.execute("""UPDATE jobwatch.discovered_boards SET identity_status=%s,identity_checked_at=%s,
            identity_evidence=%s,official_website=%s,careers_url=%s WHERE board_key=%s""",
            (result.status,at,result.evidence,result.official_website,result.careers_url,board_key))
-    return result

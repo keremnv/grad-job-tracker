@@ -17,8 +17,10 @@ import tempfile
 from uuid import uuid4
 
 from jobwatch.postgres.connection import connect
-from jobwatch.postgres.import_plan import TABLES, digest
-from jobwatch.postgres.importer import check_migrations, primitive, schema_snapshot
+from jobwatch.postgres.import_plan import digest
+from jobwatch.postgres.importer import primitive, schema_snapshot
+from jobwatch.postgres.git_snapshot import ImportProblem
+from jobwatch.postgres.schema_contract import approved_inventory, expected_tables
 
 
 class BackupError(RuntimeError):
@@ -50,13 +52,55 @@ def security_snapshot(conn):
     }
 
 
-def _fingerprint_tables(conn, *, streaming=True):
-    check_migrations(conn)
+FINGERPRINT_MODE = 'postgres-jsonb-row-sha256-v2'
+LEGACY_STREAMING = 'streaming-row-sha256-v1'
+LEGACY_MODES = (None, LEGACY_STREAMING)
+
+
+def manifest_mode(manifest):
+    mode = manifest.get('fingerprint_mode')
+    if mode not in (*LEGACY_MODES, FINGERPRINT_MODE):
+        raise BackupError('Unknown backup fingerprint mode; use matching recovery software')
+    return mode
+
+
+def _fingerprint_tables(conn, *, mode, allow_prefix):
+    try:
+        version, inventory = approved_inventory(conn, allow_prefix=allow_prefix)
+    except ImportProblem as exc:
+        raise BackupError(str(exc)) from None
+    if mode in LEGACY_MODES:
+        # A legacy manifest never certifies populated ontology tables. Admit
+        # old approved prefixes, but refuse a partial proof of newer data.
+        legacy = set(expected_tables(min(version, 15)))
+        if any(conn.execute('SELECT EXISTS(SELECT 1 FROM jobwatch.'+table+') AS present').fetchone()['present']
+               for table in inventory if table not in legacy):
+            raise BackupError('Legacy fingerprint cannot certify populated ontology tables')
+        inventory = tuple(table for table in inventory if table in legacy)
+    else:
+        # Stable PostgreSQL 17 JSONB rendering, including BYTEA, NUMERIC,
+        # timestamp, generated fields and vectors. Hash in the database so
+        # binary captures and private text do not cross the wire or get
+        # expanded into Python strings/floats. The dump still contains bytes.
+        for setting, value in (('TimeZone','UTC'),('DateStyle','ISO, YMD'),
+                               ('IntervalStyle','postgres'),('bytea_output','hex'),
+                               ('extra_float_digits','3'),('search_path','jobwatch,pg_catalog')):
+            conn.execute('SELECT pg_catalog.set_config(%s,%s,true)', (setting,value))
     tables = {}
-    for table in (*TABLES, 'owner_audit', 'schema_migrations', 'embedding_chunks', 'calendar_selections',
-                  'discovery_candidates', 'discovered_boards', 'discovery_candidate_snapshots',
-                  'agent_evidence_budgets', 'agent_evidence_observations', 'agent_evidence_corroborations'):
-        if streaming:
+    for table in inventory:
+        if mode == FINGERPRINT_MODE:
+            row_hashes = []
+            # inventory is an explicit checked migration allowlist
+            with conn.cursor(name=f'jobwatch_fp_{table}') as cur:
+                cur.itersize = 200
+                cur.execute('SELECT pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to('
+                            "pg_catalog.to_jsonb(t)::text, 'UTF8')), 'hex') AS row_sha256 "
+                            'FROM jobwatch.' + table + ' AS t')
+                for row in cur:
+                    row_hashes.append(row['row_sha256'])
+            row_hashes.sort()
+            tables[table] = {'count': len(row_hashes), 'sha256': digest(row_hashes)}
+        elif mode == LEGACY_STREAMING:
             row_hashes = []
             with conn.cursor(name=f'jobwatch_fp_{table}') as cur:
                 cur.itersize = 200
@@ -67,19 +111,44 @@ def _fingerprint_tables(conn, *, streaming=True):
             tables[table] = {'count': len(row_hashes), 'sha256': digest(row_hashes)}
         else:
             rows = [primitive(r) for r in conn.execute('SELECT * FROM jobwatch.' + table)]
-            # Exact row values, including audit IDs/clocks, generated search columns and import clocks.
             tables[table] = {'count': len(rows), 'sha256': digest(sorted(rows, key=digest))}
     security = security_snapshot(conn)
-    return {'tables': tables, 'schema_sha256': digest(schema_snapshot(conn)), 'security_sha256': digest(security)}
+    schema = schema_snapshot(conn)
+    if mode == FINGERPRINT_MODE:
+        # Enum ordering is part of the ontology contract. Also cover sequence
+        # definition (not just archived state), and row-level policy definitions.
+        schema['enums'] = conn.execute("""SELECT t.typname,e.enumlabel,
+            e.enumsortorder::text AS ordinal,pg_get_userbyid(t.typowner) AS owner,
+            t.typacl::text AS acl FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace
+            JOIN pg_enum e ON e.enumtypid=t.oid WHERE n.nspname='jobwatch'
+            ORDER BY t.typname,e.enumsortorder""").fetchall()
+        # pg_dump reconstructs enum labels in order; it may renumber fractional
+        # enum sort positions after ALTER TYPE ADD VALUE BEFORE/AFTER.
+        for row in schema['enums']:
+            row.pop('ordinal')
+        schema['sequence_definitions'] = conn.execute("""SELECT sequencename,data_type::text,
+            start_value,min_value,max_value,increment_by,cycle,cache_size
+            FROM pg_sequences WHERE schemaname='jobwatch' ORDER BY sequencename""").fetchall()
+        schema['policies'] = conn.execute("""SELECT tablename,policyname,permissive,roles,cmd,qual,with_check
+            FROM pg_policies WHERE schemaname='jobwatch' ORDER BY tablename,policyname""").fetchall()
+    return {'tables': tables, 'schema_sha256': digest(schema), 'security_sha256': digest(security)}
 
 
-def fingerprint(conn, *, streaming=True):
+def fingerprint(conn, *, mode=FINGERPRINT_MODE, allow_prefix=False):
     import psycopg
-    if streaming and conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE:
+    if mode not in (*LEGACY_MODES, FINGERPRINT_MODE):
+        raise BackupError('Unknown backup fingerprint mode')
+    if conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE:
         with conn.transaction():
             conn.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
-            return _fingerprint_tables(conn, streaming=True)
-    return _fingerprint_tables(conn, streaming=streaming)
+            return _fingerprint_tables(conn, mode=mode, allow_prefix=allow_prefix)
+    return _fingerprint_tables(conn, mode=mode, allow_prefix=allow_prefix)
+
+
+def fingerprint_for_manifest(conn, manifest):
+    # Do not silently migrate a restore or apply a changed algorithm to old
+    # receipts. Approval of an exact earlier ledger prefix is sufficient here.
+    return fingerprint(conn, mode=manifest_mode(manifest), allow_prefix=True)
 
 
 def extension_requirements(conn):
@@ -217,22 +286,24 @@ def backup(conn, archive, *, execute=utility):
         conn.execute("SET LOCAL statement_timeout='30min'")
         conn.execute("SET LOCAL idle_in_transaction_session_timeout='30min'")
         before = fingerprint(conn)
+        security = security_snapshot(conn)
+        extensions = extension_requirements(conn)
+        expected = {r['sequencename'] for r in conn.execute("SELECT sequencename FROM pg_sequences WHERE schemaname='jobwatch'")}
         exported = conn.execute('SELECT pg_export_snapshot() AS id').fetchone()['id']
         data = execute(['pg_dump', '--format=custom', '--schema=jobwatch', '--snapshot='+exported])
     if not data.startswith(b'PGDMP'):
         raise BackupError('Not a PostgreSQL custom archive')
     sequence_state = archived_sequences(data, execute)
-    expected = {r['sequencename'] for r in conn.execute("SELECT sequencename FROM pg_sequences WHERE schemaname='jobwatch'")}
     if set(sequence_state) != expected:
         raise BackupError('Archive sequence inventory mismatch')
-    manifest = {'schema': 'jobwatch.aws-backup/2', 'fingerprint_mode': 'streaming-row-sha256-v1',
+    manifest = {'schema': 'jobwatch.aws-backup/2', 'fingerprint_mode': FINGERPRINT_MODE,
                 'backup_started_at': backup_started_at,
                 'created_at': datetime.now(timezone.utc).isoformat(),
                 'archive_sha256': sha256(data).hexdigest(), 'archive_bytes': len(data),
                 'postgres_version': conn.info.server_version, 'fingerprint': before,
-                'sequences': sequence_state, 'extensions': extension_requirements(conn),
+                'sequences': sequence_state, 'extensions': extensions,
                 'dump_version': execute(['pg_dump', '--version']).decode().strip(),
-                'security_requirements': security_snapshot(conn)}
+                'security_requirements': security}
     archive.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     fd = os.open(archive, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     with os.fdopen(fd, 'wb') as stream:
@@ -249,6 +320,7 @@ def restore(conn, archive, manifest, *, execute=utility):
     data = archive.read_bytes()
     if manifest.get('schema') != 'jobwatch.aws-backup/2':
         raise BackupError('Use the pinned pre-vector recovery bundle for backup format 1')
+    manifest_mode(manifest)
     if sha256(data).hexdigest() != manifest['archive_sha256']:
         raise BackupError('Archive checksum/manifest mismatch')
     # Even an empty migrated schema is refused. No --clean, drop, truncate or trigger bypass.
@@ -258,7 +330,7 @@ def restore(conn, archive, manifest, *, execute=utility):
     execute(['pg_restore', '--exit-on-error', '--single-transaction', '--dbname='+conn.info.dbname], input=data)
     with conn.transaction():
         conn.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
-        actual = fingerprint(conn, streaming=(manifest.get('fingerprint_mode') == 'streaming-row-sha256-v1'))
+        actual = fingerprint_for_manifest(conn, manifest)
         sequences = {r['sequencename']: dict(conn.execute('SELECT last_value,is_called FROM jobwatch.'+r['sequencename']).fetchone())
                      for r in conn.execute("SELECT sequencename FROM pg_sequences WHERE schemaname='jobwatch'")}
         if actual != manifest['fingerprint'] or sequences != manifest['sequences']:

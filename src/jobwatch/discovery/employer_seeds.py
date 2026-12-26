@@ -19,7 +19,7 @@ from uuid import UUID
 
 REVISION = "employer-seeds-v1"
 DATASET_KINDS = ("stapply_postings", "ats_companies", "gender_pay_gap", "govuk_orgs")
-KINDS = (*DATASET_KINDS, "posting", "manual", "agent")
+KINDS = (*DATASET_KINDS, "posting", "manual", "agent", "focused_crawl")
 MAX_RECORD_BYTES = 65536
 MAX_FILE_BYTES = 1024 * 1024 * 1024
 EARLY_CAREER = re.compile(
@@ -68,6 +68,20 @@ def public_url(value):
 def host(value):
     value = public_url(value)
     return urlsplit(value).hostname.removeprefix("www.").lower() if value else None
+
+
+# Endings with two labels, and services where each subdomain is somebody else's site. Country endings such as co.uk or com.sg follow a rule instead.
+SECOND_LEVEL = frozenset("ac co com edu go gob gov gouv ne net or org".split())
+SUFFIXES = frozenset("""ltd.uk plc.uk me.uk nhs.uk sch.uk police.uk uk.com eu.com github.io gitlab.io pages.dev netlify.app vercel.app webflow.io
+    framer.website framer.app wixsite.com squarespace.com wordpress.com blogspot.com notion.site myshopify.com carrd.co azurewebsites.net herokuapp.com
+    web.app firebaseapp.com hs-sites.com substack.com weebly.com teamtailor.com""".split())
+
+
+def site(value):
+    """The registered domain of a website: careers.example.co.uk and corporate.example.co.uk are both example.co.uk."""
+    parts = (host(value) or "").split(".")
+    keep = 3 if ".".join(parts[-2:]) in SUFFIXES or len(parts[-1]) == 2 and parts[-2:-1] and parts[-2] in SECOND_LEVEL else 2
+    return ".".join(parts[-keep:]) if len(parts) >= keep else None
 
 
 def _text(value):
@@ -190,8 +204,11 @@ def candidate_from_row(kind, row, *, source_uri, snapshot_sha256, row_locator, o
             kw.update(identifier_field=field, identifier_namespace="gov.uk.organisation_content",
                       identifier_value=value)
             break
-    elif kind in ("manual", "agent"):
-        record = _project(row, ("name", "website", "provider", "board", "board_url", "evidence_quote"))
+    elif kind in ("manual", "agent", "focused_crawl"):
+        fields=("name", "website", "provider", "board", "board_url", "evidence_quote")
+        if kind=="focused_crawl":
+            fields+=("discovery_outcome_id","parent_document_id")
+        record = _project(row, fields)
         kw = dict(name_field="name", website_field="website", board_url=public_url(record.get("board_url")),
                   provider_hint=record.get("provider"), board_hint=record.get("board"))
     else:

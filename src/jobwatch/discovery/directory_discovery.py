@@ -43,7 +43,7 @@ def _excerpt(text: str, limit: int = MAX_EXCERPT_CHARS) -> str:
 USER_AGENT = "PersonalGradJobWatch/0.1 (bounded ATS directory discovery; read-only)"
 MAX_DIRECTORY_BYTES = 8 * 1024 * 1024
 MAX_BOARD_BYTES = 8 * 1024 * 1024
-MAX_SITE_BYTES = 512 * 1024
+MAX_SITE_BYTES = 2 * 1024 * 1024  # long Lever job lists put the employer link after 512 KB
 
 DEFAULT_DIRECTORIES: dict[str, dict[str, str]] = {
     "greenhouse": {
@@ -77,7 +77,7 @@ UK_LOCATION_SIGNAL = re.compile(
 
 _ANCHOR_HREF_URL = re.compile(r"""<a\b[^>]*\bhref=["'](https?://[^"'<>#\s]+)""", re.I)
 _STRUCTURED_WEBSITE_URL = re.compile(
-    r'"(?:publicWebsite|companyWebsite|websiteUrl|homepageUrl)"\s*:\s*"(https?:\\?/\\?/[^"\\<>#\s]+(?:\\?/[^"\\<>#\s]*)*)"'
+    r'"(?:publicWebsite|companyWebsite|websiteUrl|homepageUrl)"\s*:\s*"((?:https?:\\?/\\?/)?[^":\\/<>#\s]+\.[^"\\<>#\s]+(?:\\?/[^"\\<>#\s]*)*)"'
 )
 _HOSTED_ATS_DOMAINS = (
     "greenhouse.io",
@@ -795,30 +795,33 @@ def _is_candidate_official_website(candidate: str) -> bool:
     parsed = urlsplit(candidate)
     host = (parsed.hostname or "").lower()
     path_low = (parsed.path or "").lower()
-    if not host or any(d in host for d in _HOSTED_ATS_DOMAINS):
+    # Whole domains, not substrings: acmebox.com is not x.com. An entry ending in a dot stands for any country's site.
+    if not host or any(host == d or host.endswith("." + d) or d.endswith(".") and "." + d in "." + host for d in _HOSTED_ATS_DOMAINS):
         return False
     if path_low.endswith(_NON_HTML_ASSET_SUFFIXES):
         return False
     return True
 
 
-def _extract_official_website_from_hosted_html(html: str) -> str:
-    """Extract a candidate employer website URL from hosted ATS HTML (anchors or structured SPA JSON).
+def _official_website_link(html: str) -> tuple[str, str, int]:
+    """The employer website named by hosted ATS HTML (anchors or structured SPA JSON), its exact source text and offset.
 
+    Addresses given as http or without a scheme are returned as https, the only scheme ever fetched.
     Does NOT establish identity on its own: `verify_board_identity` still requires strict
     bidirectional corroboration from the employer's official site back to the ATS board.
     """
-    for match in _ANCHOR_HREF_URL.finditer(html):
-        candidate = match.group(1)
-        if _is_candidate_official_website(candidate):
-            return candidate
     # Ashby (and similar React SPAs) embed `window.__appData` with `"publicWebsite":"https://..."`
     # rather than static `<a>` tags in the initial HTML shell.
-    for match in _STRUCTURED_WEBSITE_URL.finditer(html):
-        candidate = match.group(1).replace(r"\/", "/")
-        if _is_candidate_official_website(candidate):
-            return candidate
-    return ""
+    for pattern in (_ANCHOR_HREF_URL, _STRUCTURED_WEBSITE_URL):
+        for match in pattern.finditer(html):
+            candidate = "https://" + re.sub(r"^https?://", "", match.group(1).replace(r"\/", "/"), flags=re.I)
+            if _is_candidate_official_website(candidate):
+                return candidate, match.group(1), match.start(1)
+    return "", "", -1
+
+
+def _extract_official_website_from_hosted_html(html: str) -> str:
+    return _official_website_link(html)[0]
 
 
 def _html_corroborates_board(html: str, provider: str, board: str, sample_posting_id: str = "", *, region="global") -> str | None:

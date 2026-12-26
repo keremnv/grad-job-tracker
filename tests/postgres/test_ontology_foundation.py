@@ -67,14 +67,14 @@ class OntologyFoundationTests(unittest.TestCase):
                 """, (list(ONTOLOGY_TABLES),)).fetchall()
             self.assertEqual(leaks, [])
             # This rehearsal deliberately uses the M1 prefix, not later writers.
-            with patch("jobwatch.postgres.importer.load_migrations", return_value=plan[:16]):
+            with patch("jobwatch.postgres.schema_contract.load_migrations", return_value=plan[:16]):
                 check_migrations(conn)
             findings = (M1 / 'findings.sql').read_text().split(';', 1)[1]
             with conn.transaction():
                 conn.execute("SET LOCAL search_path=jobwatch,pg_catalog")
                 conn.execute((M1 / 'fixture.sql').read_text(), prepare=False)
                 self.assertEqual(conn.execute(findings).fetchall(), [])
-                with patch("jobwatch.postgres.importer.load_migrations", return_value=plan[:16]):
+                with patch("jobwatch.postgres.schema_contract.load_migrations", return_value=plan[:16]):
                     with self.assertRaisesRegex(ImportProblem, 'Ontology records exist'):
                         check_migrations(conn)
                 conn.execute((M1 / 'rejects.sql').read_text(), prepare=False)

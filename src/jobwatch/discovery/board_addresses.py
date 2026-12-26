@@ -45,6 +45,8 @@ def from_url(provider, url, *, posting=False):
             site = workday.parse_board(board)
             if posting:
                 workday.job_link(url, site)
+            elif len(parts) == 2 and parts[1] in ("userHome", "login"):
+                pass  # candidate sign-in page of an exactly named career site
             elif len(parts) != 1:
                 # A directory can itself hold a posting URL; validate it.
                 workday.job_link(url, site)
@@ -55,9 +57,14 @@ def from_url(provider, url, *, posting=False):
             "boards.greenhouse.io": "global", "job-boards.greenhouse.io": "global",
             "boards.eu.greenhouse.io": "eu", "job-boards.eu.greenhouse.io": "eu",
         }
-        if host in hosts:
+        api = {"boards-api.greenhouse.io": "global", "boards-api.eu.greenhouse.io": "eu"}
+        if host in api:
+            region = api[host]
+            if len(parts) in (3, 4) and parts[:2] == ["v1", "boards"] and parts[3:] in ([], ["jobs"]) and not posting:
+                board = parts[2]
+        elif host in hosts:
             region = hosts[host]
-            if len(parts) == 2 and parts == ["embed", "job_board"] and not posting:
+            if parts in (["embed", "job_board"], ["embed", "job_board", "js"]) and not posting:
                 values = parse_qs(u.query).get("for", [])
                 board = values[0] if len(values) == 1 else None
             elif len(parts) == 3 and parts[1] == "jobs" and re.fullmatch(r"[0-9]+", parts[2]):
@@ -70,12 +77,18 @@ def from_url(provider, url, *, posting=False):
                     board, region = slug, reg
                     break
     elif provider in ("ashby", "lever"):
+        if provider == "ashby" and host == "api.ashbyhq.com" and parts[:2] == ["posting-api", "job-board"] and not posting:
+            parts, host = parts[2:], "jobs.ashbyhq.com"
         hosts = ({"jobs.ashbyhq.com": "global"} if provider == "ashby" else
                  {"jobs.lever.co": "global", "jobs.eu.lever.co": "eu"})
+        if provider == "lever" and host in ("api.lever.co", "api.eu.lever.co") and parts[:2] == ["v0", "postings"] and not posting:
+            parts, host = parts[2:], host.replace("api.", "jobs.")
         if host in hosts:
             region = hosts[host]
             if len(parts) == 3 and parts[-1] in ("apply", "application"):
                 parts = parts[:-1]
+            if provider == "ashby" and len(parts) == 3 and parts[1] == "form" and not posting:
+                parts = parts[:1]  # an employer's general application form names its board
             if len(parts) == 2 or (not posting and len(parts) == 1):
                 board = parts[0]
     elif provider == "workable" and host == "apply.workable.com":
@@ -83,12 +96,17 @@ def from_url(provider, url, *, posting=False):
             board = parts[0]
         elif len(parts) == 1 and not posting and parts[0] != "j":
             board = parts[0]
+    elif provider == "workable":
+        # The older form names the board in the host; other hosts of the service have no numbered jobs.
+        m = re.fullmatch(r"([a-z0-9][a-z0-9-]{0,62})\.workable\.com", host)
+        if m and len(parts) in (2, 4) and parts[0] == "jobs" and parts[1].isdecimal() and parts[2:] in ([], ["candidates", "new"]):
+            board = m[1]
     elif provider == "smartrecruiters":
         if host in ("jobs.smartrecruiters.com", "www.smartrecruiters.com", "careers.smartrecruiters.com"):
             if len(parts) == 2 and re.fullmatch(r"[0-9]+(?:-[^/]+)?", parts[1]):
                 board = parts[0]
-            elif len(parts) == 1 and not posting:
-                board = parts[0]
+            elif not posting and (len(parts) == 1 or len(parts) == 2 and host.startswith("careers.")):
+                board = parts[0]  # careers.smartrecruiters.com/Company/part-of-company
         elif not posting and host == "api.smartrecruiters.com":
             if len(parts) == 4 and parts[:2] == ["v1", "companies"] and parts[3] == "postings":
                 board = parts[2]

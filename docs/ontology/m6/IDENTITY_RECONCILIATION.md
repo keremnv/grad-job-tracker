@@ -1,13 +1,42 @@
 # Reconciling `feat/m2-identity-verification` with migration 0021
 
-23 December 2026. The branch is one local, unpushed commit (`c522d8a`) on `79b13ae`, before the ontology work. It was not changed or merged.
+23 December 2026. The branch is one commit (`c522d8a`) on `79b13ae`, before the ontology work. It was not changed or merged.
 
 **The two designs can coexist, but the branch cannot be merged as it stands.** They answer different questions:
 
 - **The branch:** does this ATS board belong to the employer whose official site links to it?
 - **M6a:** which employer does this dataset row describe?
 
-## Update for M6b (24 December 2026)
+## Update after M6c (24 December 2026)
+
+**The branch is now published, unchanged, at [`c522d8a`](https://github.com/keremnv/grad-job-tracker/commit/c522d8a178a969864f0565eb95d74f6cdff26dca). It is still unmerged.**
+Migration 0023 is taken by focused discovery, so the branch's 0016 must become **0024 or later**.
+
+I merged it into M6c in a throwaway worktree, renumbered it to 0024, added its four tables to `schema_contract.py` at 24, and kept M6c's side of the
+activation conflicts.
+
+| Check | Result |
+| --- | --- |
+| Text conflicts | Four files: `database_backup.py`, `auto_activation.py`, `importer.py`, `test_schema.py`. For the first and third keep M6c's side |
+| 0024 on a populated 0023 database | Applied. Existing rows unchanged, four new tables, backup fingerprint works. `discovered_boards` was empty, so its backfill is untested |
+| PostgreSQL suite | 278 run: 274 passed, 2 skipped, **2 failed** |
+| Offline suite | 460 passed; the branch's `test_identity_verification.py` could not be imported |
+
+The failures all come from keeping M6c's activation code: an open identity review no longer gives its own reason, and staging created a second employer
+instead of reusing the one with the same domain. They show what the combined gate must do.
+
+**Requirements against 0023**, besides those below:
+
+1. Renumber to 0024 and list the four tables in `schema_contract.ADDITIONS[24]`. Nothing else in backup or import needs its own list now.
+2. Build one employer check: M6b's review rules first, then the branch's domain match. `discovered_boards.employer_id` must not bypass a disputed review.
+3. Let `identity_gate_reasons` report open, rejected and exhausted identity reviews, and keep `review_block` before activation.
+4. Set `identity_tier` wherever `verify_routed_board` writes a result. The gate infers it for verified boards only.
+5. Crawler candidates (`focused_crawl`) must keep needing an accepted registration review before routing. An identity result must not replace it.
+6. Use one fetcher. The branch's verifier has no robots.txt handling or pinned public-address check; M6c has both.
+7. Accept Workday and SmartRecruiters board links, which the branch records as unsupported.
+8. Add a test covering both features: crawl, registration, review, routing, identity check, staging, a late dispute, and refusal to activate.
+
+## Historical update for M6b (24 December 2026)
 
 M6b (`8645b20`, qualified in [qualification-m6b-pg17.md](qualification-m6b-pg17.md)) uses migration 0022 and changes the same activation code. The branch is
 still unpushed, unchanged and unmerged. A test merge in Git, without running the result, now conflicts in three files: `auto_activation.py`, `importer.py`
