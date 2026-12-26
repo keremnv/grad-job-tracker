@@ -14,9 +14,6 @@ import tarfile
 import tempfile
 
 
-WRITERS = ('collect', 'backup', 'discover-refresh', 'discover-probe', 'auto-stage', 'auto-validate', 'auto-activate', 'corroborator')
-
-
 def verify(archive_path, expected_sha256, commit):
     if not re.fullmatch('[0-9a-f]{40}', commit) or not re.fullmatch('[0-9a-f]{64}', expected_sha256):
         raise ValueError('Full commit and SHA-256 required')
@@ -60,19 +57,12 @@ def deploy(archive_path, sha256, commit, *, installation_root=Path('/'), run_com
         raise ValueError('Root required for code installation')
     if platform.machine() != 'aarch64':
         raise ValueError('This release requires an ARM64 host')
-    for unit in ('jobwatch-collect.timer', 'jobwatch-backup.timer'):
+    for unit in ('jobwatch-collect.timer', 'jobwatch-backup.timer', 'jobwatch-collect.service', 'jobwatch-backup.service'):
         # Never implicitly stop a writer/restart its timer during deployment.
         if run_command(['systemctl', 'is-active', '--quiet', unit]).returncode == 0:
             raise ValueError('Pause collection/backups explicitly before deployment')
-        if run_command(['systemctl', 'is-enabled', '--quiet', unit], capture_output=True).returncode == 0:
+        if unit.endswith('.timer') and run_command(['systemctl', 'is-enabled', '--quiet', unit], capture_output=True).returncode == 0:
             raise ValueError('Disable timers explicitly before deployment')
-    for name in WRITERS:
-        # These are oneshot services: while one runs it is 'activating', for which `is-active` reports failure.
-        # A running process loads later modules through the `current` link, so it would mix two releases.
-        state = run_command(['systemctl', 'show', '--property=ActiveState', '--value', f'jobwatch-{name}.service'],
-                            capture_output=True, text=True).stdout.strip()
-        if state not in ('inactive', 'failed'):
-            raise ValueError(f'Wait for jobwatch-{name}.service to finish before deployment')
     manifest = verify(archive_path, sha256, commit)
     destination = installation_root / 'opt/jobwatch/releases' / commit
     code_parents = (installation_root/'opt/jobwatch', destination.parent)

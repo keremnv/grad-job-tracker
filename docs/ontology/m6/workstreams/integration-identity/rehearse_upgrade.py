@@ -610,6 +610,11 @@ WIDENED = ['constraint discovered_boards.discovered_boards_board_key_check', 'co
            'constraint sources.sources_provider_check']   # 0022 accepts more providers; nothing else of version 15 may change
 
 
+def mixed(steps):
+    """What did not work, from legacy_rows.use()."""
+    return {k: 'refused' if isinstance(v, dict) else v for k, v in steps.items() if v not in (True, 0, 'published')}
+
+
 def problems(r):
     """Every expectation of this rehearsal. An empty list is the pass condition; mixed releases are reported, not judged."""
     bad = lambda name, ok: [] if ok else [name]
@@ -635,6 +640,10 @@ def problems(r):
                  and all(reads[k] == 'permission_denied' for k in ('private notes', 'new tables')) and reads['a write'] != 'ok'),
             *bad('scheduler', len(new['scheduler steps']) == 3 and all(s['exit_code'] == 0 for s in new['scheduler steps'].values())),
             *bad('claims', new['claims found in them'] > 0),
+            *bad('old release on the new schema: ' + json.dumps(mixed(r['mixed releases']['old release, new schema'])),
+                 mixed(r['mixed releases']['old release, new schema']) == {'schema of all tables': 'response_too_large', 'backup': 'refused'}),
+            *bad('new release on version 15: ' + json.dumps(mixed(r['mixed releases']['new release, version 15'])),
+                 not mixed(r['mixed releases']['new release, version 15'])),
             *bad('proposed history', not history['altered'] and not history['removed'] and not history['new access for online roles'] and history['restored exactly']
                  and history['again'] == [] and history['reviews can be deleted'] == 'ObjectNotInPrerequisiteState' and history['audited reviews'] == 1
                  and len(history['covered tables']) == 4),

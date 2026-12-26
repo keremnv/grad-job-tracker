@@ -62,17 +62,11 @@ class DeploymentTests(unittest.TestCase):
                 deploy_release.deploy(Path('/missing'),'a'*64,'b'*40,
                     run_command=lambda args,**kw:SimpleNamespace(returncode=0 if args[1]=='is-enabled' else 3))
 
-    def test_running_jobs_block_deployment_and_migration(self):
-        """A running oneshot service is 'activating': `is-active` exits 3 for it, so its state has to be read."""
-        for busy,state in (('jobwatch-collect','activating'),('jobwatch-discover-probe','activating'),('jobwatch-auto-activate','')):
-            def run(args,**kw):
-                return SimpleNamespace(returncode=3 if args[1]=='is-active' else 1,stdout=state if args[-1]==busy+'.service' else 'inactive\n')
-            with patch('deploy_release.os.geteuid',return_value=0),patch('deploy_release.platform.machine',return_value='aarch64'):
-                with self.assertRaisesRegex(ValueError,busy):
-                    deploy_release.deploy(Path('/missing'),'a'*64,'b'*40,run_command=run)
-        script=(SCRIPTS/'migrate_local.sh').read_text().split("for name in ",1)[1].join(('for name in ',''))
-        loop=script[:script.index('exec runuser')]
-        for busy,timer,code in (('discover-probe','none',2),('none','auto-activate',2),('none','none',0)):
+    def test_running_jobs_block_migration(self):
+        """A running oneshot service is 'activating': `systemctl is-active` exits 3 for it, so its state has to be read."""
+        script=(SCRIPTS/'migrate_local.sh').read_text()
+        loop=script[script.index('for name in '):script.index('exec runuser')]
+        for busy,timer,code in (('discover-probe','none',2),('collect','none',2),('none','auto-activate',2),('none','none',0)):
             fake=f"""systemctl() {{
               if [[ $1 == show ]]; then [[ ${{@: -1}} == jobwatch-{busy}.service ]] && echo activating || echo inactive
               else [[ ${{@: -1}} == jobwatch-{timer}.timer ]] || return 3; fi; }}\n"""

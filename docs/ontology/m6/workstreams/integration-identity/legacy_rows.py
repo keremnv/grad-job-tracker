@@ -44,6 +44,7 @@ def use(connect_as, config_for):
     from jobwatch.postgres.collection import fetch
     from jobwatch.postgres.owner_tools import OwnerTools
     from jobwatch.postgres.publisher import Collector
+    from jobwatch.postgres.read_tools import ReadTools
     out = {}
 
     def attempt(name, work):
@@ -62,6 +63,11 @@ def use(connect_as, config_for):
                                                                                  'revisit_on': '2027-03-01'}})
         return owner.call('commit_owner_change', {'change_id': p['data']['change_id'], 'review': p['data']['review']})['ok']
     attempt('owner change', owner_change)
+    read = ReadTools(config_for('jobwatch_agent_readonly'), shared=True)
+    for name, tool, arguments in (('schema of all tables', 'sql_schema', {}), ('schema of one table', 'sql_schema', {'table': 'postings'}), ('search', 'search', {'query': 'Python', 'limit': 5}),
+                                  ('daily research report', 'run_report', {'kind': 'daily'})):
+        answer = read.call(tool, arguments)
+        out[name] = answer['ok'] or answer['error']['code']
     with connect_as('jobwatch_owner') as conn:
         attempt('automatic staging', lambda: len(auto_activation.stage_auto_candidates(conn, dry_run=False)['staged']))
         attempt('automatic activation', lambda: len(auto_activation.activate_validated_candidates(conn, dry_run=False)['activated']))

@@ -60,8 +60,8 @@ def inside(case):
     def run(args, **kwargs):
         commands.append(args)
         if args[0] == 'systemctl':
-            check.assertIn(args[1], ('is-active', 'is-enabled', 'show', 'daemon-reload'))
-            return SimpleNamespace(returncode=1 if args[1].startswith('is-') else 0, stdout='inactive\n')
+            check.assertIn(args[1], ('is-active', 'is-enabled', 'daemon-reload'))
+            return SimpleNamespace(returncode=1 if args[1].startswith('is-') else 0)
         if args[:3] == ['python3.12', '-m', 'venv']:
             prefix = Path(args[3])
             venv.EnvBuilder(with_pip=False, symlinks=True).create(prefix)
