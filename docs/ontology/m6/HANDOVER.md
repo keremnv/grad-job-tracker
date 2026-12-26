@@ -5,6 +5,8 @@ For the next agent. 25 December 2026, branch `feat/m6e-unified-discovery`, based
 **Read in this order:** `AGENTS.md`, this page, [decisions 27 to 49](DECISIONS_M6E.md) with their status, then the [assessment](ASSESSMENT_M6E.md) for priorities. Background: [M6d decisions and pilots](DECISIONS_M6D.md).
 Add to the records; do not rewrite old entries, mark them replaced.
 
+**26 December: read [M6f decisions](DECISIONS_M6F.md) and [consolidation sequence](CONSOLIDATION_M6F.md) next.** The first draft PR is open; main remains unchanged. The guarded Scrapy probe is experimental only; the M6e crawler remains the runtime baseline. Ontology objectives are retained; unused relations are reviewed after integrated evaluation.
+
 ## What exists now
 
 One bounded run per employer, `run_focused` with a plan from `discovery_plan` (`postgres/focused_discovery.py`):

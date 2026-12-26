@@ -367,3 +367,7 @@ finding one board does not end the default run; evidence is reported for each di
 
 **Proposed, not decided:** pause extraction, entity resolution and new claim types; require a writer and a reader for every new table; port the identity branch's review tiers instead of merging it; add Teamtailor next, as
 the [independent evaluation](ontology/m6/INDEPENDENT_EVALUATION.md) suggests; consider routing boards proven both ways without review; bring the ontology chain into `main` in reviewed steps. Reasons: [assessment](ontology/m6/ASSESSMENT_M6E.md).
+
+## M6f · Consolidation and crawler standardisation · 26 December 2026
+
+[Decisions 50–57](ontology/m6/DECISIONS_M6F.md) record the owner direction: preserve and evaluate the explicit knowledge model, pursue useful coverage and technically justified, measurable whole-project results, consolidate the linear chain in reviewed steps and assess Scrapy where it reduces maintenance. [Consolidation](ontology/m6/CONSOLIDATION_M6F.md) starts with draft PR #8, without merging/deploying. [Offline Scrapy probe](ontology/m6/SCRAPY_FRAMEWORK_PROBE.md): guarded 8/8 fixture parity, stock 6/8; no runtime switch. The M6e objections to unqualified backfill still apply, but proposals 40–41 are not adopted as general architecture policy. Retain manual review and production recovery/approval gates.
