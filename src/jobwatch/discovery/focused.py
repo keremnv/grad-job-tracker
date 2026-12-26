@@ -13,7 +13,7 @@ import re
 import time
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 
-from jobwatch.discovery.board_addresses import PROVIDERS, from_url
+from jobwatch.discovery.board_addresses import from_any_url
 from .directory_discovery import _hosted_board_url, _official_website_link
 from .employer_seeds import site
 from .focused_http import ROBOTS_AGENT, url_identity
@@ -374,12 +374,7 @@ class KeywordScorer:
         return {'model':self.model,'links':rows},{'status':'ok','scores':scores}
 
 
-def ats(url):
-    for provider in PROVIDERS:
-        address=from_url(provider,url)
-        if address is not None:
-            return address
-    return None
+ats=from_any_url
 
 
 class Crawler:

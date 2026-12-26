@@ -402,10 +402,19 @@ def record_board_probe(
                 "candidates": {"inserted": 0, "updated": 0, "linked": 0, "verified": 0},
             }
 
+        # Proof is replaced only by newer proof. A probe's own guess at the website, or another region in its job links,
+        # must not detach a verified board from the evidence it was verified with.
+        known = conn.execute("SELECT region, identity_status FROM jobwatch.discovered_boards WHERE board_key=%s FOR UPDATE",
+                             (probe.board_key,)).fetchone()
+        proven = bool(known) and known["identity_status"] == "verified_official_link"
+        if proven and identity and identity.status != "verified_official_link":
+            identity = None
         id_status = identity.status if identity else None
         id_at = at if (identity and identity.status != "not_checked") else None
         id_ev = safe(identity.evidence) if identity else None
-        official_web = safe(identity.official_website) if (identity and identity.official_website) else safe(probe.hosted_website)
+        official_web = (safe(identity.official_website) if (identity and identity.official_website)
+                        else "" if proven else safe(probe.hosted_website))
+        region = known["region"] if proven and not identity else probe.region
         careers_url = safe(identity.careers_url) if (identity and identity.careers_url) else ""
         etag_val = safe(probe.etag or "")[:256]
 
@@ -424,7 +433,7 @@ def record_board_probe(
             "source_id=coalesce(%s, source_id) "
             "WHERE board_key=%s",
             (
-                probe.region, safe(probe.company_name), official_web, careers_url,
+                region, safe(probe.company_name), official_web, careers_url,
                 at, probe.probe_status, probe.http_status, etag_val,
                 probe.total_vacancies, probe.uk_vacancies, probe.priority_vacancies, probe.review_vacancies,
                 probe.custom_host_urls, bool(probe.truncated_lever_page),
@@ -649,6 +658,8 @@ def run_discovery_cycle(
             limited_providers: set[str] = set()
             retried_providers: set[str] = set()
             limited_identity_hosts: set[str] = set()
+            from .source_registration import known_websites
+            websites = known_websites(conn)
             for idx, row in enumerate(batch):
                 if summary["requests_made"] >= max_requests:
                     summary["halted_reason"] = "max_requests_reached"
@@ -748,6 +759,8 @@ def run_discovery_cycle(
                             region=probe.region,
                             hosted_website=probe.hosted_website,
                             sample_posting_id=probe.sample_posting_id,
+                            company_hint=probe.company_name or row["company_hint"],
+                            known_websites=websites,
                             get_bytes=get_bytes,
                             now=at,
                         )

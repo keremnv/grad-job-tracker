@@ -26,8 +26,9 @@ import re
 
 from jobwatch import feeds
 from .connection import DatabaseConfig, connect
-from .endpoints import activate_source, check_endpoint
+from .endpoints import ActivationBlocked, activate_source, check_endpoint
 from .publisher import Collector
+from .source_registration import activation_blocks, identity_attention, resolve_board_employer
 
 AUTO_ACTOR = "policy:auto-activation-v1"
 AUTO_DISCOVERY_PREFIX = "auto_activation:"
@@ -121,6 +122,9 @@ def evaluate_board_eligibility(
     if policy.require_verified_official_identity:
         if board.get("identity_status") != "verified_official_link":
             reasons.append("identity_not_verified_official")
+            specific = {"hosted_link_only": "identity_weak_ats_declared", "domain_mismatch": "identity_website_name_mismatch"}
+            if board.get("identity_status") in specific:
+                reasons.append(specific[board["identity_status"]])
         if not feeds.public_url(board.get("careers_url") or ""):
             reasons.append("missing_verified_careers_url")
         if not (board.get("identity_evidence") or "").strip():
@@ -256,7 +260,6 @@ def stage_auto_candidates(
             company = (board["company_hint"] or board["board"]).strip()
             base_slug = _slugify(company, board["board"])
             if ok:
-                from .source_registration import resolve_board_employer
                 emp_id, identity_reason = resolve_board_employer(owner_conn, board, base_slug)
                 if identity_reason:
                     ok, reasons = False, [identity_reason]
@@ -430,24 +433,32 @@ def activate_validated_candidates(
                 reasons.append("fleet_posting_cap_reached")
             if not fixture and r["evidence_kind"] != "live":
                 reasons.append("non_live_validation_evidence")
-            # Validation can take several runs; a review may have changed since staging.
-            from .source_registration import review_block
-            if blocked := review_block(owner_conn, r["id"]):
-                reasons.append(blocked)
+            if dry_run:
+                reasons += activation_blocks(owner_conn, r["id"], lock=False)
+            if not reasons and not dry_run:
+                # Validation can take several runs, so reviews and identity are checked again, inside the transaction that activates.
+                try:
+                    with owner_conn.transaction():
+                        if not fixture:
+                            activate_source(owner_conn, r["id"], r["run_id"], actor=policy.actor)
+                        else:
+                            owner_conn.execute("SELECT set_config('jobwatch.actor', %s, true)", (policy.actor,))
+                            owner_conn.execute("SELECT id FROM jobwatch.sources WHERE id=%s FOR NO KEY UPDATE", (r["id"],))
+                            if blocked := activation_blocks(owner_conn, r["id"]):
+                                raise ActivationBlocked(blocked)
+                            owner_conn.execute(
+                                "UPDATE jobwatch.sources SET endpoint_checked_at=%s, status='monitored' WHERE id=%s",
+                                (r["fetched_at"], r["id"]),
+                            )
+                        # The board is now watched. Never touches a status that somebody has set.
+                        owner_conn.execute(
+                            "UPDATE jobwatch.employers SET watch_status='listed_in_feed' WHERE watch_status='unverified' "
+                            "AND id=(SELECT employer_id FROM jobwatch.sources WHERE id=%s)", (r["id"],))
+                except ActivationBlocked as exc:
+                    reasons += exc.reasons
             if reasons:
                 report["deferred"].append({"board_key": bk, "source_id": r["id"], "reasons": reasons})
                 continue
-
-            if not dry_run:
-                if not fixture:
-                    activate_source(owner_conn, r["id"], r["run_id"], actor=policy.actor)
-                else:
-                    with owner_conn.transaction():
-                        owner_conn.execute("SELECT set_config('jobwatch.actor', %s, true)", (policy.actor,))
-                        owner_conn.execute(
-                            "UPDATE jobwatch.sources SET endpoint_checked_at=%s, status='monitored' WHERE id=%s",
-                            (r["fetched_at"], r["id"]),
-                        )
             activations += 1
             fleet_monitored += 1
             fleet_listed += vac
@@ -598,14 +609,14 @@ def deactivate_auto_source(owner_conn, source_id: int, *, reason: str, actor: st
 
 
 def reactivate_auto_source(owner_conn, source_id: int, *, reason: str, actor: str = AUTO_ACTOR) -> dict:
-    """Reverse an automatic pause cleanly after verification."""
+    """Reverse an automatic pause cleanly after verification, unless a review or a changed board scope now contradicts it."""
     if not reason or not reason.strip():
         raise ValueError("Reactivation requires an explicit reason")
     with owner_conn.transaction():
         owner_conn.execute("SELECT set_config('jobwatch.actor', %s, true)", (actor,))
         src = owner_conn.execute(
             "SELECT id, provider, board, status, discovered_by, endpoint_checked_at, mapping_evidence "
-            "FROM jobwatch.sources WHERE id=%s FOR UPDATE",
+            "FROM jobwatch.sources WHERE id=%s FOR NO KEY UPDATE",
             (source_id,),
         ).fetchone()
         if not src:
@@ -616,6 +627,8 @@ def reactivate_auto_source(owner_conn, source_id: int, *, reason: str, actor: st
             raise ValueError("Cannot reactivate source without prior endpoint validation")
         if src["status"] == "monitored":
             return {"source_id": source_id, "status": "monitored", "changed": False}
+        if blocked := activation_blocks(owner_conn, source_id, proof=False):
+            raise ActivationBlocked(blocked)
         note = (src["mapping_evidence"] or "").strip()
         updated_evidence = f"{note}; auto_reactivated: {reason.strip()}" if note else f"auto_reactivated: {reason.strip()}"
         owner_conn.execute(
@@ -646,6 +659,7 @@ def deactivation_report(conn, *, policy: AutoActivationPolicy = AutoActivationPo
         "flagged": flagged,
         "paused": [],
         "flag_reasons": _reason_counts(flagged),
+        "identity_attention": identity_attention(conn),
         "capacity": _capacity(policy, fleet_monitored, fleet_listed),
     }
 

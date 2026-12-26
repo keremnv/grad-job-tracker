@@ -402,7 +402,7 @@ def board_evidence(conn,run_id):
 def record_board_evidence(conn,run_id,board_key):
     """Give a routed board the identity result that a run's stored pages already prove, without new requests.
 
-    Only two-way evidence is recorded, and the activation checks on reviews, exact hosts and caps still apply.
+    Only two-way evidence is recorded, and the activation checks on reviews, websites and caps still apply.
     """
     from jobwatch.discovery.directory_discovery import IdentityCheckResult
     from .source_registration import save_identity
@@ -442,7 +442,8 @@ def discovery_plan(conn,employer,*,quick=False,guess=False,board_checks=6,**limi
     guess  allow board names that are on no list; worthwhile for young technology firms, rarely for large employers
     """
     row=conn.execute('SELECT name,careers_url FROM jobwatch.employers WHERE id=%s',(employer,)).fetchone()
-    seed=url_identity(row['careers_url']) if row else None
+    # A recorded board address is not a website: the board cannot vouch for itself.
+    seed=url_identity(row['careers_url']) if row and row['careers_url'] and not ats(row['careers_url']) else None
     if not seed or site(seed) is None:
         raise ValueError('reviewed employer website required')
     host=urlsplit(seed).hostname

@@ -115,6 +115,11 @@ def from_url(provider, url, *, posting=False):
     return BoardAddress(provider, board, region)
 
 
+def from_any_url(url):
+    """The board a URL addresses on any supported provider, or None."""
+    return next((a for a in (from_url(p, url) for p in PROVIDERS) if a is not None), None)
+
+
 def from_registration(row):
     provider = (row.get("provider_hint") or "").lower()
     if provider not in PROVIDERS:
