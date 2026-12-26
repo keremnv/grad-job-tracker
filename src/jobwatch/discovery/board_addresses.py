@@ -6,6 +6,15 @@ from urllib.parse import parse_qs, urlsplit
 from jobwatch import feeds, workday
 
 PROVIDERS = ("greenhouse", "ashby", "lever", "workable", "workday", "smartrecruiters")
+# Job systems seen on employers' sites that nothing here can collect. A name for review: never a board, a source or an identity.
+OTHER_SYSTEMS = {
+    "teamtailor.com": "teamtailor", "successfactors.com": "successfactors", "successfactors.eu": "successfactors", "pinpointhq.com": "pinpoint",
+    "oraclecloud.com": "oracle", "taleo.net": "taleo", "icims.com": "icims", "avature.net": "avature", "eightfold.ai": "eightfold",
+    "bamboohr.com": "bamboohr", "dayforcehcm.com": "dayforce", "personio.com": "personio", "personio.de": "personio", "recruitee.com": "recruitee",
+    "breezy.hr": "breezy", "csod.com": "cornerstone", "jobvite.com": "jobvite", "zohorecruit.com": "zoho_recruit", "zohorecruit.eu": "zoho_recruit",
+    "tal.net": "oleeo", "hibob.com": "hibob", "harri.com": "harri", "webitrent.com": "itrent", "hr-manager.net": "hr_manager", "naturalhr.net": "natural_hr",
+}
+VENDOR_PAGES = frozenset("www support help blog status docs developers api cdn assets app".split())
 
 
 @dataclass(frozen=True)
@@ -33,6 +42,8 @@ def from_url(provider, url, *, posting=False):
     board = None
     region = "global"
     if provider == "workday":
+        if parts[-1] == "apply" and len(parts) > 3:
+            parts, url = parts[:-1], url.rstrip("/").removesuffix("/apply")  # a job's own application form
         m = re.fullmatch(r"([a-z0-9][a-z0-9-]{0,62})\.(wd[0-9]{1,3})\.myworkdayjobs\.com", host)
         if not m:
             return None
@@ -118,6 +129,17 @@ def from_url(provider, url, *, posting=False):
 def from_any_url(url):
     """The board a URL addresses on any supported provider, or None."""
     return next((a for a in (from_url(p, url) for p in PROVIDERS) if a is not None), None)
+
+
+def other_system(url):
+    """The unsupported job system that hosts this address, or None. The vendor's own pages do not count."""
+    host = (urlsplit(url).hostname or "") if feeds.public_url(url) else ""
+    if host == "harri.com":
+        return "harri"  # employers are paths there, not hosts
+    for suffix, system in OTHER_SYSTEMS.items():
+        if host.endswith("." + suffix) and host.removesuffix("." + suffix) not in VENDOR_PAGES:
+            return system
+    return None
 
 
 def from_registration(row):
