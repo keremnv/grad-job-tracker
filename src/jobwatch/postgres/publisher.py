@@ -84,20 +84,21 @@ class Collector:
                     raise
                 time.sleep(.05 * (attempt + 1))
 
-    def register(self, source_id, *, run_id=None, request_version=None, advance_from=None):
+    def register(self, source_id, *, run_id=None, request_version=None, advance_from=None, capture_http=False):
         if any(value is not None and (not isinstance(value, str) or not value.strip()) for value in (request_version, advance_from)):
             raise ValueError('Request and expected processing revisions must be nonempty identifiers')
         rid = run_id or uuid4()
         try:
-            return self._retry(lambda: self._register_once(source_id, rid, request_version, advance_from))
+            return self._retry(lambda: self._register_once(source_id, rid, request_version, advance_from, capture_http))
         except CollectionError:
             raise
         except Exception as exc:
             raise CollectionError('Registration failed; retry registration with the same UUID', rid, sqlstate=_state(exc)) from None
 
-    def _register_once(self, source_id, rid, request_version, advance_from):
+    def _register_once(self, source_id, rid, request_version, advance_from, capture_http=False):
         from psycopg.types.json import Jsonb
         from .collection import REQUESTS
+        from . import acquisition, acquisition_http
         with self._connection() as conn, conn.transaction():
             self._actor(conn)
             row = conn.execute('SELECT * FROM jobwatch.collection_runs WHERE id=%s', (rid,)).fetchone()
@@ -108,6 +109,8 @@ class Collector:
                 metadata = {'source': {k: src[k] for k in ('provider', 'board', 'region', 'company', 'employer_id', 'status')},
                             'normalizer_version': self.processing.normalizer_version, 'rules_version': self.processing.rules_version,
                             'comparison_version': COMPARISON_VERSION, 'advance_from': advance_from}
+                if capture_http:
+                    metadata[acquisition.MARKER] = acquisition_http.POLICY
                 conn.execute("INSERT INTO jobwatch.collection_runs(id,source_id,mode,request_version,processing_revision,details) "
                     "VALUES (%s,%s,'publish',%s,%s,%s) ON CONFLICT(id) DO NOTHING",
                     (rid, source_id, request_version or REQUESTS[src['provider']], self.processing.revision, Jsonb(metadata)))
@@ -118,6 +121,10 @@ class Collector:
                     source_id, 'publish', expected_request, self.processing.revision,
                     self.processing.normalizer_version, self.processing.rules_version, advance_from, COMPARISON_VERSION):
                 raise CollectionError('Run UUID is already bound to different registration metadata', rid)
+            if acquisition.enabled(row['details']) != capture_http:
+                raise CollectionError('Run UUID already bound to another acquisition policy', rid)
+            if capture_http:
+                acquisition.register(conn, row)
             return Run(row['id'], source_id, row['run_order'], row['started_at'], row['request_version'],
                        row['processing_revision'], row['status'], encode_evidence(row['details']))
 
@@ -130,17 +137,19 @@ class Collector:
             raise CollectionError('Run does not belong to source', rid)
         return src, run
 
-    def _finish(self, conn, rid, status, *, error=None, observation=None):
+    def _finish(self, conn, rid, status, *, error=None, observation=None, absence_safe=None):
         if observation:
             conn.execute('UPDATE jobwatch.collection_runs SET status=%s,finished_at=clock_timestamp(),error=%s,fetched_at=%s,source_records=%s,vacancies=%s,skipped_non_vacancies=%s,'
                 'absence_safe=%s,payload_sha256=%s WHERE id=%s',
                 (status, error, observation.fetched_at, observation.source_records, len(observation.records), observation.skipped,
-                 observation.absence_safe, observation.digest, rid))
+                 observation.absence_safe if absence_safe is None else absence_safe, observation.digest, rid))
             if observation.coverage:
                 from psycopg.types.json import Jsonb
                 conn.execute('UPDATE jobwatch.collection_runs SET coverage=%s WHERE id=%s', (Jsonb(observation.coverage), rid))
         else:
             conn.execute('UPDATE jobwatch.collection_runs SET status=%s,finished_at=clock_timestamp(),error=%s WHERE id=%s', (status, error, rid))
+        from . import acquisition
+        acquisition.finish(conn, rid, status, observation)
         return status
 
     def fail(self, registration, code='collection_failed', observation=None, *, sqlstate=None):
@@ -180,6 +189,30 @@ class Collector:
             except Exception:
                 outcome = 'unknown'
             raise CollectionError('Collection failed; no observations were published', registration.id, outcome) from None
+        return registration.id, self.publish(observation)
+
+    def collect_source_captured(self, source_id, *, transport=None):
+        """Explicit M2 Greenhouse path; no scheduler or fallback to legacy HTTP.
+
+        transport is an optional HTTPX transport for disposable/offline tests.
+        """
+        from . import acquisition
+        registration = self.register(source_id, capture_http=True)
+        if registration.metadata['source']['status'] != 'monitored':
+            def skip():
+                with self._connection() as conn, conn.transaction():
+                    self._actor(conn)
+                    _, row = self._lock(conn, source_id, registration.id)
+                    return row['status'] if row['status'] != 'running' else self._finish(conn, registration.id, 'skipped')
+            return registration.id, self._retry(skip)
+        try:
+            observation = acquisition.collect(self, registration, transport=transport)
+        except Exception:
+            try:
+                outcome = self.fail(registration)
+            except Exception:
+                outcome = 'unknown'
+            raise CollectionError('Captured collection failed; no listing publication', registration.id, outcome) from None
         return registration.id, self.publish(observation)
 
     def publish(self, observation):
@@ -264,10 +297,15 @@ class Collector:
                 return attempt['status']
             if src['status'] != 'monitored' or src['employer_id'] != r.metadata['source']['employer_id']:
                 return self._finish(conn, r.id, 'skipped', observation=observation)
-            last = conn.execute('SELECT run_order FROM jobwatch.collection_runs WHERE id=%s', (src['last_published_run_id'],)).fetchone()
+            from . import acquisition
+            captured = acquisition.enabled(r.metadata)
+            if captured and any(src[k] != r.metadata['source'][k] for k in ('provider','board','region')):
+                return self._finish(conn, r.id, 'skipped', observation=observation)
+            last = conn.execute('SELECT run_order,request_version,details FROM jobwatch.collection_runs WHERE id=%s', (src['last_published_run_id'],)).fetchone()
             expected = r.metadata.get('advance_from') or r.processing_revision
             if src['processing_revision'] not in (expected, r.processing_revision) or (last and last['run_order'] >= attempt['run_order']):
                 return self._finish(conn, r.id, 'superseded', observation=observation)
+            absence_safe = observation.absence_safe and (not captured or acquisition.comparable(src, last, r))
             current = {row['posting_key']: row for row in self._current(conn, r.source_id)}
             seen = set()
             at = observation.fetched_at
@@ -278,7 +316,7 @@ class Collector:
                     snapshot, vid, normalized = self._renormalize(conn, row, src, r.id, at)
                     self._screen(conn, row, snapshot, row['current_version_id'], vid, r.id, at, normalizer_changed=normalized)
                     conn.execute('UPDATE jobwatch.postings SET current_version_id=%s WHERE posting_key=%s', (vid, key))
-                    if observation.absence_safe and row['status'] == 'listed':
+                    if absence_safe and row['status'] == 'listed':
                         conn.execute("UPDATE jobwatch.postings SET status='not_seen',missing_since=%s WHERE posting_key=%s", (at, key))
                         self._event(conn, row, r.id, at, 'observation', 'not_seen', row['current_version_id'], vid)
                     continue
@@ -315,13 +353,13 @@ class Collector:
                         self._event(conn, row, r.id, at, 'observation', 'reappeared', old['current_version_id'], vid)
                     self._screen(conn, old, new, old['current_version_id'], vid, r.id, at, source_changed=bool(changed), normalizer_changed=normalized)
                 conn.execute("UPDATE jobwatch.postings SET current_version_id=%s,status='listed',missing_since=NULL,last_seen_at=%s,last_seen_run_id=%s WHERE posting_key=%s", (vid, at, r.id, key))
-            if observation.absence_safe:
+            if absence_safe:
                 count = conn.execute("SELECT count(*) AS n FROM jobwatch.postings WHERE source_id=%s AND status='listed'", (r.source_id,)).fetchone()['n']
                 if count != len(seen):
                     raise CollectionError('Published identity accounting mismatch', r.id)
             from .discovery import link_candidates_for_source
             link_candidates_for_source(conn, r.source_id, run_id=r.id, linked_at=at)
-            self._finish(conn, r.id, 'published', observation=observation)
+            self._finish(conn, r.id, 'published', observation=observation, absence_safe=absence_safe)
             conn.execute('UPDATE jobwatch.sources SET last_published_run_id=%s WHERE id=%s', (r.id, r.source_id))
             if r.metadata.get('advance_from') is not None:
                 conn.execute('UPDATE jobwatch.sources SET processing_revision=%s WHERE id=%s', (self.processing.revision, r.source_id))

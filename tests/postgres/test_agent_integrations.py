@@ -4,7 +4,7 @@ import importlib.util
 import sys
 from copy import deepcopy
 from dataclasses import replace
-from datetime import datetime,timedelta,timezone
+from datetime import date,datetime,timedelta,timezone
 import json
 import os
 from pathlib import Path
@@ -285,12 +285,19 @@ class AgentIntegrationTests(DatabaseTest):
         with self.target.connect('jobwatch_calendar_reader') as c:
             return reports.calendar_data(c,shared=True)
 
+    @staticmethod
+    def build_deadline_fixture_feed(data, previous=None):
+        # Keep the fixed November deadlines in scope while testing claim identity and revisions.
+        generated_on = datetime.fromisoformat(data['generated_at']).date()
+        past_days = max(30, (generated_on - date(2026, 11, 10)).days + 1)
+        return calendar_feed.build(data, previous, past_days=past_days)
+
     def test_correct_lead_deadline_provenance_audit_replay_and_calendar_revision(self):
         self.deadline_lead()
         before=self.deadline_data()
         claim=next(d for d in before['deadlines'] if d.get('lead_key')=='vacancy:deadline-test')
         self.assertEqual(claim['url'],'https://example.org/old-source')
-        files,manifest=calendar_feed.build(before)
+        files,manifest=self.build_deadline_fixture_feed(before)
         values=self.correction()
         p=self.change('correct_lead_deadline',**values)
         self.assertNotIn('PRIVATE_',json.dumps(p))
@@ -313,7 +320,7 @@ class AgentIntegrationTests(DatabaseTest):
         self.assertEqual(claim['url'],values['deadline_source_url'])
         self.assertEqual(claim['checked_by'],receipt['actor'])
         self.assertEqual(claim['checked_at'].isoformat(),receipt['row']['deadline_checked_at'])
-        updated,new_manifest=calendar_feed.build(after,manifest)
+        updated,new_manifest=self.build_deadline_fixture_feed(after,manifest)
         self.assertEqual(set(manifest['events']),set(new_manifest['events']))
         uid=next(iter(manifest['events']))
         self.assertEqual(new_manifest['events'][uid]['sequence'],manifest['events'][uid]['sequence']+1)
@@ -344,7 +351,7 @@ class AgentIntegrationTests(DatabaseTest):
             self.assertFalse(self.owner.call('prepare_owner_change',{'recipe':'correct_lead_deadline','values':values})['ok'])
         values={**self.correction(),'deadline_official':False}
         self.commit(self.change('correct_lead_deadline',**values))
-        self.assertNotIn(b'BEGIN:VEVENT',calendar_feed.build(self.deadline_data())[0]['deadlines.ics'])
+        self.assertNotIn(b'BEGIN:VEVENT',self.build_deadline_fixture_feed(self.deadline_data())[0]['deadlines.ics'])
 
     def test_correct_lead_deadline_competing_preparations_and_permissions(self):
         import psycopg
@@ -398,10 +405,10 @@ class AgentIntegrationTests(DatabaseTest):
     def test_deadline_cross_feature_link_correction_conflict_and_calendar_continuity(self):
         self.deadline_lead()
         self.commit(self.change('correct_lead_deadline',**self.correction()))
-        _,state=calendar_feed.build(self.deadline_data())
+        _,state=self.build_deadline_fixture_feed(self.deadline_data())
         uid=next(iter(state['events']))
         self.commit(self.change('link_lead',lead_key='vacancy:deadline-test',posting_key=self.key))
-        linked,new_state=calendar_feed.build(self.deadline_data(),state)
+        linked,new_state=self.build_deadline_fixture_feed(self.deadline_data(),state)
         self.assertEqual(set(new_state['events']),{uid})
         self.assertIn(b'20261120',linked['deadlines.ics'])
         self.assertEqual(self.scalar('SELECT deadline_source_url FROM jobwatch.leads'),'https://example.org/new-source')
@@ -409,11 +416,11 @@ class AgentIntegrationTests(DatabaseTest):
         self.commit(self.change('verify_posting_deadline',**{**self.posting_check(),'value':'2026-11-22',
             'supersedes':['verification:'+original['row']['id']]}))
         # Posting supersession preserves the linked lead claim: conflict removes the event.
-        omitted,omitted_state=calendar_feed.build(self.deadline_data(),new_state)
+        omitted,omitted_state=self.build_deadline_fixture_feed(self.deadline_data(),new_state)
         self.assertNotIn(b'BEGIN:VEVENT',omitted['deadlines.ics'])
         self.assertFalse(omitted_state['events'][uid]['active'])
         self.commit(self.change('correct_lead_deadline',**{**self.correction(),'deadline_date':'2026-11-22'}))
-        restored,state2=calendar_feed.build(self.deadline_data(),omitted_state)
+        restored,state2=self.build_deadline_fixture_feed(self.deadline_data(),omitted_state)
         self.assertIn(b'20261122',restored['deadlines.ics'])
         self.assertEqual(set(state2['events']),{uid})
         self.assertTrue(state2['events'][uid]['active'])
@@ -424,7 +431,7 @@ class AgentIntegrationTests(DatabaseTest):
         self.commit(self.change('verify_posting_deadline',**{**self.posting_check(),'value':'2026-11-26','supersedes':[active]}))
         claims=self.posting_claims()
         self.assertFalse(next(c['superseded_by'] for c in claims if c['claim_id']=='verification:'+later['row']['id']))
-        self.assertNotIn(b'BEGIN:VEVENT',calendar_feed.build(self.deadline_data(),state2)[0]['deadlines.ics'])
+        self.assertNotIn(b'BEGIN:VEVENT',self.build_deadline_fixture_feed(self.deadline_data(),state2)[0]['deadlines.ics'])
 
     def test_deadline_native_and_legacy_provenance_agree_for_full_and_shared_reads(self):
         self.deadline_lead()
@@ -460,12 +467,12 @@ class AgentIntegrationTests(DatabaseTest):
             execute_recipe(c,'verify_posting_deadline',{**p['review']['values'],'actor':receipt['actor']})
         self.assertEqual(self.scalar('SELECT count(*) FROM jobwatch.verifications'),1)
         self.assertEqual(self.scalar("SELECT count(*) FROM jobwatch.owner_audit WHERE table_name='verifications'"),1)
-        self.assertIn(b'20261112',calendar_feed.build(self.deadline_data())[0]['deadlines.ics'])
+        self.assertIn(b'20261112',self.build_deadline_fixture_feed(self.deadline_data())[0]['deadlines.ics'])
 
     def test_posting_deadline_explicit_feed_correction_stable_calendar_and_history(self):
         old=self.feed_claim()
         original=self.scalar('SELECT deadlines FROM jobwatch.posting_versions WHERE id=%s',(self.vid,))
-        files,manifest=calendar_feed.build(self.deadline_data())
+        files,manifest=self.build_deadline_fixture_feed(self.deadline_data())
         values={**self.posting_check(),'supersedes':[old],'reason':'Official page explicitly extends the feed date'}
         receipt=self.commit(self.change('verify_posting_deadline',**values))
         data=self.deadline_data()
@@ -474,7 +481,7 @@ class AgentIntegrationTests(DatabaseTest):
         self.assertEqual(inactive['value'],'2026-11-10')
         self.assertEqual(inactive['superseded_by'],['verification:'+receipt['row']['id']])
         self.assertFalse(any(c['date_conflict'] for c in data['deadlines']))
-        updated,state=calendar_feed.build(data,manifest)
+        updated,state=self.build_deadline_fixture_feed(data,manifest)
         self.assertEqual(set(manifest['events']),set(state['events']))
         uid=next(iter(manifest['events']))
         self.assertEqual(state['events'][uid]['sequence'],manifest['events'][uid]['sequence']+1)
@@ -487,11 +494,11 @@ class AgentIntegrationTests(DatabaseTest):
         data=self.deadline_data()
         self.assertTrue(next(c for c in data['deadlines'] if c.get('claim_id')==later)['active'])
         self.assertFalse(next(c for c in data['deadlines'] if c.get('claim_id')==old)['active'])
-        omitted,omitted_state=calendar_feed.build(data,state)
+        omitted,omitted_state=self.build_deadline_fixture_feed(data,state)
         self.assertNotIn(b'BEGIN:VEVENT',omitted['deadlines.ics'])
         # Explicitly resolving that later claim restores the same UID with a later revision.
         self.commit(self.change('verify_posting_deadline',**{**self.posting_check(),'supersedes':[later]}))
-        restored,state2=calendar_feed.build(self.deadline_data(),omitted_state)
+        restored,state2=self.build_deadline_fixture_feed(self.deadline_data(),omitted_state)
         self.assertIn(b'BEGIN:VEVENT',restored['deadlines.ics'])
         self.assertIn(uid,state2['events'])
         self.assertGreater(state2['events'][uid]['sequence'],state['events'][uid]['sequence'])
@@ -500,21 +507,21 @@ class AgentIntegrationTests(DatabaseTest):
         feed=self.feed_claim()
         a=self.commit(self.change('verify_posting_deadline',**self.posting_check()))
         aid='verification:'+a['row']['id']
-        self.assertNotIn(b'BEGIN:VEVENT',calendar_feed.build(self.deadline_data())[0]['deadlines.ics'])
+        self.assertNotIn(b'BEGIN:VEVENT',self.build_deadline_fixture_feed(self.deadline_data())[0]['deadlines.ics'])
         # Replacing only the check does not resolve the unrelated feed claim.
         b=self.commit(self.change('verify_posting_deadline',**{**self.posting_check(),
             'value':'2026-11-14','supersedes':[aid]}))
-        self.assertNotIn(b'BEGIN:VEVENT',calendar_feed.build(self.deadline_data())[0]['deadlines.ics'])
+        self.assertNotIn(b'BEGIN:VEVENT',self.build_deadline_fixture_feed(self.deadline_data())[0]['deadlines.ics'])
         bid='verification:'+b['row']['id']
         self.commit(self.change('verify_posting_deadline',**{**self.posting_check(),
             'value':'2026-11-16','supersedes':[feed,bid]}))
         claims=self.posting_claims()
         self.assertEqual(sum(not c['superseded_by'] for c in claims),1)
         self.assertEqual(len(claims),4)
-        self.assertIn(b'20261116',calendar_feed.build(self.deadline_data())[0]['deadlines.ics'])
+        self.assertIn(b'20261116',self.build_deadline_fixture_feed(self.deadline_data())[0]['deadlines.ics'])
         # Even a duplicate date/source/quote is a separate independently observed check.
         self.commit(self.change('verify_posting_deadline',**{**self.posting_check(),'value':'2026-11-14','url':'https://example.org/another-source'}))
-        self.assertNotIn(b'BEGIN:VEVENT',calendar_feed.build(self.deadline_data())[0]['deadlines.ics'])
+        self.assertNotIn(b'BEGIN:VEVENT',self.build_deadline_fixture_feed(self.deadline_data())[0]['deadlines.ics'])
 
     def test_posting_deadline_copied_feed_observation_keeps_claim_identity(self):
         old=self.feed_claim()
@@ -526,7 +533,7 @@ class AgentIntegrationTests(DatabaseTest):
         claims=self.posting_claims()
         self.assertEqual(len(claims),2)
         self.assertTrue(next(c for c in claims if c['claim_id']==old)['superseded_by'])
-        self.assertIn(b'BEGIN:VEVENT',calendar_feed.build(self.deadline_data())[0]['deadlines.ics'])
+        self.assertIn(b'BEGIN:VEVENT',self.build_deadline_fixture_feed(self.deadline_data())[0]['deadlines.ics'])
 
     def test_posting_deadline_stale_checks_and_new_feed_refuse_write(self):
         a=self.change('verify_posting_deadline',**self.posting_check())

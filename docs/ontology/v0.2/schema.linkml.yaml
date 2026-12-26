@@ -1,0 +1,2011 @@
+id: https://example.org/gjw/v0.2
+name: GraduateJobWatch
+description: Graduate Job Watch ontology v0.2 review model. Shared recruitment, acquisition, evidence and transformation concepts; operational adapters retain existing authority.
+prefixes:
+  linkml: https://w3id.org/linkml/
+default_range: string
+imports:
+  - linkml:types
+classes:
+  Employer:
+    description: An organisation identity. The display name is a label, not an identity key.
+    rank: 1
+    attributes:
+      employer_id:
+        slot_uri: https://example.org/gjw/v0.2/Employer.employer_id
+        title: has employer id
+        identifier: true
+        required: true
+        rank: 1
+        domain: Employer
+        range: string
+      display_name:
+        slot_uri: https://example.org/gjw/v0.2/Employer.display_name
+        title: has display name
+        required: true
+        rank: 2
+        domain: Employer
+        range: string
+  Source:
+    description: A scoped provider endpoint or employer page. A board is not necessarily one employer.
+    rank: 2
+    attributes:
+      source_id:
+        slot_uri: https://example.org/gjw/v0.2/Source.source_id
+        title: has source id
+        identifier: true
+        required: true
+        rank: 1
+        domain: Source
+        range: string
+      provider:
+        slot_uri: https://example.org/gjw/v0.2/Source.provider
+        title: has provider
+        required: true
+        rank: 2
+        domain: Source
+        range: string
+      scope_key:
+        slot_uri: https://example.org/gjw/v0.2/Source.scope_key
+        title: has scope key
+        required: true
+        rank: 3
+        domain: Source
+        range: string
+      entry_resource:
+        slot_uri: https://example.org/gjw/v0.2/Source.entry_resource
+        title: has entry resource
+        rank: 4
+        domain: Source
+        range: Resource
+      associated_employer:
+        slot_uri: https://example.org/gjw/v0.2/Source.associated_employer
+        title: has associated employer
+        rank: 5
+        domain: Source
+        range: Employer
+  RecruitmentListing:
+    description: Stable source-scoped advert. Use the existing posting key. Native IDs are evidence for matching, subject to reuse.
+    rank: 3
+    attributes:
+      recruitment_listing_id:
+        slot_uri: https://example.org/gjw/v0.2/RecruitmentListing.recruitment_listing_id
+        title: has recruitment listing id
+        identifier: true
+        required: true
+        rank: 1
+        domain: RecruitmentListing
+        range: string
+      source:
+        slot_uri: https://example.org/gjw/v0.2/RecruitmentListing.source
+        title: has source
+        required: true
+        rank: 2
+        domain: RecruitmentListing
+        range: Source
+      native_key:
+        slot_uri: https://example.org/gjw/v0.2/RecruitmentListing.native_key
+        title: has native key
+        rank: 3
+        domain: RecruitmentListing
+        range: string
+  DocumentVersion:
+    description: One immutable source or derived representation. A locator must identify the representation it addresses.
+    rank: 4
+    attributes:
+      document_version_id:
+        slot_uri: https://example.org/gjw/v0.2/DocumentVersion.document_version_id
+        title: has document version id
+        identifier: true
+        required: true
+        rank: 1
+        domain: DocumentVersion
+        range: string
+      content_digest:
+        slot_uri: https://example.org/gjw/v0.2/DocumentVersion.content_digest
+        title: has content digest
+        required: true
+        rank: 2
+        domain: DocumentVersion
+        range: string
+      representation:
+        slot_uri: https://example.org/gjw/v0.2/DocumentVersion.representation
+        title: has representation
+        required: true
+        rank: 3
+        domain: DocumentVersion
+        range: string
+      derived_from:
+        slot_uri: https://example.org/gjw/v0.2/DocumentVersion.derived_from
+        title: has derived from
+        multivalued: true
+        rank: 4
+        domain: DocumentVersion
+        range: DocumentVersion
+      origin_capture:
+        slot_uri: https://example.org/gjw/v0.2/DocumentVersion.origin_capture
+        title: has origin capture
+        rank: 5
+        domain: DocumentVersion
+        range: CapturedRepresentation
+      payload:
+        slot_uri: https://example.org/gjw/v0.2/DocumentVersion.payload
+        title: has payload
+        rank: 6
+        domain: DocumentVersion
+        range: Payload
+      produced_by:
+        slot_uri: https://example.org/gjw/v0.2/DocumentVersion.produced_by
+        title: has produced by
+        rank: 7
+        domain: DocumentVersion
+        range: Execution
+  ListingVersion:
+    description: An immutable occurrence of advert content. Multiple observations may reuse this version.
+    rank: 5
+    attributes:
+      listing_version_id:
+        slot_uri: https://example.org/gjw/v0.2/ListingVersion.listing_version_id
+        title: has listing version id
+        identifier: true
+        required: true
+        rank: 1
+        domain: ListingVersion
+        range: string
+      listing:
+        slot_uri: https://example.org/gjw/v0.2/ListingVersion.listing
+        title: has listing
+        required: true
+        rank: 2
+        domain: ListingVersion
+        range: RecruitmentListing
+      documents:
+        slot_uri: https://example.org/gjw/v0.2/ListingVersion.documents
+        title: has documents
+        multivalued: true
+        rank: 3
+        domain: ListingVersion
+        range: DocumentVersion
+      title:
+        slot_uri: https://example.org/gjw/v0.2/ListingVersion.title
+        title: has title
+        rank: 4
+        domain: ListingVersion
+        range: string
+      advertised_url:
+        slot_uri: https://example.org/gjw/v0.2/ListingVersion.advertised_url
+        title: has advertised url
+        rank: 5
+        domain: ListingVersion
+        range: string
+      application_url:
+        slot_uri: https://example.org/gjw/v0.2/ListingVersion.application_url
+        title: has application url
+        rank: 6
+        domain: ListingVersion
+        range: string
+  RecruitmentProgramme:
+    description: Named programme across intakes. Its existence does not establish that applications are open.
+    rank: 6
+    attributes:
+      recruitment_programme_id:
+        slot_uri: https://example.org/gjw/v0.2/RecruitmentProgramme.recruitment_programme_id
+        title: has recruitment programme id
+        identifier: true
+        required: true
+        rank: 1
+        domain: RecruitmentProgramme
+        range: string
+      programme_name:
+        slot_uri: https://example.org/gjw/v0.2/RecruitmentProgramme.programme_name
+        title: has programme name
+        required: true
+        rank: 2
+        domain: RecruitmentProgramme
+        range: string
+  RecruitmentOpportunity:
+    description: Optional identity for a particular intake or role. Several openings can belong to it.
+    rank: 7
+    attributes:
+      recruitment_opportunity_id:
+        slot_uri: https://example.org/gjw/v0.2/RecruitmentOpportunity.recruitment_opportunity_id
+        title: has recruitment opportunity id
+        identifier: true
+        required: true
+        rank: 1
+        domain: RecruitmentOpportunity
+        range: string
+      label:
+        slot_uri: https://example.org/gjw/v0.2/RecruitmentOpportunity.label
+        title: has label
+        rank: 2
+        domain: RecruitmentOpportunity
+        range: string
+  Observation:
+    description: Per-listing visibility projection from scoped coverage and runs. A missing historical window remains unknown. Existing operational receipts provide the authority.
+    rank: 8
+    attributes:
+      observation_id:
+        slot_uri: https://example.org/gjw/v0.2/Observation.observation_id
+        title: has observation id
+        identifier: true
+        required: true
+        rank: 1
+        domain: Observation
+        range: string
+      listing:
+        slot_uri: https://example.org/gjw/v0.2/Observation.listing
+        title: has listing
+        required: true
+        rank: 2
+        domain: Observation
+        range: RecruitmentListing
+      window_ref:
+        slot_uri: https://example.org/gjw/v0.2/Observation.window_ref
+        title: has window ref
+        required: true
+        rank: 3
+        domain: Observation
+        range: string
+      run_ref:
+        slot_uri: https://example.org/gjw/v0.2/Observation.run_ref
+        title: has run ref
+        rank: 4
+        domain: Observation
+        range: AcquisitionRun
+      outcome:
+        slot_uri: https://example.org/gjw/v0.2/Observation.outcome
+        title: has outcome
+        required: true
+        rank: 5
+        domain: Observation
+        range: Visibility
+      coverage_ref:
+        slot_uri: https://example.org/gjw/v0.2/Observation.coverage_ref
+        title: has coverage ref
+        rank: 6
+        domain: Observation
+        range: CoverageAssessment
+      seen_version:
+        slot_uri: https://example.org/gjw/v0.2/Observation.seen_version
+        title: has seen version
+        rank: 7
+        domain: Observation
+        range: ListingVersion
+      observed_at:
+        slot_uri: https://example.org/gjw/v0.2/Observation.observed_at
+        title: has observed at
+        rank: 8
+        domain: Observation
+        range: datetime
+      recorded_at:
+        slot_uri: https://example.org/gjw/v0.2/Observation.recorded_at
+        title: has recorded at
+        required: true
+        rank: 9
+        domain: Observation
+        range: datetime
+  EvidenceLocator:
+    description: A field or a span on a particular immutable representation. A text span has a declared offset unit.
+    rank: 9
+    attributes:
+      evidence_locator_id:
+        slot_uri: https://example.org/gjw/v0.2/EvidenceLocator.evidence_locator_id
+        title: has evidence locator id
+        identifier: true
+        required: true
+        rank: 1
+        domain: EvidenceLocator
+        range: string
+      document:
+        slot_uri: https://example.org/gjw/v0.2/EvidenceLocator.document
+        title: has document
+        required: true
+        rank: 2
+        domain: EvidenceLocator
+        range: DocumentVersion
+      field_path:
+        slot_uri: https://example.org/gjw/v0.2/EvidenceLocator.field_path
+        title: has field path
+        rank: 3
+        domain: EvidenceLocator
+        range: string
+      exact_quote:
+        slot_uri: https://example.org/gjw/v0.2/EvidenceLocator.exact_quote
+        title: has exact quote
+        rank: 4
+        domain: EvidenceLocator
+        range: string
+      start_offset:
+        slot_uri: https://example.org/gjw/v0.2/EvidenceLocator.start_offset
+        title: has start offset
+        rank: 5
+        domain: EvidenceLocator
+        range: integer
+      end_offset:
+        slot_uri: https://example.org/gjw/v0.2/EvidenceLocator.end_offset
+        title: has end offset
+        rank: 6
+        domain: EvidenceLocator
+        range: integer
+      offset_unit:
+        slot_uri: https://example.org/gjw/v0.2/EvidenceLocator.offset_unit
+        title: has offset unit
+        rank: 7
+        domain: EvidenceLocator
+        range: string
+      block_ordinal:
+        slot_uri: https://example.org/gjw/v0.2/EvidenceLocator.block_ordinal
+        title: has block ordinal
+        rank: 8
+        domain: EvidenceLocator
+        range: integer
+      path_scheme:
+        slot_uri: https://example.org/gjw/v0.2/EvidenceLocator.path_scheme
+        title: has path scheme
+        rank: 9
+        domain: EvidenceLocator
+        range: string
+      source_locator:
+        slot_uri: https://example.org/gjw/v0.2/EvidenceLocator.source_locator
+        title: has source locator
+        rank: 10
+        domain: EvidenceLocator
+        range: EvidenceLocator
+  Transformation:
+    description: One version of a declared operation. Dependency declarations stay with its contract.
+    rank: 10
+    attributes:
+      transformation_id:
+        slot_uri: https://example.org/gjw/v0.2/Transformation.transformation_id
+        title: has transformation id
+        identifier: true
+        required: true
+        rank: 1
+        domain: Transformation
+        range: string
+      definition_key:
+        slot_uri: https://example.org/gjw/v0.2/Transformation.definition_key
+        title: has definition key
+        required: true
+        rank: 2
+        domain: Transformation
+        range: string
+      revision:
+        slot_uri: https://example.org/gjw/v0.2/Transformation.revision
+        title: has revision
+        required: true
+        rank: 3
+        domain: Transformation
+        range: string
+  Execution:
+    description: Actual run and inputs, including reference data versions. An execution may produce no assertions.
+    rank: 11
+    attributes:
+      execution_id:
+        slot_uri: https://example.org/gjw/v0.2/Execution.execution_id
+        title: has execution id
+        identifier: true
+        required: true
+        rank: 1
+        domain: Execution
+        range: string
+      operation:
+        slot_uri: https://example.org/gjw/v0.2/Execution.operation
+        title: has operation
+        required: true
+        rank: 2
+        domain: Execution
+        range: Transformation
+      executed_at:
+        slot_uri: https://example.org/gjw/v0.2/Execution.executed_at
+        title: has executed at
+        required: true
+        rank: 3
+        domain: Execution
+        range: datetime
+      input_documents:
+        slot_uri: https://example.org/gjw/v0.2/Execution.input_documents
+        title: has input documents
+        multivalued: true
+        rank: 4
+        domain: Execution
+        range: DocumentVersion
+      reference_versions:
+        slot_uri: https://example.org/gjw/v0.2/Execution.reference_versions
+        title: has reference versions
+        multivalued: true
+        rank: 5
+        domain: Execution
+        range: string
+      input_captures:
+        slot_uri: https://example.org/gjw/v0.2/Execution.input_captures
+        title: has input captures
+        multivalued: true
+        rank: 6
+        domain: Execution
+        range: CapturedRepresentation
+  Assertion:
+    description: Independently revisable reading about exactly one typed subject. A listing-version subject retains C1 semantics. Standalone employer, programme and opportunity claims do not automatically apply to constituent listings. Exactly one published typed detail.
+    rank: 12
+    attributes:
+      assertion_id:
+        slot_uri: https://example.org/gjw/v0.2/Assertion.assertion_id
+        title: has assertion id
+        identifier: true
+        required: true
+        rank: 1
+        domain: Assertion
+        range: string
+      about:
+        slot_uri: https://example.org/gjw/v0.2/Assertion.about
+        title: has about
+        rank: 2
+        domain: Assertion
+        range: ListingVersion
+      basis:
+        slot_uri: https://example.org/gjw/v0.2/Assertion.basis
+        title: has basis
+        required: true
+        rank: 3
+        domain: Assertion
+        range: EvidenceBasis
+      produced_by:
+        slot_uri: https://example.org/gjw/v0.2/Assertion.produced_by
+        title: has produced by
+        required: true
+        rank: 4
+        domain: Assertion
+        range: Execution
+      support:
+        slot_uri: https://example.org/gjw/v0.2/Assertion.support
+        title: has support
+        multivalued: true
+        rank: 5
+        domain: Assertion
+        range: EvidenceLocator
+      derived_from:
+        slot_uri: https://example.org/gjw/v0.2/Assertion.derived_from
+        title: has derived from
+        multivalued: true
+        rank: 6
+        domain: Assertion
+        range: Assertion
+      recorded_at:
+        slot_uri: https://example.org/gjw/v0.2/Assertion.recorded_at
+        title: has recorded at
+        required: true
+        rank: 7
+        domain: Assertion
+        range: datetime
+      effective_from:
+        slot_uri: https://example.org/gjw/v0.2/Assertion.effective_from
+        title: has effective from
+        rank: 8
+        domain: Assertion
+        range: datetime
+      effective_until:
+        slot_uri: https://example.org/gjw/v0.2/Assertion.effective_until
+        title: has effective until
+        rank: 9
+        domain: Assertion
+        range: datetime
+      record_order:
+        slot_uri: https://example.org/gjw/v0.2/Assertion.record_order
+        title: has record order
+        required: true
+        rank: 10
+        domain: Assertion
+        range: integer
+      scope_text:
+        slot_uri: https://example.org/gjw/v0.2/Assertion.scope_text
+        title: has scope text
+        rank: 11
+        domain: Assertion
+        range: string
+      supersedes:
+        slot_uri: https://example.org/gjw/v0.2/Assertion.supersedes
+        title: has supersedes
+        multivalued: true
+        rank: 12
+        domain: Assertion
+        range: Assertion
+      revision_reason:
+        slot_uri: https://example.org/gjw/v0.2/Assertion.revision_reason
+        title: has revision reason
+        rank: 13
+        domain: Assertion
+        range: string
+      about_employer:
+        slot_uri: https://example.org/gjw/v0.2/Assertion.about_employer
+        title: has about employer
+        rank: 14
+        domain: Assertion
+        range: Employer
+      about_programme:
+        slot_uri: https://example.org/gjw/v0.2/Assertion.about_programme
+        title: has about programme
+        rank: 15
+        domain: Assertion
+        range: RecruitmentProgramme
+      about_opportunity:
+        slot_uri: https://example.org/gjw/v0.2/Assertion.about_opportunity
+        title: has about opportunity
+        rank: 16
+        domain: Assertion
+        range: RecruitmentOpportunity
+  IdentityClaim:
+    description: A proposed or resolved link. One target per assertion. Independent targets can be revised separately.
+    rank: 13
+    attributes:
+      identity_claim_id:
+        slot_uri: https://example.org/gjw/v0.2/IdentityClaim.identity_claim_id
+        title: has identity claim id
+        identifier: true
+        required: true
+        rank: 1
+        domain: IdentityClaim
+        range: string
+      assertion:
+        slot_uri: https://example.org/gjw/v0.2/IdentityClaim.assertion
+        title: has assertion
+        required: true
+        rank: 2
+        domain: IdentityClaim
+        range: Assertion
+      status:
+        slot_uri: https://example.org/gjw/v0.2/IdentityClaim.status
+        title: has status
+        required: true
+        rank: 3
+        domain: IdentityClaim
+        range: Resolution
+      employer:
+        slot_uri: https://example.org/gjw/v0.2/IdentityClaim.employer
+        title: has employer
+        rank: 4
+        domain: IdentityClaim
+        range: Employer
+      opportunity:
+        slot_uri: https://example.org/gjw/v0.2/IdentityClaim.opportunity
+        title: has opportunity
+        rank: 5
+        domain: IdentityClaim
+        range: RecruitmentOpportunity
+      programme:
+        slot_uri: https://example.org/gjw/v0.2/IdentityClaim.programme
+        title: has programme
+        rank: 6
+        domain: IdentityClaim
+        range: RecruitmentProgramme
+  ProgrammeMembershipClaim:
+    description: Supported link of a particular opportunity to a named programme, with a listing-version or matching opportunity subject.
+    rank: 14
+    attributes:
+      programme_membership_claim_id:
+        slot_uri: https://example.org/gjw/v0.2/ProgrammeMembershipClaim.programme_membership_claim_id
+        title: has programme membership claim id
+        identifier: true
+        required: true
+        rank: 1
+        domain: ProgrammeMembershipClaim
+        range: string
+      assertion:
+        slot_uri: https://example.org/gjw/v0.2/ProgrammeMembershipClaim.assertion
+        title: has assertion
+        required: true
+        rank: 2
+        domain: ProgrammeMembershipClaim
+        range: Assertion
+      status:
+        slot_uri: https://example.org/gjw/v0.2/ProgrammeMembershipClaim.status
+        title: has status
+        required: true
+        rank: 3
+        domain: ProgrammeMembershipClaim
+        range: Resolution
+      opportunity:
+        slot_uri: https://example.org/gjw/v0.2/ProgrammeMembershipClaim.opportunity
+        title: has opportunity
+        required: true
+        rank: 4
+        domain: ProgrammeMembershipClaim
+        range: RecruitmentOpportunity
+      programme:
+        slot_uri: https://example.org/gjw/v0.2/ProgrammeMembershipClaim.programme
+        title: has programme
+        required: true
+        rank: 5
+        domain: ProgrammeMembershipClaim
+        range: RecruitmentProgramme
+  RoleClaim:
+    description: Classification, with optional external occupation identifier. An intake year is separate.
+    rank: 15
+    attributes:
+      role_claim_id:
+        slot_uri: https://example.org/gjw/v0.2/RoleClaim.role_claim_id
+        title: has role claim id
+        identifier: true
+        required: true
+        rank: 1
+        domain: RoleClaim
+        range: string
+      assertion:
+        slot_uri: https://example.org/gjw/v0.2/RoleClaim.assertion
+        title: has assertion
+        required: true
+        rank: 2
+        domain: RoleClaim
+        range: Assertion
+      kind:
+        slot_uri: https://example.org/gjw/v0.2/RoleClaim.kind
+        title: has kind
+        required: true
+        rank: 3
+        domain: RoleClaim
+        range: RoleKind
+      occupation_uri:
+        slot_uri: https://example.org/gjw/v0.2/RoleClaim.occupation_uri
+        title: has occupation uri
+        rank: 4
+        domain: RoleClaim
+        range: string
+  TimingClaim:
+    description: A source event, window or policy. Retain wording and precision. Never fill in missing calendar components.
+    rank: 16
+    attributes:
+      timing_claim_id:
+        slot_uri: https://example.org/gjw/v0.2/TimingClaim.timing_claim_id
+        title: has timing claim id
+        identifier: true
+        required: true
+        rank: 1
+        domain: TimingClaim
+        range: string
+      assertion:
+        slot_uri: https://example.org/gjw/v0.2/TimingClaim.assertion
+        title: has assertion
+        required: true
+        rank: 2
+        domain: TimingClaim
+        range: Assertion
+      kind:
+        slot_uri: https://example.org/gjw/v0.2/TimingClaim.kind
+        title: has kind
+        required: true
+        rank: 3
+        domain: TimingClaim
+        range: TimingKind
+      wording:
+        slot_uri: https://example.org/gjw/v0.2/TimingClaim.wording
+        title: has wording
+        required: true
+        rank: 4
+        domain: TimingClaim
+        range: string
+      earliest:
+        slot_uri: https://example.org/gjw/v0.2/TimingClaim.earliest
+        title: has earliest
+        rank: 5
+        domain: TimingClaim
+        range: date
+      latest:
+        slot_uri: https://example.org/gjw/v0.2/TimingClaim.latest
+        title: has latest
+        rank: 6
+        domain: TimingClaim
+        range: date
+      precision_label:
+        slot_uri: https://example.org/gjw/v0.2/TimingClaim.precision_label
+        title: has precision label
+        rank: 7
+        domain: TimingClaim
+        range: string
+      instant:
+        slot_uri: https://example.org/gjw/v0.2/TimingClaim.instant
+        title: has instant
+        rank: 8
+        domain: TimingClaim
+        range: datetime
+      zone_name:
+        slot_uri: https://example.org/gjw/v0.2/TimingClaim.zone_name
+        title: has zone name
+        rank: 9
+        domain: TimingClaim
+        range: string
+      normalised_value:
+        slot_uri: https://example.org/gjw/v0.2/TimingClaim.normalised_value
+        title: has normalised value
+        rank: 10
+        domain: TimingClaim
+        range: string
+  LocationClaim:
+    description: Meaning of a location in context. A company office need not be offered.
+    rank: 17
+    attributes:
+      location_claim_id:
+        slot_uri: https://example.org/gjw/v0.2/LocationClaim.location_claim_id
+        title: has location claim id
+        identifier: true
+        required: true
+        rank: 1
+        domain: LocationClaim
+        range: string
+      assertion:
+        slot_uri: https://example.org/gjw/v0.2/LocationClaim.assertion
+        title: has assertion
+        required: true
+        rank: 2
+        domain: LocationClaim
+        range: Assertion
+      place:
+        slot_uri: https://example.org/gjw/v0.2/LocationClaim.place
+        title: has place
+        required: true
+        rank: 3
+        domain: LocationClaim
+        range: string
+      role:
+        slot_uri: https://example.org/gjw/v0.2/LocationClaim.role
+        title: has role
+        required: true
+        rank: 4
+        domain: LocationClaim
+        range: PlaceRole
+      working_pattern:
+        slot_uri: https://example.org/gjw/v0.2/LocationClaim.working_pattern
+        title: has working pattern
+        rank: 5
+        domain: LocationClaim
+        range: string
+  QualificationClaim:
+    description: A single contextualised pathway. Alternatives share a group only when supported. A background need not imply a degree.
+    rank: 18
+    attributes:
+      qualification_claim_id:
+        slot_uri: https://example.org/gjw/v0.2/QualificationClaim.qualification_claim_id
+        title: has qualification claim id
+        identifier: true
+        required: true
+        rank: 1
+        domain: QualificationClaim
+        range: string
+      assertion:
+        slot_uri: https://example.org/gjw/v0.2/QualificationClaim.assertion
+        title: has assertion
+        required: true
+        rank: 2
+        domain: QualificationClaim
+        range: Assertion
+      modality:
+        slot_uri: https://example.org/gjw/v0.2/QualificationClaim.modality
+        title: has modality
+        required: true
+        rank: 3
+        domain: QualificationClaim
+        range: Modality
+      wording:
+        slot_uri: https://example.org/gjw/v0.2/QualificationClaim.wording
+        title: has wording
+        required: true
+        rank: 4
+        domain: QualificationClaim
+        range: string
+      degree_level:
+        slot_uri: https://example.org/gjw/v0.2/QualificationClaim.degree_level
+        title: has degree level
+        rank: 5
+        domain: QualificationClaim
+        range: string
+      grade_comparator:
+        slot_uri: https://example.org/gjw/v0.2/QualificationClaim.grade_comparator
+        title: has grade comparator
+        rank: 6
+        domain: QualificationClaim
+        range: string
+      classification_code:
+        slot_uri: https://example.org/gjw/v0.2/QualificationClaim.classification_code
+        title: has classification code
+        rank: 7
+        domain: QualificationClaim
+        range: string
+      education_system:
+        slot_uri: https://example.org/gjw/v0.2/QualificationClaim.education_system
+        title: has education system
+        rank: 8
+        domain: QualificationClaim
+        range: string
+      subjects:
+        slot_uri: https://example.org/gjw/v0.2/QualificationClaim.subjects
+        title: has subjects
+        multivalued: true
+        rank: 9
+        domain: QualificationClaim
+        range: string
+      related_subjects:
+        slot_uri: https://example.org/gjw/v0.2/QualificationClaim.related_subjects
+        title: has related subjects
+        rank: 10
+        domain: QualificationClaim
+        range: boolean
+      enrolment_condition:
+        slot_uri: https://example.org/gjw/v0.2/QualificationClaim.enrolment_condition
+        title: has enrolment condition
+        rank: 11
+        domain: QualificationClaim
+        range: string
+      pathway_group:
+        slot_uri: https://example.org/gjw/v0.2/QualificationClaim.pathway_group
+        title: has pathway group
+        rank: 12
+        domain: QualificationClaim
+        range: string
+      alternative_text:
+        slot_uri: https://example.org/gjw/v0.2/QualificationClaim.alternative_text
+        title: has alternative text
+        rank: 13
+        domain: QualificationClaim
+        range: string
+      condition_text:
+        slot_uri: https://example.org/gjw/v0.2/QualificationClaim.condition_text
+        title: has condition text
+        rank: 14
+        domain: QualificationClaim
+        range: string
+  CompensationClaim:
+    description: One advertised component and period within its stated scope. Preserve the original wording.
+    rank: 19
+    attributes:
+      compensation_claim_id:
+        slot_uri: https://example.org/gjw/v0.2/CompensationClaim.compensation_claim_id
+        title: has compensation claim id
+        identifier: true
+        required: true
+        rank: 1
+        domain: CompensationClaim
+        range: string
+      assertion:
+        slot_uri: https://example.org/gjw/v0.2/CompensationClaim.assertion
+        title: has assertion
+        required: true
+        rank: 2
+        domain: CompensationClaim
+        range: Assertion
+      component:
+        slot_uri: https://example.org/gjw/v0.2/CompensationClaim.component
+        title: has component
+        required: true
+        rank: 3
+        domain: CompensationClaim
+        range: PayComponent
+      wording:
+        slot_uri: https://example.org/gjw/v0.2/CompensationClaim.wording
+        title: has wording
+        required: true
+        rank: 4
+        domain: CompensationClaim
+        range: string
+      lower_amount:
+        slot_uri: https://example.org/gjw/v0.2/CompensationClaim.lower_amount
+        title: has lower amount
+        rank: 5
+        domain: CompensationClaim
+        range: decimal
+      upper_amount:
+        slot_uri: https://example.org/gjw/v0.2/CompensationClaim.upper_amount
+        title: has upper amount
+        rank: 6
+        domain: CompensationClaim
+        range: decimal
+      currency:
+        slot_uri: https://example.org/gjw/v0.2/CompensationClaim.currency
+        title: has currency
+        rank: 7
+        domain: CompensationClaim
+        range: string
+      period:
+        slot_uri: https://example.org/gjw/v0.2/CompensationClaim.period
+        title: has period
+        rank: 8
+        domain: CompensationClaim
+        range: string
+  ConditionClaim:
+    description: A scoped condition or process clause. Preserve alternative and exception language.
+    rank: 20
+    attributes:
+      condition_claim_id:
+        slot_uri: https://example.org/gjw/v0.2/ConditionClaim.condition_claim_id
+        title: has condition claim id
+        identifier: true
+        required: true
+        rank: 1
+        domain: ConditionClaim
+        range: string
+      assertion:
+        slot_uri: https://example.org/gjw/v0.2/ConditionClaim.assertion
+        title: has assertion
+        required: true
+        rank: 2
+        domain: ConditionClaim
+        range: Assertion
+      kind:
+        slot_uri: https://example.org/gjw/v0.2/ConditionClaim.kind
+        title: has kind
+        required: true
+        rank: 3
+        domain: ConditionClaim
+        range: ConditionKind
+      modality:
+        slot_uri: https://example.org/gjw/v0.2/ConditionClaim.modality
+        title: has modality
+        required: true
+        rank: 4
+        domain: ConditionClaim
+        range: Modality
+      wording:
+        slot_uri: https://example.org/gjw/v0.2/ConditionClaim.wording
+        title: has wording
+        required: true
+        rank: 5
+        domain: ConditionClaim
+        range: string
+  Resource:
+    description: Individually addressable resource. A link may identify a resource before any source is verified.
+    rank: 21
+    attributes:
+      resource_id:
+        slot_uri: https://example.org/gjw/v0.2/Resource.resource_id
+        title: has resource id
+        identifier: true
+        required: true
+        rank: 1
+        domain: Resource
+        range: string
+      uri:
+        slot_uri: https://example.org/gjw/v0.2/Resource.uri
+        title: has uri
+        required: true
+        rank: 2
+        domain: Resource
+        range: string
+      resource_kind:
+        slot_uri: https://example.org/gjw/v0.2/Resource.resource_kind
+        title: has resource kind
+        rank: 3
+        domain: Resource
+        range: string
+  AcquisitionPlan:
+    description: Versioned acquisition policy over one source, resource or employer. Scope definition and schedule specification are versioned configuration, not a new policy language.
+    rank: 22
+    attributes:
+      acquisition_plan_id:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionPlan.acquisition_plan_id
+        title: has acquisition plan id
+        identifier: true
+        required: true
+        rank: 1
+        domain: AcquisitionPlan
+        range: string
+      plan_key:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionPlan.plan_key
+        title: has plan key
+        required: true
+        rank: 2
+        domain: AcquisitionPlan
+        range: string
+      revision:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionPlan.revision
+        title: has revision
+        required: true
+        rank: 3
+        domain: AcquisitionPlan
+        range: string
+      mode:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionPlan.mode
+        title: has mode
+        required: true
+        rank: 4
+        domain: AcquisitionPlan
+        range: AcquisitionMode
+      source:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionPlan.source
+        title: has source
+        rank: 5
+        domain: AcquisitionPlan
+        range: Source
+      resource:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionPlan.resource
+        title: has resource
+        rank: 6
+        domain: AcquisitionPlan
+        range: Resource
+      employer:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionPlan.employer
+        title: has employer
+        rank: 7
+        domain: AcquisitionPlan
+        range: Employer
+      scope_key:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionPlan.scope_key
+        title: has scope key
+        required: true
+        rank: 8
+        domain: AcquisitionPlan
+        range: string
+      scope_definition:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionPlan.scope_definition
+        title: has scope definition
+        required: true
+        rank: 9
+        domain: AcquisitionPlan
+        range: string
+      contract_revision:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionPlan.contract_revision
+        title: has contract revision
+        required: true
+        rank: 10
+        domain: AcquisitionPlan
+        range: string
+      schedule_spec:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionPlan.schedule_spec
+        title: has schedule spec
+        rank: 11
+        domain: AcquisitionPlan
+        range: string
+      cadence_seconds:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionPlan.cadence_seconds
+        title: has cadence seconds
+        rank: 12
+        domain: AcquisitionPlan
+        range: integer
+      peak_cadence_seconds:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionPlan.peak_cadence_seconds
+        title: has peak cadence seconds
+        rank: 13
+        domain: AcquisitionPlan
+        range: integer
+      request_limit:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionPlan.request_limit
+        title: has request limit
+        rank: 14
+        domain: AcquisitionPlan
+        range: integer
+      byte_limit:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionPlan.byte_limit
+        title: has byte limit
+        rank: 15
+        domain: AcquisitionPlan
+        range: integer
+      time_limit_ms:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionPlan.time_limit_ms
+        title: has time limit ms
+        rank: 16
+        domain: AcquisitionPlan
+        range: integer
+      decision_budget_usd:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionPlan.decision_budget_usd
+        title: has decision budget usd
+        rank: 17
+        domain: AcquisitionPlan
+        range: decimal
+  AcquisitionDecision:
+    description: Recorded selection or deferral of scheduled work or a link in an investigation. Retain the policy, eligible candidates or reproducible reference, and available resource bounds.
+    rank: 23
+    attributes:
+      acquisition_decision_id:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionDecision.acquisition_decision_id
+        title: has acquisition decision id
+        identifier: true
+        required: true
+        rank: 1
+        domain: AcquisitionDecision
+        range: string
+      plan:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionDecision.plan
+        title: has plan
+        required: true
+        rank: 2
+        domain: AcquisitionDecision
+        range: AcquisitionPlan
+      kind:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionDecision.kind
+        title: has kind
+        required: true
+        rank: 3
+        domain: AcquisitionDecision
+        range: AcquisitionDecisionKind
+      outcome:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionDecision.outcome
+        title: has outcome
+        required: true
+        rank: 4
+        domain: AcquisitionDecision
+        range: AcquisitionDecisionOutcome
+      within_run:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionDecision.within_run
+        title: has within run
+        rank: 5
+        domain: AcquisitionDecision
+        range: AcquisitionRun
+      chosen_link:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionDecision.chosen_link
+        title: has chosen link
+        rank: 6
+        domain: AcquisitionDecision
+        range: LinkOccurrence
+      eligible_candidates_ref:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionDecision.eligible_candidates_ref
+        title: has eligible candidates ref
+        rank: 7
+        domain: AcquisitionDecision
+        range: string
+      reason:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionDecision.reason
+        title: has reason
+        required: true
+        rank: 8
+        domain: AcquisitionDecision
+        range: string
+      policy_parameters:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionDecision.policy_parameters
+        title: has policy parameters
+        rank: 9
+        domain: AcquisitionDecision
+        range: string
+      remaining_requests:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionDecision.remaining_requests
+        title: has remaining requests
+        rank: 10
+        domain: AcquisitionDecision
+        range: integer
+      remaining_bytes:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionDecision.remaining_bytes
+        title: has remaining bytes
+        rank: 11
+        domain: AcquisitionDecision
+        range: integer
+      selection_probability:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionDecision.selection_probability
+        title: has selection probability
+        rank: 12
+        domain: AcquisitionDecision
+        range: decimal
+      decided_at:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionDecision.decided_at
+        title: has decided at
+        required: true
+        rank: 13
+        domain: AcquisitionDecision
+        range: datetime
+      recorded_at:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionDecision.recorded_at
+        title: has recorded at
+        required: true
+        rank: 14
+        domain: AcquisitionDecision
+        range: datetime
+      scheduled_for:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionDecision.scheduled_for
+        title: has scheduled for
+        rank: 15
+        domain: AcquisitionDecision
+        range: datetime
+  AcquisitionRun:
+    description: Registered execution of one plan revision; terminal execution and publication status are separate. Preserve existing run registration, ordering and publication authority.
+    rank: 24
+    attributes:
+      acquisition_run_id:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionRun.acquisition_run_id
+        title: has acquisition run id
+        identifier: true
+        required: true
+        rank: 1
+        domain: AcquisitionRun
+        range: string
+      plan:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionRun.plan
+        title: has plan
+        required: true
+        rank: 2
+        domain: AcquisitionRun
+        range: AcquisitionPlan
+      scheduled_by:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionRun.scheduled_by
+        title: has scheduled by
+        rank: 3
+        domain: AcquisitionRun
+        range: AcquisitionDecision
+      scope_key:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionRun.scope_key
+        title: has scope key
+        required: true
+        rank: 4
+        domain: AcquisitionRun
+        range: string
+      scope_definition:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionRun.scope_definition
+        title: has scope definition
+        required: true
+        rank: 5
+        domain: AcquisitionRun
+        range: string
+      run_order:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionRun.run_order
+        title: has run order
+        rank: 6
+        domain: AcquisitionRun
+        range: integer
+      status:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionRun.status
+        title: has status
+        required: true
+        rank: 7
+        domain: AcquisitionRun
+        range: AcquisitionRunStatus
+      publication_status:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionRun.publication_status
+        title: has publication status
+        required: true
+        rank: 8
+        domain: AcquisitionRun
+        range: PublicationStatus
+      registered_at:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionRun.registered_at
+        title: has registered at
+        required: true
+        rank: 9
+        domain: AcquisitionRun
+        range: datetime
+      started_at:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionRun.started_at
+        title: has started at
+        rank: 10
+        domain: AcquisitionRun
+        range: datetime
+      finished_at:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionRun.finished_at
+        title: has finished at
+        rank: 11
+        domain: AcquisitionRun
+        range: datetime
+      result_recorded_at:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionRun.result_recorded_at
+        title: has result recorded at
+        rank: 12
+        domain: AcquisitionRun
+        range: datetime
+      termination_reason:
+        slot_uri: https://example.org/gjw/v0.2/AcquisitionRun.termination_reason
+        title: has termination reason
+        rank: 13
+        domain: AcquisitionRun
+        range: string
+  FetchAttempt:
+    description: One network attempt reservation. Reserved and dispatched timestamps distinguish conservative accounting from known sends. A response or failure may yield no usable capture.
+    rank: 25
+    attributes:
+      fetch_attempt_id:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.fetch_attempt_id
+        title: has fetch attempt id
+        identifier: true
+        required: true
+        rank: 1
+        domain: FetchAttempt
+        range: string
+      run:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.run
+        title: has run
+        required: true
+        rank: 2
+        domain: FetchAttempt
+        range: AcquisitionRun
+      resource:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.resource
+        title: has resource
+        required: true
+        rank: 3
+        domain: FetchAttempt
+        range: Resource
+      decision:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.decision
+        title: has decision
+        rank: 4
+        domain: FetchAttempt
+        range: AcquisitionDecision
+      parent_attempt:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.parent_attempt
+        title: has parent attempt
+        rank: 5
+        domain: FetchAttempt
+        range: FetchAttempt
+      parent_relation:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.parent_relation
+        title: has parent relation
+        rank: 6
+        domain: FetchAttempt
+        range: string
+      purpose:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.purpose
+        title: has purpose
+        required: true
+        rank: 7
+        domain: FetchAttempt
+        range: string
+      method:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.method
+        title: has method
+        required: true
+        rank: 8
+        domain: FetchAttempt
+        range: string
+      requested_uri:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.requested_uri
+        title: has requested uri
+        required: true
+        rank: 9
+        domain: FetchAttempt
+        range: string
+      final_uri:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.final_uri
+        title: has final uri
+        rank: 10
+        domain: FetchAttempt
+        range: string
+      request_metadata:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.request_metadata
+        title: has request metadata
+        rank: 11
+        domain: FetchAttempt
+        range: string
+      response_metadata:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.response_metadata
+        title: has response metadata
+        rank: 12
+        domain: FetchAttempt
+        range: string
+      variant_key:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.variant_key
+        title: has variant key
+        rank: 13
+        domain: FetchAttempt
+        range: string
+      outcome:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.outcome
+        title: has outcome
+        required: true
+        rank: 14
+        domain: FetchAttempt
+        range: FetchOutcome
+      status_code:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.status_code
+        title: has status code
+        rank: 15
+        domain: FetchAttempt
+        range: integer
+      bytes_received:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.bytes_received
+        title: has bytes received
+        rank: 16
+        domain: FetchAttempt
+        range: integer
+      reserved_at:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.reserved_at
+        title: has reserved at
+        required: true
+        rank: 17
+        domain: FetchAttempt
+        range: datetime
+      dispatched_at:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.dispatched_at
+        title: has dispatched at
+        rank: 18
+        domain: FetchAttempt
+        range: datetime
+      finished_at:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.finished_at
+        title: has finished at
+        rank: 19
+        domain: FetchAttempt
+        range: datetime
+      result_recorded_at:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.result_recorded_at
+        title: has result recorded at
+        rank: 20
+        domain: FetchAttempt
+        range: datetime
+      failure_reason:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.failure_reason
+        title: has failure reason
+        rank: 21
+        domain: FetchAttempt
+        range: string
+      revalidated_representation:
+        slot_uri: https://example.org/gjw/v0.2/FetchAttempt.revalidated_representation
+        title: has revalidated representation
+        rank: 22
+        domain: FetchAttempt
+        range: CapturedRepresentation
+  Payload:
+    description: Immutable bounded stored byte sequence. Identifier is the lowercase hex SHA-256 of the stored representation bytes. Physical bytea storage is a reviewed SQL supplement.
+    rank: 26
+    attributes:
+      sha256:
+        slot_uri: https://example.org/gjw/v0.2/Payload.sha256
+        title: has sha256
+        identifier: true
+        required: true
+        rank: 1
+        domain: Payload
+        range: string
+      byte_length:
+        slot_uri: https://example.org/gjw/v0.2/Payload.byte_length
+        title: has byte length
+        required: true
+        rank: 2
+        domain: Payload
+        range: integer
+  CapturedRepresentation:
+    description: HTTP body or rendered DOM retained in the acquisition layer. Partial bodies are distinct; a 304 receipt references the earlier representation through FetchAttempt.
+    rank: 27
+    attributes:
+      captured_representation_id:
+        slot_uri: https://example.org/gjw/v0.2/CapturedRepresentation.captured_representation_id
+        title: has captured representation id
+        identifier: true
+        required: true
+        rank: 1
+        domain: CapturedRepresentation
+        range: string
+      run:
+        slot_uri: https://example.org/gjw/v0.2/CapturedRepresentation.run
+        title: has run
+        required: true
+        rank: 2
+        domain: CapturedRepresentation
+        range: AcquisitionRun
+      resource:
+        slot_uri: https://example.org/gjw/v0.2/CapturedRepresentation.resource
+        title: has resource
+        required: true
+        rank: 3
+        domain: CapturedRepresentation
+        range: Resource
+      origin_attempt:
+        slot_uri: https://example.org/gjw/v0.2/CapturedRepresentation.origin_attempt
+        title: has origin attempt
+        rank: 4
+        domain: CapturedRepresentation
+        range: FetchAttempt
+      payload:
+        slot_uri: https://example.org/gjw/v0.2/CapturedRepresentation.payload
+        title: has payload
+        required: true
+        rank: 5
+        domain: CapturedRepresentation
+        range: Payload
+      kind:
+        slot_uri: https://example.org/gjw/v0.2/CapturedRepresentation.kind
+        title: has kind
+        required: true
+        rank: 6
+        domain: CapturedRepresentation
+        range: CaptureKind
+      completeness:
+        slot_uri: https://example.org/gjw/v0.2/CapturedRepresentation.completeness
+        title: has completeness
+        required: true
+        rank: 7
+        domain: CapturedRepresentation
+        range: CaptureCompleteness
+      media_type:
+        slot_uri: https://example.org/gjw/v0.2/CapturedRepresentation.media_type
+        title: has media type
+        rank: 8
+        domain: CapturedRepresentation
+        range: string
+      charset:
+        slot_uri: https://example.org/gjw/v0.2/CapturedRepresentation.charset
+        title: has charset
+        rank: 9
+        domain: CapturedRepresentation
+        range: string
+      content_encoding:
+        slot_uri: https://example.org/gjw/v0.2/CapturedRepresentation.content_encoding
+        title: has content encoding
+        rank: 10
+        domain: CapturedRepresentation
+        range: string
+      variant_key:
+        slot_uri: https://example.org/gjw/v0.2/CapturedRepresentation.variant_key
+        title: has variant key
+        rank: 11
+        domain: CapturedRepresentation
+        range: string
+      etag:
+        slot_uri: https://example.org/gjw/v0.2/CapturedRepresentation.etag
+        title: has etag
+        rank: 12
+        domain: CapturedRepresentation
+        range: string
+      last_modified:
+        slot_uri: https://example.org/gjw/v0.2/CapturedRepresentation.last_modified
+        title: has last modified
+        rank: 13
+        domain: CapturedRepresentation
+        range: string
+      capture_metadata:
+        slot_uri: https://example.org/gjw/v0.2/CapturedRepresentation.capture_metadata
+        title: has capture metadata
+        rank: 14
+        domain: CapturedRepresentation
+        range: string
+      produced_by:
+        slot_uri: https://example.org/gjw/v0.2/CapturedRepresentation.produced_by
+        title: has produced by
+        rank: 15
+        domain: CapturedRepresentation
+        range: Execution
+      captured_at:
+        slot_uri: https://example.org/gjw/v0.2/CapturedRepresentation.captured_at
+        title: has captured at
+        required: true
+        rank: 16
+        domain: CapturedRepresentation
+        range: datetime
+      recorded_at:
+        slot_uri: https://example.org/gjw/v0.2/CapturedRepresentation.recorded_at
+        title: has recorded at
+        required: true
+        rank: 17
+        domain: CapturedRepresentation
+        range: datetime
+  CoverageAssessment:
+    description: Evidence-backed determination of coverage for a run and explicitly defined scope. Counts are optional where unknown. Absence entitlement is a deterministic scoped conclusion, separate from publication.
+    rank: 28
+    attributes:
+      coverage_assessment_id:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.coverage_assessment_id
+        title: has coverage assessment id
+        identifier: true
+        required: true
+        rank: 1
+        domain: CoverageAssessment
+        range: string
+      run:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.run
+        title: has run
+        required: true
+        rank: 2
+        domain: CoverageAssessment
+        range: AcquisitionRun
+      source:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.source
+        title: has source
+        rank: 3
+        domain: CoverageAssessment
+        range: Source
+      scope_key:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.scope_key
+        title: has scope key
+        required: true
+        rank: 4
+        domain: CoverageAssessment
+        range: string
+      scope_definition:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.scope_definition
+        title: has scope definition
+        required: true
+        rank: 5
+        domain: CoverageAssessment
+        range: string
+      contract_revision:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.contract_revision
+        title: has contract revision
+        required: true
+        rank: 6
+        domain: CoverageAssessment
+        range: string
+      capture_validity:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.capture_validity
+        title: has capture validity
+        required: true
+        rank: 7
+        domain: CoverageAssessment
+        range: CaptureValidity
+      enumeration:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.enumeration
+        title: has enumeration
+        required: true
+        rank: 8
+        domain: CoverageAssessment
+        range: EnumerationStatus
+      absence_safe:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.absence_safe
+        title: has absence safe
+        required: true
+        rank: 9
+        domain: CoverageAssessment
+        range: boolean
+      expected_members:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.expected_members
+        title: has expected members
+        rank: 10
+        domain: CoverageAssessment
+        range: integer
+      enumerated_members:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.enumerated_members
+        title: has enumerated members
+        rank: 11
+        domain: CoverageAssessment
+        range: integer
+      captured_members:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.captured_members
+        title: has captured members
+        rank: 12
+        domain: CoverageAssessment
+        range: integer
+      valid_members:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.valid_members
+        title: has valid members
+        rank: 13
+        domain: CoverageAssessment
+        range: integer
+      skipped_members:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.skipped_members
+        title: has skipped members
+        rank: 14
+        domain: CoverageAssessment
+        range: integer
+      failed_members:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.failed_members
+        title: has failed members
+        rank: 15
+        domain: CoverageAssessment
+        range: integer
+      provider_details:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.provider_details
+        title: has provider details
+        rank: 16
+        domain: CoverageAssessment
+        range: string
+      basis:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.basis
+        title: has basis
+        required: true
+        rank: 17
+        domain: CoverageAssessment
+        range: string
+      evidence_captures:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.evidence_captures
+        title: has evidence captures
+        multivalued: true
+        rank: 18
+        domain: CoverageAssessment
+        range: CapturedRepresentation
+      evidence_attempts:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.evidence_attempts
+        title: has evidence attempts
+        multivalued: true
+        rank: 19
+        domain: CoverageAssessment
+        range: FetchAttempt
+      supersedes:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.supersedes
+        title: has supersedes
+        rank: 20
+        domain: CoverageAssessment
+        range: CoverageAssessment
+      assessed_at:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.assessed_at
+        title: has assessed at
+        required: true
+        rank: 21
+        domain: CoverageAssessment
+        range: datetime
+      recorded_at:
+        slot_uri: https://example.org/gjw/v0.2/CoverageAssessment.recorded_at
+        title: has recorded at
+        required: true
+        rank: 22
+        domain: CoverageAssessment
+        range: datetime
+  LinkOccurrence:
+    description: An observed link within one immutable document. Repeated occurrences of the same destination remain identifiable.
+    rank: 29
+    attributes:
+      link_occurrence_id:
+        slot_uri: https://example.org/gjw/v0.2/LinkOccurrence.link_occurrence_id
+        title: has link occurrence id
+        identifier: true
+        required: true
+        rank: 1
+        domain: LinkOccurrence
+        range: string
+      document:
+        slot_uri: https://example.org/gjw/v0.2/LinkOccurrence.document
+        title: has document
+        required: true
+        rank: 2
+        domain: LinkOccurrence
+        range: DocumentVersion
+      locator:
+        slot_uri: https://example.org/gjw/v0.2/LinkOccurrence.locator
+        title: has locator
+        required: true
+        rank: 3
+        domain: LinkOccurrence
+        range: EvidenceLocator
+      destination:
+        slot_uri: https://example.org/gjw/v0.2/LinkOccurrence.destination
+        title: has destination
+        required: true
+        rank: 4
+        domain: LinkOccurrence
+        range: Resource
+      href:
+        slot_uri: https://example.org/gjw/v0.2/LinkOccurrence.href
+        title: has href
+        required: true
+        rank: 5
+        domain: LinkOccurrence
+        range: string
+      anchor_text:
+        slot_uri: https://example.org/gjw/v0.2/LinkOccurrence.anchor_text
+        title: has anchor text
+        rank: 6
+        domain: LinkOccurrence
+        range: string
+      ordinal:
+        slot_uri: https://example.org/gjw/v0.2/LinkOccurrence.ordinal
+        title: has ordinal
+        required: true
+        rank: 7
+        domain: LinkOccurrence
+        range: integer
+  DiscoveryOutcome:
+    description: Versioned supported discovery interpretation; never treats an unvisited target, budget exhaustion or absence of findings as a negative label.
+    rank: 30
+    attributes:
+      discovery_outcome_id:
+        slot_uri: https://example.org/gjw/v0.2/DiscoveryOutcome.discovery_outcome_id
+        title: has discovery outcome id
+        identifier: true
+        required: true
+        rank: 1
+        domain: DiscoveryOutcome
+        range: string
+      run:
+        slot_uri: https://example.org/gjw/v0.2/DiscoveryOutcome.run
+        title: has run
+        required: true
+        rank: 2
+        domain: DiscoveryOutcome
+        range: AcquisitionRun
+      resource:
+        slot_uri: https://example.org/gjw/v0.2/DiscoveryOutcome.resource
+        title: has resource
+        required: true
+        rank: 3
+        domain: DiscoveryOutcome
+        range: Resource
+      decision:
+        slot_uri: https://example.org/gjw/v0.2/DiscoveryOutcome.decision
+        title: has decision
+        rank: 4
+        domain: DiscoveryOutcome
+        range: AcquisitionDecision
+      kind:
+        slot_uri: https://example.org/gjw/v0.2/DiscoveryOutcome.kind
+        title: has kind
+        required: true
+        rank: 5
+        domain: DiscoveryOutcome
+        range: DiscoveryKind
+      status:
+        slot_uri: https://example.org/gjw/v0.2/DiscoveryOutcome.status
+        title: has status
+        required: true
+        rank: 6
+        domain: DiscoveryOutcome
+        range: Resolution
+      source:
+        slot_uri: https://example.org/gjw/v0.2/DiscoveryOutcome.source
+        title: has source
+        rank: 7
+        domain: DiscoveryOutcome
+        range: Source
+      listing:
+        slot_uri: https://example.org/gjw/v0.2/DiscoveryOutcome.listing
+        title: has listing
+        rank: 8
+        domain: DiscoveryOutcome
+        range: RecruitmentListing
+      opportunity:
+        slot_uri: https://example.org/gjw/v0.2/DiscoveryOutcome.opportunity
+        title: has opportunity
+        rank: 9
+        domain: DiscoveryOutcome
+        range: RecruitmentOpportunity
+      support:
+        slot_uri: https://example.org/gjw/v0.2/DiscoveryOutcome.support
+        title: has support
+        multivalued: true
+        rank: 10
+        domain: DiscoveryOutcome
+        range: EvidenceLocator
+      produced_by:
+        slot_uri: https://example.org/gjw/v0.2/DiscoveryOutcome.produced_by
+        title: has produced by
+        required: true
+        rank: 11
+        domain: DiscoveryOutcome
+        range: Execution
+      supersedes:
+        slot_uri: https://example.org/gjw/v0.2/DiscoveryOutcome.supersedes
+        title: has supersedes
+        rank: 12
+        domain: DiscoveryOutcome
+        range: DiscoveryOutcome
+      recorded_at:
+        slot_uri: https://example.org/gjw/v0.2/DiscoveryOutcome.recorded_at
+        title: has recorded at
+        required: true
+        rank: 13
+        domain: DiscoveryOutcome
+        range: datetime
+enums:
+  Modality:
+    rank: 1
+    permissible_values:
+      required:
+      preferred:
+      accepted:
+      explicitly_waived:
+      unresolved:
+  EvidenceBasis:
+    rank: 2
+    permissible_values:
+      source_statement:
+      system_interpretation:
+      human_correction:
+  Resolution:
+    rank: 3
+    permissible_values:
+      candidate:
+      accepted:
+      disputed:
+      rejected:
+  TimingKind:
+    rank: 4
+    permissible_values:
+      published:
+      opens:
+      closes:
+      valid_through:
+      employment_start:
+      graduation_window:
+      intake:
+      rolling:
+      no_fixed_deadline:
+      early_close_may_apply:
+      applications_open:
+      applications_closed:
+  PlaceRole:
+    rank: 5
+    permissible_values:
+      offered:
+      possible_placement:
+      remote_residency:
+      office_mention:
+  PayComponent:
+    rank: 6
+    permissible_values:
+      base:
+      bonus:
+      equity:
+      allowance:
+      other:
+  Visibility:
+    rank: 7
+    permissible_values:
+      seen:
+      absent_in_scope:
+      inadequate_coverage:
+      unchecked:
+  RoleKind:
+    rank: 8
+    permissible_values:
+      graduate_scheme:
+      graduate_role:
+      entry_level:
+      internship:
+      placement:
+      expression_of_interest:
+      other:
+  ConditionKind:
+    rank: 9
+    permissible_values:
+      experience:
+      sponsorship:
+      work_authorisation:
+      citizenship:
+      clearance:
+      application_step:
+      employment_type:
+      programme_duration:
+  AcquisitionMode:
+    rank: 10
+    permissible_values:
+      enumeration:
+      monitoring:
+      exploration:
+  AcquisitionDecisionKind:
+    rank: 11
+    permissible_values:
+      schedule:
+      link_selection:
+  AcquisitionDecisionOutcome:
+    rank: 12
+    permissible_values:
+      selected:
+      deferred:
+      skipped:
+  AcquisitionRunStatus:
+    rank: 13
+    permissible_values:
+      registered:
+      running:
+      completed:
+      failed:
+      cancelled:
+      unknown:
+  PublicationStatus:
+    rank: 14
+    permissible_values:
+      pending:
+      published:
+      not_published:
+      failed:
+      superseded:
+      not_applicable:
+      unknown:
+  FetchOutcome:
+    rank: 15
+    permissible_values:
+      reserved:
+      response:
+      transport_failure:
+      aborted:
+      unknown:
+  CaptureKind:
+    rank: 16
+    permissible_values:
+      http_body:
+      rendered_dom:
+  CaptureCompleteness:
+    rank: 17
+    permissible_values:
+      complete:
+      partial:
+  CaptureValidity:
+    rank: 18
+    permissible_values:
+      valid:
+      partial:
+      invalid:
+      unavailable:
+      not_checked:
+  EnumerationStatus:
+    rank: 19
+    permissible_values:
+      complete_under_contract:
+      incomplete:
+      unverified:
+      not_applicable:
+  DiscoveryKind:
+    rank: 20
+    permissible_values:
+      recruitment_hub:
+      candidate_source:
+      verified_source:
+      listing_discovered:
