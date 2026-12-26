@@ -14,6 +14,10 @@ The four workstreams are now incorporated. The earlier open questions and test c
 describe M6e. Retain manual review, use the existing crawler, and prioritise offline SuccessFactors
 qualification after the Teamtailor checks. The next owner input is the private blinded review.
 
+**Qualification update.** [M6g qualification](QUALIFICATION_M6G.md) supersedes the v23
+checkpoint. Review the stack with the #12 repair and packaged 0024. The private review and
+Teamtailor scope are ready. Separate production approval and real owner-data rehearsal remain open.
+
 ## What exists now
 
 One bounded run per employer, `run_focused` with a plan from `discovery_plan` (`postgres/focused_discovery.py`):

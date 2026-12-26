@@ -6,6 +6,12 @@ The owner requested development integration, the stricter identity rule, a retai
 SuccessFactors next, a screened-advert pilot and no further Jev calls. This record grants no production,
 public push, mainline merge, provider, agent-access or activation authority.
 
+**Later qualification.** See [M6g qualification](QUALIFICATION_M6G.md) for the development
+head with 0024 packaged, four condition views and a separate grant. The original v23 trial
+and its combined proposal below remain historical. The earlier analysis proposal was split
+into [0024](../../../src/jobwatch/postgres/migrations/0024_condition_claims_v06.sql) and
+[experimental education views](../../../sql/postgresql/proposals/education_research.sql).
+
 ## Recovery and ancestry
 
 All four original worktrees were clean at inspection. They share `8b40136`.

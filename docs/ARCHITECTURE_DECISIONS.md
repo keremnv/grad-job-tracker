@@ -403,3 +403,14 @@ remain separate.
 - **Consolidation.** Retain reviewed increments and use the local #12 repair before #13.
   The packaged upgrade remains 15→23 with an application and agent release from one commit,
   exact backup rehearsal and a separately authorised maintenance window.
+
+### M6g qualification and 0024 · 26 December 2026
+
+The [qualification record](ontology/m6/QUALIFICATION_M6G.md) supersedes the earlier
+v23 ceiling and combined analysis proposal. The owner approved development preparation
+of 0024. Package condition availability, modality and four evidence views. Keep the
+separate agent SELECT grant subject to approval. Education remains an owner experiment
+because the local wording often lacks an explicit cue and contains alternative paths.
+Preserve the corresponding ontology concepts. Identity history remains an unapproved
+0025 trial. The existing crawler, Teamtailor priority, SuccessFactors follow-up and
+shadow-only resolution are confirmed. No additional Jev work is authorised.

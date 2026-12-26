@@ -1,7 +1,7 @@
-# Production upgrade from migration 15 to 23, and recovery
+# Production upgrade from migration 15 to 24, and recovery
 
 **For the owner or an operator the owner names. Nothing here has been run on production.** It needs a separate explicit GO, after the
-[merge plan](MERGE_PLAN.md) is complete. The database steps were rehearsed on synthetic data; [results](rehearsal-result.json). The `systemctl`,
+[reviewed sequence](../../QUALIFICATION_M6G.md) is complete. The database steps were rehearsed on synthetic data. [Earlier v23 results](rehearsal-result.json). The `systemctl`,
 S3 and installer steps were not.
 
 Starting point on record: release `a38b15e`, migration 15, deployed on 29 November 2026 (`docs/DISCOVERY_M0_M1_IMPLEMENTATION_REPORT.md`, section 7).
@@ -9,8 +9,9 @@ Starting point on record: release `a38b15e`, migration 15, deployed on 29 Novemb
 
 ## What to expect
 
-- Migrations 16 to 23 run in **one transaction**. If anything fails, the database stays at 15.
+- Migrations 16 to 24 run in **one transaction**. If anything fails, the database stays at 15.
 - They add 48 empty tables. Of the existing definitions, only three constraints on `sources` and `discovered_boards` change, to allow more providers.
+- Migration 24 adds condition claims and four views. It requires no new tables. Keep read grants and evidence processing outside this upgrade pending separate approval.
 - The upgrade gives up after waiting 5 seconds for a table that another session holds. Everything that uses the database must therefore be stopped.
 - **Between installing and migrating, no backup is possible**: each release refuses the other's version. Take the backup first.
 - The old agent runtime fails on one request after the migration: the overview of all tables becomes too large for it. Upgrade it in the same window.
@@ -19,7 +20,7 @@ Starting point on record: release `a38b15e`, migration 15, deployed on 29 Novemb
 Set these in each shell. The archives' hashes are printed when they are built.
 
 ```sh
-COMMIT=...            # full SHA on main, containing all of #8 to #15
+COMMIT=...            # full SHA on main, containing #8 to #15 and the approved integrated follow-up
 APP_KEY=artifacts/$COMMIT.tar.gz;          APP_SHA256=...
 AGENT_KEY=artifacts/$COMMIT-agent.tar.gz;  AGENT_SHA256=...
 BUCKET=...            # from the private configuration
@@ -115,7 +116,7 @@ sudo -u postgres psql -X -h /run/jobwatch-postgresql -d jobwatch -f - < "$LOG/st
 diff "$LOG/state-before" "$LOG/state-after"
 ```
 
-**Checkpoint E.** The only differences are the version, 15 to 23, and the time. If the command failed, the database is still at 15: read the message, remove the cause
+**Checkpoint E.** The only differences are the version, 15 to 24, and the time. If the command failed, the database is still at 15: read the message, remove the cause
 and run it again. `SQLSTATE 55P03` means that another session holds a table. If the connection was lost, read the version before anything else.
 
 Take a backup now with the new release, as in step 4. **Checkpoint F:** result `success`. This is the first backup that covers all 68 tables. Restore it in a

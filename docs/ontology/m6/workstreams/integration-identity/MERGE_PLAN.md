@@ -2,6 +2,10 @@
 
 A proposal. Nothing here has been merged, retargeted or pushed. Checked on 26 December 2026.
 
+**Superseded sequence.** Use the [reviewed M6g sequence](../../QUALIFICATION_M6G.md)
+with the #12 repair and integrated 0024. The historical proposal below explains the
+ancestry and backup constraints.
+
 ## The stack
 
 | Order | PR | Head | Base now | Migrations at the head | Added |

@@ -16,6 +16,12 @@ two proposed migrations. A real backup rehearsal, reviewed merges and an approve
 window remain outstanding. Start with independent human review and the screened worklist.
 The earlier milestones below retain their historical status.
 
+**26 December — qualification update.** [Reviewed sequence and 0024 evidence](m6/QUALIFICATION_M6G.md)
+supersede the v23 ceiling above. The packaged migration adds four condition views. Read grants
+are separate, with education held for owner review. The production-sized public rehearsal
+passed. An authorised full owner-data rehearsal, hosted CI, reviewed merges and production
+approval are outstanding.
+
 ## Stable design and scope
 
 Graduate Job Watch is evidence infrastructure for agents. Its goal is broader,
