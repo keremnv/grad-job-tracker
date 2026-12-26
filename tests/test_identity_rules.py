@@ -1,9 +1,11 @@
 """Identity evidence rules carried over from the November branch (c522d8a), on the current checker. Fixtures only."""
+from datetime import datetime, timezone
 import unittest
 
 from jobwatch.discovery.board_addresses import from_any_url
 from jobwatch.discovery.directory_discovery import DiscoveryRateLimitError, _is_candidate_official_website, verify_board_identity
 from jobwatch.discovery.employer_seeds import name_fits_website, same_website
+from jobwatch.postgres.identity_history import next_state
 
 GREENHOUSE = 'https://job-boards.greenhouse.io/'
 ASHBY = 'https://jobs.ashbyhq.com/'
@@ -89,6 +91,29 @@ class EvidenceRules(unittest.TestCase):
         self.assertEqual(from_any_url(ASHBY + 'Example').key, 'ashby:example')
         self.assertEqual(from_any_url('https://acme.wd3.myworkdayjobs.com/en-GB/Graduate').provider, 'workday')
         self.assertIsNone(from_any_url('https://example.org/careers'))
+
+
+class RetryRules(unittest.TestCase):
+    NOW = datetime(2026, 12, 26, tzinfo=timezone.utc)
+
+    def series(self, outcome, n, *, was_verified=False, declared=True):
+        streak, seen = 0, []
+        for _ in range(n):
+            streak, again, ask = next_state(outcome, streak, self.NOW, was_verified=was_verified, declared=declared)
+            seen.append(((again - self.NOW).days if again else None, ask))
+        return seen
+
+    def test_unproven_boards_back_off_and_then_reach_the_owner(self):
+        self.assertEqual(self.series('not_corroborated', 3), [(14, False), (30, False), (None, True)])
+        self.assertEqual(self.series('blocked', 3), [(14, False), (30, False), (None, True)])
+        self.assertEqual(self.series('not_corroborated', 3, declared=False)[-1], (None, False))  # nothing to judge: exhausted
+        self.assertEqual(self.series('transient_error', 4), [(1, False), (3, False), (7, False), (None, False)])
+        self.assertEqual(self.series('ambiguous', 1), [(None, True)])
+
+    def test_proven_boards_are_never_downgraded_but_do_not_age_silently(self):
+        self.assertEqual(self.series('verified', 2), [(90, False), (90, False)])
+        self.assertEqual(self.series('not_corroborated', 5, was_verified=True), [(14, False), (30, False), (60, True), (60, False), (60, False)])
+        self.assertEqual(self.series('ambiguous', 1, was_verified=True), [(90, True)])
 
 
 if __name__ == '__main__':

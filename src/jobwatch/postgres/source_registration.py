@@ -224,6 +224,13 @@ def activation_blocks(conn, source_id, *, lock=True, proof=True):
         return ["registration_review_rejected"]
     if board and (board["board"], board["region"]) != (source["board"], source["region"]):
         return ["source_scope_changed"]
+    if board:
+        from .identity_history import effective_board
+        board, history = effective_board(conn, board)
+        if not proof:
+            history = [r for r in history if r == "identity_owner_rejected"]
+        if history:
+            return history
     if not proof:
         return []
     if not board:
@@ -263,9 +270,11 @@ def stage_verified_board(conn, board_key, *, employer_id, actor):
                              (board_key,)).fetchone()
         if not board:
             raise ValueError("unknown discovered board")
+        from .identity_history import effective_board
+        board, history = effective_board(conn, board)
         resolved, reason = resolve_board_employer(conn, board, _slugify(board["company_hint"],board["board"]))
-        if reason or resolved != employer_id:
-            raise ValueError(reason or "expected employer association does not match")
+        if history or reason or resolved != employer_id:
+            raise ValueError((history or [reason])[0] or "expected employer association does not match")
         if board["source_id"] is not None:
             src = conn.execute("SELECT * FROM jobwatch.sources WHERE id=%s",(board["source_id"],)).fetchone()
             if (src["employer_id"],src["provider"],src["board"],src["region"]) != (
@@ -313,25 +322,32 @@ def known_websites(conn):
                  if (w := employer_website(r["careers_url"])))
 
 
-def save_identity(conn, board_key, scope, result):
+class StaleIdentityCheck(ValueError):
+    """The board was changed or checked again while this check was running; its result is dropped."""
+
+
+def save_identity(conn, board_key, scope, result, *, method="ats_declared", run=None):
     """Record one identity result on a routed board, unless its scope changed or a newer check exists.
 
     Proof is replaced only by newer proof. A later check that merely fails to repeat it leaves the board as it
     was and returns False: a site that is down, redesigned or rendered by scripts does not disprove a link.
+    Every check is also appended to the identity history, where that is installed.
     """
     from datetime import datetime
+    from .identity_history import record_attempt
     with conn.transaction():
         current = conn.execute("SELECT * FROM jobwatch.discovered_boards WHERE board_key=%s FOR UPDATE",
                                (board_key,)).fetchone()
         if not current or (current["provider"],current["board"].lower(),current["region"]) != (scope[0],scope[1].lower(),scope[2]):
-            raise ValueError("board scope changed during verification")
+            raise StaleIdentityCheck("board scope changed during verification")
         # Do not replace a newer concurrent check with an older receipt.
         at = datetime.fromisoformat(result.checked_at.replace("Z","+00:00"))
         if current["identity_checked_at"] and current["identity_checked_at"] > at:
-            raise ValueError("newer identity check already recorded")
+            raise StaleIdentityCheck("newer identity check already recorded")
+        record_attempt(conn, current, result, at, method=method, run=run)
         if current["identity_status"] == "verified_official_link" and result.status != "verified_official_link":
             return False
         conn.execute("""UPDATE jobwatch.discovered_boards SET identity_status=%s,identity_checked_at=%s,
-           identity_evidence=%s,official_website=%s,careers_url=%s WHERE board_key=%s""",
+           identity_evidence=%s,official_website=coalesce(nullif(%s,''),official_website),careers_url=%s WHERE board_key=%s""",
            (result.status,at,result.evidence,result.official_website,result.careers_url,board_key))
         return True

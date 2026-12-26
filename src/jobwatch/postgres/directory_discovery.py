@@ -11,6 +11,7 @@ writes owner-curated tables (`leads`, `applications`, `triage`, `calendar_select
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 import json
 import sys
@@ -370,6 +371,19 @@ def _interleave_by_provider(batch: list[dict]) -> list[dict]:
     return out
 
 
+def _save_identity(conn, probe, identity, at):
+    """One writer for identity results, whichever check produced them."""
+    if identity and identity.status != "not_checked" and conn.execute(
+            "SELECT 1 FROM jobwatch.discovered_boards WHERE board_key=%s", (probe.board_key,)).fetchone():
+        from .source_registration import StaleIdentityCheck, save_identity
+        try:
+            save_identity(conn, probe.board_key, (probe.provider, probe.board, probe.region),
+                          replace(identity, checked_at=at.isoformat(), evidence=safe(identity.evidence),
+                                  official_website=safe(identity.official_website), careers_url=safe(identity.careers_url)))
+        except StaleIdentityCheck:
+            pass  # somebody checked this board while the run was busy; the newer result stands
+
+
 def record_board_probe(
     conn,
     probe: BoardProbeResult,
@@ -396,50 +410,41 @@ def record_board_probe(
                 "WHERE board_key=%s",
                 (at, at, source_id, probe.board_key),
             )
+            _save_identity(conn, probe, identity, at)
             return {
                 "board_key": probe.board_key,
                 "probe_status": "unchanged_304",
                 "candidates": {"inserted": 0, "updated": 0, "linked": 0, "verified": 0},
             }
 
-        # Proof is replaced only by newer proof. A probe's own guess at the website, or another region in its job links,
-        # must not detach a verified board from the evidence it was verified with.
+        # A probe's own guess at the website, or another region in its job links, must not detach a
+        # verified board from the evidence it was verified with. `save_identity` keeps that evidence.
         known = conn.execute("SELECT region, identity_status FROM jobwatch.discovered_boards WHERE board_key=%s FOR UPDATE",
                              (probe.board_key,)).fetchone()
         proven = bool(known) and known["identity_status"] == "verified_official_link"
-        if proven and identity and identity.status != "verified_official_link":
-            identity = None
-        id_status = identity.status if identity else None
-        id_at = at if (identity and identity.status != "not_checked") else None
-        id_ev = safe(identity.evidence) if identity else None
-        official_web = (safe(identity.official_website) if (identity and identity.official_website)
-                        else "" if proven else safe(probe.hosted_website))
-        region = known["region"] if proven and not identity else probe.region
-        careers_url = safe(identity.careers_url) if (identity and identity.careers_url) else ""
+        region = known["region"] if proven and not (identity and identity.status == "verified_official_link") else probe.region
         etag_val = safe(probe.etag or "")[:256]
 
         conn.execute(
             "UPDATE jobwatch.discovered_boards SET "
             "region=%s, company_hint=coalesce(nullif(%s,''), company_hint), "
             "official_website=coalesce(nullif(%s,''), official_website), "
-            "careers_url=coalesce(nullif(%s,''), careers_url), "
             "last_probed_at=%s, probe_count=probe_count+1, probe_status=%s, http_status=%s, "
             "last_etag=coalesce(nullif(%s,''), last_etag), "
             "total_vacancies=%s, uk_vacancies=%s, priority_vacancies=%s, review_vacancies=%s, "
             "custom_host_urls=%s, probe_truncated=%s, "
-            "identity_status=coalesce(%s, identity_status), "
-            "identity_checked_at=coalesce(%s, identity_checked_at), "
-            "identity_evidence=coalesce(nullif(%s,''), identity_evidence), "
             "source_id=coalesce(%s, source_id) "
             "WHERE board_key=%s",
             (
-                region, safe(probe.company_name), official_web, careers_url,
+                region, safe(probe.company_name), "" if proven else safe(probe.hosted_website),
                 at, probe.probe_status, probe.http_status, etag_val,
                 probe.total_vacancies, probe.uk_vacancies, probe.priority_vacancies, probe.review_vacancies,
                 probe.custom_host_urls, bool(probe.truncated_lever_page),
-                id_status, id_at, id_ev, source_id, probe.board_key,
+                source_id, probe.board_key,
             ),
         )
+        if region == probe.region:  # otherwise the check was about another board address
+            _save_identity(conn, probe, identity, at)
 
     vac_counts = {"inserted": 0, "updated": 0, "linked": 0, "verified": 0}
     if probe.vacancies:
@@ -657,8 +662,9 @@ def run_discovery_cycle(
             batch_providers = {r["provider"] for r in batch}
             limited_providers: set[str] = set()
             retried_providers: set[str] = set()
-            limited_identity_hosts: set[str] = set()
+            from .identity_history import cool_down, cooling_hosts, due
             from .source_registration import known_websites
+            limited_identity_hosts: set[str] = cooling_hosts(conn, at)
             websites = known_websites(conn)
             for idx, row in enumerate(batch):
                 if summary["requests_made"] >= max_requests:
@@ -727,6 +733,7 @@ def run_discovery_cycle(
                     summary["unique_boards_newly_probed"] += 1
                 if probe.not_modified:
                     summary["conditional_304_hits"] += 1
+                    probe = replace(probe, region=row["region"])  # an empty answer cannot tell the region
                 if probe.probe_status == "active_uk_relevant":
                     uk_relevant_boards.add(probe.board_key)
                 if probe.truncated_lever_page:
@@ -742,13 +749,15 @@ def run_discovery_cycle(
                         _host_of(probe.hosted_website),
                     ) if h
                 }
+                # An unchanged feed answers 304 without details; a recheck that is due must not wait for the feed to change.
+                relevant = row["probe_status"] if probe.not_modified else probe.probe_status
                 if (
-                    not probe.not_modified
-                    and probe.probe_status == "active_uk_relevant"
-                    and row["identity_status"] == "not_checked"
+                    relevant == "active_uk_relevant"
+                    and not (probe.not_modified and row["identity_status"] == "not_checked")
                     and id_checks_done < verify_identity_limit
                     and summary["requests_made"] + 2 <= max_requests
                     and not (identity_hosts & limited_identity_hosts)
+                    and due(conn, row, at)
                 ):
                     if delay_s > 0:
                         pause(delay_s)
@@ -770,6 +779,7 @@ def run_discovery_cycle(
                         summary["requests_made"] += 1
                         if exc.host:
                             limited_identity_hosts.add(exc.host)
+                            cool_down(conn, exc.host, exc.retry_after, at)
                         identity = None
                     else:
                         id_checks_done += 1

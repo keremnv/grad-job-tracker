@@ -412,7 +412,7 @@ def record_board_evidence(conn,run_id,board_key):
     result=IdentityCheckResult(status='verified_official_link',official_website=row['website'],careers_url=row['named_on'],
         evidence=f"{row['named_on']} names {board_key}; its page names {row['website']} (acquisition run {run_id})",
         checked_at=row['named_at'].astimezone(timezone.utc).isoformat(),requests_made=0,bytes_read=0)
-    save_identity(conn,board_key,(row['provider'],row['board'].lower(),row['region']),result)
+    save_identity(conn,board_key,(row['provider'],row['board'].lower(),row['region']),result,method='focused_run',run=run_id)
     return result
 
 

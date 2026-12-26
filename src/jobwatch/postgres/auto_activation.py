@@ -27,6 +27,7 @@ import re
 from jobwatch import feeds
 from .connection import DatabaseConfig, connect
 from .endpoints import ActivationBlocked, activate_source, check_endpoint
+from .identity_history import effective_board
 from .publisher import Collector
 from .source_registration import activation_blocks, identity_attention, resolve_board_employer
 
@@ -250,13 +251,16 @@ def stage_auto_candidates(
         staged_this_run = 0
         projected_monitored = fleet_monitored + pending_staged
         projected_listed = fleet_listed
-        for board in candidates:
+        for recorded in candidates:
+            board, history = effective_board(owner_conn, recorded)
             ok, reasons = evaluate_board_eligibility(
                 board,
                 fleet_monitored=projected_monitored,
                 fleet_listed_postings=projected_listed,
                 policy=policy,
             )
+            if history:
+                ok, reasons = False, history + reasons
             company = (board["company_hint"] or board["board"]).strip()
             base_slug = _slugify(company, board["board"])
             if ok:
@@ -275,9 +279,9 @@ def stage_auto_candidates(
                     owner_conn.execute("SELECT set_config('jobwatch.actor', %s, true)", (policy.actor,))
                     # Re-evaluate the association inside the staging transaction.
                     current = owner_conn.execute("SELECT * FROM jobwatch.discovered_boards WHERE board_key=%s FOR UPDATE", (board["board_key"],)).fetchone()
-                    if current is None or current != board:
+                    if current is None or current != recorded or effective_board(owner_conn, current) != (board, history):
                         raise ValueError("Board evidence changed during staging; retry")
-                    emp_id, identity_reason = resolve_board_employer(owner_conn, current, base_slug)
+                    emp_id, identity_reason = resolve_board_employer(owner_conn, board, base_slug)
                     if identity_reason:
                         raise ValueError("Employer identity changed during staging; retry")
                     if emp_id is None:
