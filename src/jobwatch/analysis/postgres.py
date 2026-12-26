@@ -166,8 +166,9 @@ class PostgresStore:
         for name,ref in meta['inputs'].items():
             if name=='source_document':
                 parent_docs.append(source_id)
-                conn.execute('INSERT INTO jobwatch.execution_input_captures VALUES (%s,%s)',
-                             (meta['id'],self.source['capture']))
+                if 'capture' in self.source:
+                    conn.execute('INSERT INTO jobwatch.execution_input_captures VALUES (%s,%s)',
+                                 (meta['id'],self.source['capture']))
             elif 'artifact' in ref:
                 if name=='projection':
                     parent_docs.append(_doc(ref['artifact'],'projected_text'))
@@ -249,3 +250,89 @@ def analyse_version(collector,listing_version,*,grade_codes=None,outputs=runtime
     with collector._connection() as conn:
         source=load_source(conn,listing_version)
     return runtime.run(PostgresStore(collector,source),source,grade_codes=grade_codes,outputs=outputs)
+
+
+def load_retained_source(conn, listing_version):
+    """Explicit local bridge; accepts retained native values or labelled index snapshots.
+
+    Must run in a collector transaction. Never creates observations, fetches or
+    captures; the immutable posting_versions row remains the evidence authority.
+    """
+    from .retained import source_from_row
+    row = conn.execute("""SELECT v.id,v.evidence,v.evidence_sha256,v.origin,
+        p.provider,p.board,p.native_id,s.region
+        FROM jobwatch.posting_versions v JOIN jobwatch.postings p USING(posting_key)
+        JOIN jobwatch.sources s ON s.id=v.source_id WHERE v.id=%s""", (listing_version,)).fetchone()
+    if not row:
+        raise AnalysisError('no_retained_listing_version')
+    source = source_from_row(row)
+    representation = ('retained_legacy_index_snapshot' if row['origin']=='legacy_index'
+                      else 'retained_parsed_provider_record')
+    conn.execute("""INSERT INTO jobwatch.document_versions
+        (document_version_id,content_digest,representation,retained_posting_version_id)
+        VALUES (%s,%s,%s,%s) ON CONFLICT(retained_posting_version_id) DO NOTHING""",
+        (source['retained_document'],row['evidence_sha256'],representation,row['id']))
+    doc = conn.execute("""SELECT document_version_id,content_digest,representation
+        FROM jobwatch.document_versions WHERE retained_posting_version_id=%s""", (row['id'],)).fetchone()
+    if doc is None or doc['content_digest']!=row['evidence_sha256'] or doc['representation']!=representation:
+        raise AnalysisError('retained_document_digest_or_kind_mismatch')
+    # Existing M1/M2 document IDs are preserved, not replaced.
+    source['retained_document'] = doc['document_version_id']
+    conn.execute("""INSERT INTO jobwatch.listing_version_documents VALUES (%s,%s)
+        ON CONFLICT DO NOTHING""", (row['id'],doc['document_version_id']))
+    return source
+
+
+def analyse_retained_version(collector, listing_version, *, grade_codes=None, outputs=runtime.OUTPUTS):
+    """Opt-in retained-only replay. Unlike analyse_version, makes no capture claim."""
+    if not outputs or not set(outputs)<=set(runtime.OUTPUTS):
+        raise AnalysisError('unsupported_analysis_output')
+    with collector._connection() as conn, conn.transaction():
+        collector._actor(conn)
+        source = load_retained_source(conn, listing_version)
+    return runtime.run(PostgresStore(collector,source), source, grade_codes=grade_codes,outputs=outputs)
+
+
+def replay_retained_versions(collector, manifest, *, grade_codes=None):
+    """One explicitly frozen batch, at most 500 versions; safe to resume.
+
+    Validate the whole digest manifest before any write. Capture-backed and
+    retained-only routes are explicit, never fallback on a failed capture.
+    Operational/DB faults stop the batch; known source validation failures
+    and Hamilton branch failures are returned per version.
+    """
+    from uuid import UUID
+    from collections import Counter
+    import re
+    if not isinstance(manifest,(list,tuple)) or not 1<=len(manifest)<=500:
+        raise AnalysisError('invalid_replay_batch')
+    chosen={}
+    for entry in manifest:
+        if not isinstance(entry,dict) or set(entry)!={'version_id','evidence_sha256','route'}:
+            raise AnalysisError('invalid_replay_manifest')
+        try:
+            version=str(UUID(str(entry['version_id'])))
+        except (ValueError,TypeError,AttributeError) as exc:
+            raise AnalysisError('invalid_replay_manifest') from exc
+        sha,route=entry['evidence_sha256'],entry['route']
+        if (version in chosen or not isinstance(sha,str) or not re.fullmatch('[0-9a-f]{64}',sha)
+                or route not in ('qualified_capture','retained_only')):
+            raise AnalysisError('invalid_replay_manifest')
+        chosen[version]=(sha,route)
+    with collector._connection() as conn:
+        actual={str(r['id']):r['evidence_sha256'] for r in conn.execute(
+            'SELECT id,evidence_sha256 FROM jobwatch.posting_versions WHERE id=ANY(%s::uuid[])',(list(chosen),))}
+    if actual!={v:sha for v,(sha,_) in chosen.items()}:
+        raise AnalysisError('replay_manifest_digest_mismatch')
+    outcomes=[]
+    for version,(sha,route) in chosen.items():
+        analyse=analyse_version if route=='qualified_capture' else analyse_retained_version
+        try:
+            result=analyse(collector,version,grade_codes=grade_codes)
+            outcomes.append({'version_id':version,'evidence_sha256':sha,'route':route,
+                 'outcome':'partial_or_failed' if result['failures'] else 'completed',
+                 'failures':result['failures'],'executions':result['executions']})
+        except AnalysisError as exc:
+            outcomes.append({'version_id':version,'evidence_sha256':sha,'route':route,
+                             'outcome':'source_failed','reason':str(exc)})
+    return {'counts':dict(Counter(r['outcome'] for r in outcomes)),'versions':outcomes}
