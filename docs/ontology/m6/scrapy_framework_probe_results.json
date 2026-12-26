@@ -1,0 +1,604 @@
+{
+  "cases": [
+    {
+      "arm": "standard",
+      "attempt_receipts": null,
+      "baseline": {
+        "attempt_receipts": 4,
+        "candidates": [
+          "ashby:fixture",
+          "greenhouse:fixture"
+        ],
+        "fetches": [
+          "https://example.org/robots.txt",
+          "https://example.org/",
+          "https://example.org/graduate",
+          "https://example.org/careers"
+        ],
+        "reason": "only_low_scores_left"
+      },
+      "candidates": [
+        "ashby:fixture",
+        "greenhouse:fixture"
+      ],
+      "case": "priority",
+      "fetches": [
+        "https://example.org/robots.txt",
+        "https://example.org/",
+        "https://example.org/graduate",
+        "https://example.org/careers"
+      ],
+      "finish_reason": "finished",
+      "generic_link_extractor_candidates": [
+        "ashby:fixture",
+        "greenhouse:fixture"
+      ],
+      "guard_denials": [],
+      "parse_errors": {},
+      "same_candidates": true,
+      "same_fetch_trace": true
+    },
+    {
+      "arm": "guarded",
+      "attempt_receipts": 4,
+      "baseline": {
+        "attempt_receipts": 4,
+        "candidates": [
+          "ashby:fixture",
+          "greenhouse:fixture"
+        ],
+        "fetches": [
+          "https://example.org/robots.txt",
+          "https://example.org/",
+          "https://example.org/graduate",
+          "https://example.org/careers"
+        ],
+        "reason": "only_low_scores_left"
+      },
+      "candidates": [
+        "ashby:fixture",
+        "greenhouse:fixture"
+      ],
+      "case": "priority",
+      "fetches": [
+        "https://example.org/robots.txt",
+        "https://example.org/",
+        "https://example.org/graduate",
+        "https://example.org/careers"
+      ],
+      "finish_reason": "finished",
+      "generic_link_extractor_candidates": [
+        "ashby:fixture",
+        "greenhouse:fixture"
+      ],
+      "guard_denials": [],
+      "parse_errors": {},
+      "same_candidates": true,
+      "same_fetch_trace": true
+    },
+    {
+      "arm": "standard",
+      "attempt_receipts": null,
+      "baseline": {
+        "attempt_receipts": 2,
+        "candidates": [
+          "ashby:fixture",
+          "greenhouse:fixture"
+        ],
+        "fetches": [
+          "https://example.org/robots.txt",
+          "https://example.org/"
+        ],
+        "reason": "frontier_exhausted"
+      },
+      "candidates": [
+        "ashby:fixture",
+        "greenhouse:fixture"
+      ],
+      "case": "embedded",
+      "fetches": [
+        "https://example.org/robots.txt",
+        "https://example.org/"
+      ],
+      "finish_reason": "finished",
+      "generic_link_extractor_candidates": [],
+      "guard_denials": [],
+      "parse_errors": {},
+      "same_candidates": true,
+      "same_fetch_trace": true
+    },
+    {
+      "arm": "guarded",
+      "attempt_receipts": 2,
+      "baseline": {
+        "attempt_receipts": 2,
+        "candidates": [
+          "ashby:fixture",
+          "greenhouse:fixture"
+        ],
+        "fetches": [
+          "https://example.org/robots.txt",
+          "https://example.org/"
+        ],
+        "reason": "frontier_exhausted"
+      },
+      "candidates": [
+        "ashby:fixture",
+        "greenhouse:fixture"
+      ],
+      "case": "embedded",
+      "fetches": [
+        "https://example.org/robots.txt",
+        "https://example.org/"
+      ],
+      "finish_reason": "finished",
+      "generic_link_extractor_candidates": [],
+      "guard_denials": [],
+      "parse_errors": {},
+      "same_candidates": true,
+      "same_fetch_trace": true
+    },
+    {
+      "arm": "standard",
+      "attempt_receipts": null,
+      "baseline": {
+        "attempt_receipts": 2,
+        "candidates": [],
+        "fetches": [
+          "https://example.org/robots.txt",
+          "https://example.org/"
+        ],
+        "reason": "frontier_exhausted"
+      },
+      "candidates": [
+        "ashby:fixture"
+      ],
+      "case": "robots_versioned",
+      "fetches": [
+        "https://example.org/robots.txt",
+        "https://example.org/",
+        "https://example.org/careers"
+      ],
+      "finish_reason": "finished",
+      "generic_link_extractor_candidates": [
+        "ashby:fixture"
+      ],
+      "guard_denials": [],
+      "parse_errors": {},
+      "same_candidates": false,
+      "same_fetch_trace": false
+    },
+    {
+      "arm": "guarded",
+      "attempt_receipts": 2,
+      "baseline": {
+        "attempt_receipts": 2,
+        "candidates": [],
+        "fetches": [
+          "https://example.org/robots.txt",
+          "https://example.org/"
+        ],
+        "reason": "frontier_exhausted"
+      },
+      "candidates": [],
+      "case": "robots_versioned",
+      "fetches": [
+        "https://example.org/robots.txt",
+        "https://example.org/"
+      ],
+      "finish_reason": "finished",
+      "generic_link_extractor_candidates": [],
+      "guard_denials": [],
+      "parse_errors": {
+        "IgnoreRequest": 1
+      },
+      "same_candidates": true,
+      "same_fetch_trace": true
+    },
+    {
+      "arm": "standard",
+      "attempt_receipts": null,
+      "baseline": {
+        "attempt_receipts": 1,
+        "candidates": [],
+        "fetches": [
+          "https://example.org/robots.txt"
+        ],
+        "reason": "site_unreadable"
+      },
+      "candidates": [
+        "ashby:fixture"
+      ],
+      "case": "robots_refusal",
+      "fetches": [
+        "https://example.org/robots.txt",
+        "https://example.org/"
+      ],
+      "finish_reason": "finished",
+      "generic_link_extractor_candidates": [
+        "ashby:fixture"
+      ],
+      "guard_denials": [],
+      "parse_errors": {},
+      "same_candidates": false,
+      "same_fetch_trace": false
+    },
+    {
+      "arm": "guarded",
+      "attempt_receipts": 1,
+      "baseline": {
+        "attempt_receipts": 1,
+        "candidates": [],
+        "fetches": [
+          "https://example.org/robots.txt"
+        ],
+        "reason": "site_unreadable"
+      },
+      "candidates": [],
+      "case": "robots_refusal",
+      "fetches": [
+        "https://example.org/robots.txt"
+      ],
+      "finish_reason": "finished",
+      "generic_link_extractor_candidates": [],
+      "guard_denials": [],
+      "parse_errors": {},
+      "same_candidates": true,
+      "same_fetch_trace": true
+    },
+    {
+      "arm": "standard",
+      "attempt_receipts": null,
+      "baseline": {
+        "attempt_receipts": 2,
+        "candidates": [],
+        "fetches": [
+          "https://example.org/robots.txt",
+          "https://example.org/"
+        ],
+        "reason": "fetch_budget_exhausted"
+      },
+      "candidates": [],
+      "case": "budget",
+      "fetches": [
+        "https://example.org/robots.txt",
+        "https://example.org/"
+      ],
+      "finish_reason": "finished",
+      "generic_link_extractor_candidates": [],
+      "guard_denials": [
+        [
+          "https://example.org/careers",
+          "budget"
+        ]
+      ],
+      "parse_errors": {
+        "IgnoreRequest": 1
+      },
+      "same_candidates": true,
+      "same_fetch_trace": true
+    },
+    {
+      "arm": "guarded",
+      "attempt_receipts": 2,
+      "baseline": {
+        "attempt_receipts": 2,
+        "candidates": [],
+        "fetches": [
+          "https://example.org/robots.txt",
+          "https://example.org/"
+        ],
+        "reason": "fetch_budget_exhausted"
+      },
+      "candidates": [],
+      "case": "budget",
+      "fetches": [
+        "https://example.org/robots.txt",
+        "https://example.org/"
+      ],
+      "finish_reason": "finished",
+      "generic_link_extractor_candidates": [],
+      "guard_denials": [],
+      "parse_errors": {
+        "IgnoreRequest": 1
+      },
+      "same_candidates": true,
+      "same_fetch_trace": true
+    },
+    {
+      "arm": "standard",
+      "attempt_receipts": null,
+      "baseline": {
+        "attempt_receipts": 3,
+        "candidates": [
+          "ashby:fixture"
+        ],
+        "fetches": [
+          "https://example.org/robots.txt",
+          "https://example.org/",
+          "https://example.org/careers"
+        ],
+        "reason": "frontier_exhausted"
+      },
+      "candidates": [
+        "ashby:fixture"
+      ],
+      "case": "redirect",
+      "fetches": [
+        "https://example.org/robots.txt",
+        "https://example.org/",
+        "https://example.org/careers"
+      ],
+      "finish_reason": "finished",
+      "generic_link_extractor_candidates": [
+        "ashby:fixture"
+      ],
+      "guard_denials": [],
+      "parse_errors": {},
+      "same_candidates": true,
+      "same_fetch_trace": true
+    },
+    {
+      "arm": "guarded",
+      "attempt_receipts": 3,
+      "baseline": {
+        "attempt_receipts": 3,
+        "candidates": [
+          "ashby:fixture"
+        ],
+        "fetches": [
+          "https://example.org/robots.txt",
+          "https://example.org/",
+          "https://example.org/careers"
+        ],
+        "reason": "frontier_exhausted"
+      },
+      "candidates": [
+        "ashby:fixture"
+      ],
+      "case": "redirect",
+      "fetches": [
+        "https://example.org/robots.txt",
+        "https://example.org/",
+        "https://example.org/careers"
+      ],
+      "finish_reason": "finished",
+      "generic_link_extractor_candidates": [
+        "ashby:fixture"
+      ],
+      "guard_denials": [],
+      "parse_errors": {},
+      "same_candidates": true,
+      "same_fetch_trace": true
+    },
+    {
+      "arm": "standard",
+      "attempt_receipts": null,
+      "baseline": {
+        "attempt_receipts": 2,
+        "candidates": [],
+        "fetches": [
+          "https://example.org/robots.txt",
+          "https://example.org/"
+        ],
+        "reason": "site_unreadable"
+      },
+      "candidates": [],
+      "case": "external_redirect",
+      "fetches": [
+        "https://example.org/robots.txt",
+        "https://example.org/"
+      ],
+      "finish_reason": "finished",
+      "generic_link_extractor_candidates": [],
+      "guard_denials": [
+        [
+          "https://unapproved.example.net/careers",
+          "scope"
+        ]
+      ],
+      "parse_errors": {},
+      "same_candidates": true,
+      "same_fetch_trace": true
+    },
+    {
+      "arm": "guarded",
+      "attempt_receipts": 2,
+      "baseline": {
+        "attempt_receipts": 2,
+        "candidates": [],
+        "fetches": [
+          "https://example.org/robots.txt",
+          "https://example.org/"
+        ],
+        "reason": "site_unreadable"
+      },
+      "candidates": [],
+      "case": "external_redirect",
+      "fetches": [
+        "https://example.org/robots.txt",
+        "https://example.org/"
+      ],
+      "finish_reason": "finished",
+      "generic_link_extractor_candidates": [],
+      "guard_denials": [],
+      "parse_errors": {},
+      "same_candidates": true,
+      "same_fetch_trace": true
+    },
+    {
+      "arm": "standard",
+      "attempt_receipts": null,
+      "baseline": {
+        "attempt_receipts": 4,
+        "candidates": [
+          "ashby:fixture",
+          "greenhouse:fixture"
+        ],
+        "fetches": [
+          "https://example.org/robots.txt",
+          "https://example.org/",
+          "https://example.org/careers",
+          "https://example.org/jobs"
+        ],
+        "reason": "frontier_exhausted"
+      },
+      "candidates": [
+        "ashby:fixture",
+        "greenhouse:fixture"
+      ],
+      "case": "ties_duplicate",
+      "fetches": [
+        "https://example.org/robots.txt",
+        "https://example.org/",
+        "https://example.org/careers",
+        "https://example.org/jobs"
+      ],
+      "finish_reason": "finished",
+      "generic_link_extractor_candidates": [
+        "ashby:fixture",
+        "greenhouse:fixture"
+      ],
+      "guard_denials": [],
+      "parse_errors": {},
+      "same_candidates": true,
+      "same_fetch_trace": true
+    },
+    {
+      "arm": "guarded",
+      "attempt_receipts": 4,
+      "baseline": {
+        "attempt_receipts": 4,
+        "candidates": [
+          "ashby:fixture",
+          "greenhouse:fixture"
+        ],
+        "fetches": [
+          "https://example.org/robots.txt",
+          "https://example.org/",
+          "https://example.org/careers",
+          "https://example.org/jobs"
+        ],
+        "reason": "frontier_exhausted"
+      },
+      "candidates": [
+        "ashby:fixture",
+        "greenhouse:fixture"
+      ],
+      "case": "ties_duplicate",
+      "fetches": [
+        "https://example.org/robots.txt",
+        "https://example.org/",
+        "https://example.org/careers",
+        "https://example.org/jobs"
+      ],
+      "finish_reason": "finished",
+      "generic_link_extractor_candidates": [
+        "ashby:fixture",
+        "greenhouse:fixture"
+      ],
+      "guard_denials": [],
+      "parse_errors": {},
+      "same_candidates": true,
+      "same_fetch_trace": true
+    }
+  ],
+  "protego_version": "0.7.0",
+  "robots": {
+    "generated_cases": 4000,
+    "generated_differences": 0,
+    "named": [
+      {
+        "case": "versioned_agent",
+        "existing": [
+          false,
+          null,
+          false
+        ],
+        "protego": [
+          true,
+          null,
+          false
+        ]
+      },
+      {
+        "case": "partial_agent",
+        "existing": [
+          true,
+          null,
+          false
+        ],
+        "protego": [
+          false,
+          null,
+          false
+        ]
+      },
+      {
+        "case": "blank_line",
+        "existing": [
+          false,
+          null,
+          false
+        ],
+        "protego": [
+          false,
+          null,
+          false
+        ]
+      },
+      {
+        "case": "repeated_delay",
+        "existing": [
+          true,
+          7.5,
+          false
+        ],
+        "protego": [
+          true,
+          2.0,
+          false
+        ]
+      },
+      {
+        "case": "malformed_rate",
+        "existing": [
+          true,
+          null,
+          true
+        ],
+        "protego": [
+          true,
+          null,
+          false
+        ]
+      },
+      {
+        "case": "escaped_unicode",
+        "existing": [
+          false,
+          null,
+          false
+        ],
+        "protego": [
+          false,
+          null,
+          false
+        ]
+      }
+    ]
+  },
+  "scrapy_version": "2.20.0",
+  "summary": {
+    "guarded": {
+      "cases": 8,
+      "same_candidates": 8,
+      "same_fetch_trace": 8
+    },
+    "standard": {
+      "cases": 8,
+      "same_candidates": 6,
+      "same_fetch_trace": 6
+    }
+  }
+}

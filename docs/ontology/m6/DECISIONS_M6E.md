@@ -51,3 +51,7 @@ Removed: `register_board_guess`, `crawl_board_match`, `find_boards` and `pilot_g
 ## Engineering checks, not validation
 
 The 200 replayed employers are pilots 3 and 4, whose pages were used to write the rules. For the 110 found by the crawler, the board's page was assumed to name the site, so the figures for `quick` are its best case.
+
+## Owner continuation (26 December)
+
+See [M6f decisions 50–57](DECISIONS_M6F.md) for the approved consolidation direction, original ontology objectives, and standard-crawler evaluation. Proposals 40–41 are not adopted as general architecture policy; proposal 42 proceeds through draft/reviewed increments. Proposal 49 remains open. Historical evaluations above are unchanged.

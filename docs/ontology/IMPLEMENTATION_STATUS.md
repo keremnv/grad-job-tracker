@@ -93,6 +93,8 @@ The registered initial sample is neither exhaustive nor the full employer market
 
 ## Ordered continuation (proposed engineering sequence, not a new architecture decision)
 
+**26 December 2026 — current direction:** [M6f decision checkpoint](m6/DECISIONS_M6F.md) and [reviewed consolidation sequence](m6/CONSOLIDATION_M6F.md) take precedence over the earlier proposed order. [Draft PR #8](https://github.com/keremnv/grad-job-tracker/pull/8) opens review of M1–M2; no merger or deployment. [Scrapy compatibility probe](m6/SCRAPY_FRAMEWORK_PROBE.md) is opt-in, not a runtime replacement. Preserve the ontology and knowledge-integration objectives, revisit materialisation after evaluation, and continue independent coverage/identity/extraction work. Production recovery remains mandatory. The older steps below are preserved as historical engineering context.
+
 **25 December 2026:** the [M6e assessment](m6/ASSESSMENT_M6E.md) proposes a different order: reviewed merges to `main`, a Teamtailor adapter, identity tiers, an experiment on employers' own pages, then recovery and rollout, with step 5 below paused.
 The owner has not decided. The steps below are kept as written, except where marked.
 
