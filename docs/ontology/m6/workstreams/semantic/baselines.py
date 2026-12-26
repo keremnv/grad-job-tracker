@@ -53,6 +53,28 @@ def keyword(text):
     return out
 
 
+def polarity_revised(text):
+    """The same regular expression after one correction pass over the round-one errors, as the extractor had."""
+    out = set()
+    for s in sentences(text):
+        topic = re.search(r'visa|work permit|sponsorship (?:is|for|at)|(?:offer|provide|require|need|without) .{0,30}sponsorship|sponsorship licen[cs]e', s, F) and re.search(r'sponsor', s, F)
+        if topic and not re.search(r'\bevents?\b|\bexams?\b|executive|partnership|^\W*[a-z]+ing\b', s, F):
+            if re.search(r"\b(?:may|might|case.by.case|some roles|not all|not every|eligible roles|once|after|subject to|depending)\b", s, F):
+                out.add(('sponsorship', 'conditional'))
+            elif re.search(r"\b(?:not|unable|cannot|without|no|never|unavailable)\b|n['’]t\b", s, F):
+                out.add(('sponsorship', 'unavailable'))
+            else:
+                out.add(('sponsorship', 'offered'))
+        soft = 'preferred' if re.search(r'prefer|desirable|ideally|a plus|advantage|beneficial', s, F) else None
+        if re.search(r'right to work|(?:eligible|authori[sz]ed|authori[sz]ation|eligibility) to work', s, F) and not re.search(r'\bverif', s, F):
+            out.add(('work_authorisation', soft or 'required'))
+        if re.search(r'\b(?:security|SC|DV|CTC|NATO|secret|gov|developed)\b.{0,30}\b(?:clearance|vetting)\b', s, F):
+            out.add(('clearance', soft or ('unresolved' if re.search(r'\bmay need\b|\bsome\b|if required', s, F) else 'required')))
+        if re.search(r'\b(?:british|uk|us|u\.s\.) (?:citizen\w*|nationals?\b(?! (?:security|law|insurance)))', s, F):
+            out.add(('citizenship', soft or 'required'))
+    return out
+
+
 def polarity(text):
     out = set()
     for s in sentences(text):
@@ -95,12 +117,12 @@ def embed(texts, work, python, model):
 class Classifier:
     """One-vs-rest logistic regression on sentence embeddings; the threshold comes from employer-held-out development folds."""
 
-    def __init__(self, work, python, model):
+    def __init__(self, work, python, model, splits=('dev',)):
         from sklearn.linear_model import LogisticRegression
         self.args = (work, python, model)
         self.new = lambda: LogisticRegression(class_weight='balanced', max_iter=2000, **({'alpha': .1} if 'alpha' in LogisticRegression().get_params() else {'C': 10}))
-        docs = json.loads((work / 'sample-dev.json').read_text())
-        gold = {x['doc']: x['labels'] for x in json.loads((work / 'labels-dev.json').read_text())}
+        docs = [d for s in splits for d in json.loads((work / f'sample-{s}.json').read_text())]
+        gold = {x['doc']: x['labels'] for s in splits for x in json.loads((work / f'labels-{s}.json').read_text())}
         net = re.compile(r'sponsor|visa|right to work|authori|clearance|citizen|national', F)
         rows = []
         for d in docs:
@@ -159,6 +181,11 @@ def run(work, split, python, model):
     learned = clf.predict(docs)
     methods = {'keyword': lambda d: as_items(keyword(d['text'])), 'polarity': lambda d: as_items(polarity(d['text'])),
                'embedding': lambda d: as_items(learned[d['doc']]), 'ontology': lambda d: predictions(d)[0]}
+    if split == 'round2':
+        # The extractor was corrected with round one, so the comparators may learn from it too.
+        clf = Classifier(work, python, model, ('dev', 'test'))
+        relearned = clf.predict(docs)
+        methods.update(polarity_revised=lambda d: as_items(polarity_revised(d['text'])), embedding_retrained=lambda d: as_items(relearned[d['doc']]))
     rows = {n: compare(docs, labels, f) for n, f in methods.items()}
     out = {n: summary(r) for n, r in rows.items()}
     weights = {d['doc']: d['cluster_docs'] for d in docs}
@@ -166,7 +193,7 @@ def run(work, split, python, model):
         out[n]['advert_weighted'] = weighted(r, weights)
         if n != 'ontology':
             out[n]['ontology_minus_this_f1'] = paired(rows['ontology'], r)
-    out['embedding'].update(threshold=float(clf.threshold), dev_cross_validated_f1=clf.cv)
+    out['embedding_retrained' if split == 'round2' else 'embedding'].update(threshold=float(clf.threshold), dev_cross_validated_f1=clf.cv)
     return out, rows
 
 
