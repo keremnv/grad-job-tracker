@@ -236,3 +236,16 @@ observation history in the existing source-locked transaction. Qualify
 the actual PostgreSQL 17 publisher on the disposable Docker harness before
 activation. Identity encoding, bounded 304 fallback and resource limits are
 initial experimentally revisable choices, not ontology requirements.
+
+## M3 · Persistent document analysis and actual computational dependencies · 22 December 2026
+
+[Implementation and qualification record](ontology/m3/README.md). Retain the
+C2/C3/C4/C7/B6 contracts. Hamilton remains the dataflow executor; its actual
+node kwargs determine versioned PostgreSQL artifacts and upstream edges.
+Persist explicit reference values, source evidence, unresolved candidates
+and supported claims. No new scheduler, inference service or independent
+graph engine. Qualification and timing are the first mapping families;
+an updated grade dictionary invalidates only qualification. Use additive
+Ossie v0.3 and migration 0018. Preserve old interpretations and distinguish
+a new extraction from a changed source observation; no automatic
+supersession/closure/exclusion or owner/agent privilege changes.
