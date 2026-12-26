@@ -45,6 +45,10 @@ AFTER = ('agent_access', 'lead_deadline_access', 'posting_deadline_access', 'cal
          'discovery_fidelity_access', 'agent_evidence_roles', 'chat_readonly')
 
 
+# Audited changes after the last audit entry in a backup: what a return to that backup loses and someone has to repeat. No private values.
+CHANGES = "SELECT table_name,op,count(*) AS n FROM jobwatch.owner_audit WHERE id>%s GROUP BY 1,2 ORDER BY 1,2"
+
+
 class Box:
     """One disposable database server. Removed by the token it was created with."""
 
@@ -412,6 +416,28 @@ def recovery(work, source, target, use=True):
     return out
 
 
+def return_to_backup(work, box, archive, manifest, last_id):
+    """The runbook's last resort: restore the backup from before the upgrade beside the live database, then swap their names."""
+    import database_backup as b
+    out = {}
+    empty_target(box, 'jobwatch_recovery')
+    with box.connect('postgres', 'jobwatch_recovery') as conn:
+        b.prepare_recovery_roles(conn, manifest)
+    with box.connect(db='jobwatch_recovery') as conn:
+        out['restored exactly'] = b.restore(conn, archive, manifest, execute=box.utility('jobwatch_recovery'))['exact_rows_schema_and_sequences']
+    with box.connect() as conn:
+        out['owner changes to repeat'] = conn.execute(CHANGES, (last_id,)).fetchall()
+    box.admin('ALTER DATABASE jobwatch RENAME TO jobwatch_failed; ALTER DATABASE jobwatch_recovery RENAME TO jobwatch;', 'postgres')
+    with box.connect() as conn:
+        out['version'] = conn.execute('SELECT max(version) AS v FROM jobwatch.schema_migrations').fetchone()['v']
+        out['settings follow the name'] = b.security_snapshot(conn) == manifest['security_requirements']
+    out['old release'] = old_code(work / f'release-{MAIN[:7]}', box, 'use', '-')
+    out['old release backs up'] = old_code(work / f'release-{MAIN[:7]}', box, 'backup', work / 'returned.dump', work / f'release-{MAIN[:7]}')['mode']
+    with box.connect(db='jobwatch_failed') as conn:
+        out['the failed database is kept'] = conn.execute('SELECT max(version) AS v FROM jobwatch.schema_migrations').fetchone()['v']
+    return out
+
+
 def proposed_history(work, box):
     """The proposed identity history on the same rows, with its own backup and restore. It is not one of the packaged migrations."""
     import database_backup as b
@@ -586,11 +612,9 @@ def main():
             return {'old release, new schema': old_on_new, 'new release, version 15': old_code(ROOT, old, 'use', '-'), 'its scheduler steps': scheduler(old)}
         timed('mixed releases', mixed)
         timed('new release on the upgraded rows', lambda: use_new_release(new, legacy_key))
-        with new.connect() as conn:
-            report['owner changes made after the version 15 backup'] = conn.execute(
-                'SELECT table_name,count(*) AS n FROM jobwatch.owner_audit WHERE id>%s GROUP BY 1 ORDER BY 1', (original['sequence', 'owner_audit_id_seq'][0],)).fetchall()
         timed('recovery of the upgraded database', lambda: recovery(work, new, spare))
         timed('proposed identity history', lambda: proposed_history(work, spare))
+        timed('return to the backup on the same server', lambda: return_to_backup(work, new, archive, manifest, original['sequence', 'owner_audit_id_seq'][0]))
         report['problems'] = problems(report)
     finally:
         for box in boxes if not a.keep else ():
@@ -627,7 +651,7 @@ def problems(r):
              *bad('recovery', rec['restored exactly'] and not rec['differences'] and rec['migrations pending'] == [] and 'fresh' in rec['second restore'])]
     if 'legacy content' not in r:   # a real backup: nothing below was run
         return found
-    new, history = r['new release on the upgraded rows'], r['proposed identity history']
+    new, history, back = r['new release on the upgraded rows'], r['proposed identity history'], r['return to the backup on the same server']
     empty, reads = [t for t, n in r['legacy content'].items() if not n], new['read interface']
     return [*found,
             *bad('the comparison missed damage', all(r['damage the comparison must notice'].values())),
@@ -647,7 +671,9 @@ def problems(r):
             *bad('proposed history', not history['altered'] and not history['removed'] and not history['new access for online roles'] and history['restored exactly']
                  and history['again'] == [] and history['reviews can be deleted'] == 'ObjectNotInPrerequisiteState' and history['audited reviews'] == 1
                  and len(history['covered tables']) == 4),
-            *bad('collection after recovery', rec['collection continues'] == 'published')]
+            *bad('collection after recovery', rec['collection continues'] == 'published'),
+            *bad('return to the backup', back['restored exactly'] and back['version'] == 15 and back['settings follow the name'] and not mixed(back['old release'])
+                 and back['owner changes to repeat'] != [] and back['the failed database is kept'] == 23)]
 
 
 if __name__ == '__main__':
