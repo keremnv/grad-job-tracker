@@ -215,11 +215,16 @@ class ReadTools:
                         FROM pg_constraint WHERE conrelid=%s ORDER BY conname''', (oid,)).fetchall()
                     if r['kind'] == 'v':
                         r['definition'] = conn.execute('SELECT pg_get_viewdef(%s,true) AS sql', (oid,)).fetchone()['sql']
-                elif r['kind'] == 'v':
-                    r['definition_omitted'] = True
+                else:
+                    # Keep the overview inside the response bound: a flag at its default is left out.
+                    r['columns'] = [{k: v for k, v in c.items() if v or k not in ('not_null', 'generated', 'identity')}
+                                    for c in r['columns']]
+                    if r['kind'] == 'v':
+                        r['definition_omitted'] = True
             result = {'schema': 'jobwatch', 'relations': relations}
             if table is None:
-                result['note'] = 'Pass table=<name> for full indexes, constraints, and view SQL definitions.'
+                result['note'] = ('Pass table=<name> for full indexes, constraints, and view SQL definitions. '
+                                  'not_null, generated and identity appear only when set.')
             return result
 
     def search(self, query, method=None, history=False, include_not_seen=False, limit=20, lexical_method=None,

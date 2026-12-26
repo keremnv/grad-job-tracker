@@ -30,7 +30,7 @@ def revisions():
     package=files(__package__)
     return {node:digest({'node':inspect.getsource(getattr(nodes,node)),
                          'code':{f:bytes_digest(package.joinpath(f).read_bytes())
-                                 for f in (*dependencies,'common.py','runtime.py','postgres.py')},
+                                 for f in (*dependencies,'common.py','runtime.py','postgres.py','retained.py')},
                          'libraries':{n:version(n) for n in (*LIBS[node],'apache-hamilton')}})
             for node,dependencies in MODULES.items()}
 
@@ -54,8 +54,13 @@ class DurableExecution(NodeExecutionMethod):
             elif name=='source_document':
                 # The immutable parsed record is already stored. Record the
                 # exact chosen capture/member pointer, not another raw copy.
-                manifest[name]={'digest':digest(value),'document':value['retained_document'],
-                    'capture':value['capture'],'member_path':value['member_path']}
+                manifest[name]={'digest':digest(value),'document':value['retained_document']}
+                if 'capture' in value:
+                    manifest[name].update(capture=value['capture'],member_path=value['member_path'])
+                else:
+                    manifest[name].update(evidence_origin=value['evidence_origin'],
+                        evidence_digest=value['evidence_digest'],provider=value['provider'],
+                        source_fields=[list(x) for x in value['source_fields']])
             else:
                 manifest[name]={'digest':digest(value),'value':value}
         meta={'listing_version':self.source['listing_version'],'node':node_name,

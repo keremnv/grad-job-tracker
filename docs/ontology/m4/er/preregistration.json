@@ -1,0 +1,26 @@
+{
+ "fixed_before_inference": "2026-12-22",
+ "pairs_freeze_digest": "6fbd9d8d6ebb5188ddbfb9ace267ff6e343b52803f625cce1c52fd6b30a24f70",
+ "labels_digest": "226e7fe21959356deb627b06ddbe5a1b91de6a4b2a8e81929867c8349c06ea47",
+ "review_sha256": "002d66105b86b28eb519e9de698115bba7f4e189b01198db924845796b45be8f",
+ "similarity_config": {
+  "accept": 0.9,
+  "development_labels": {
+   "different": 26,
+   "same": 26
+  },
+  "development_utility": 34,
+  "reject": 0.6,
+  "revision": "similarity-v1",
+  "source": "development_grid",
+  "weights": {
+   "description": 0.2,
+   "location": 0.4,
+   "title": 0.4
+  }
+ },
+ "model": "typesafe/jev-1.16-20261216",
+ "replicates": 3,
+ "max_calls_per_replicate": 200,
+ "usd_limit_per_replicate": 0.1
+}
