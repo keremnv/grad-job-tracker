@@ -1,6 +1,6 @@
 version: 0.3.0.dev0
 name: GraduateJobWatch
-description: 'Graduate Job Watch ontology v0.3: v0.2 plus persistent analysis artifacts and failure evidence.'
+description: 'Graduate Job Watch ontology v0.4: persistent analysis with pair and candidate population scopes.'
 concepts:
 - name: Modality
   type: ValueType
@@ -2067,6 +2067,17 @@ concepts:
     - concept: AnalysisArtifact
     verbalizes:
     - '{AnalysisArtifact} used upstream result {AnalysisArtifact}'
+  - name: comparison_version
+    roles:
+    - concept: ListingVersion
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{AnalysisArtifact} compared with {ListingVersion}'
+  - name: population
+    roles:
+    - concept: ListingVersion
+    verbalizes:
+    - '{AnalysisArtifact} considered {ListingVersion} in its population'
 - name: AnalysisFailure
   type: EntityType
   description: Recorded failed analysis attempt; not a negative recruitment claim.
@@ -2116,3 +2127,9 @@ concepts:
     multiplicity: ManyToOne
     verbalizes:
     - '{AnalysisFailure} has recorded at {DateTime}'
+  - name: comparison_version
+    roles:
+    - concept: ListingVersion
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{AnalysisFailure} compared with {ListingVersion}'

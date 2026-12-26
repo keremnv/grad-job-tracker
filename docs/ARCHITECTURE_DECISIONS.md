@@ -249,3 +249,20 @@ an updated grade dictionary invalidates only qualification. Use additive
 Ossie v0.3 and migration 0018. Preserve old interpretations and distinguish
 a new extraction from a changed source observation; no automatic
 supersession/closure/exclusion or owner/agent privilege changes.
+
+## M4 · Shadow relational resolution · 22 December 2026
+
+[Implementation, experiment and qualification record](ontology/m4/README.md).
+Retain C5's classical retrieval union and compare rules against rules plus
+Jev on a single frozen candidate pair/relation set. Preserve scope including
+unselected population, explicit two-version identity and actual upstream
+M3 outputs in the existing Hamilton artifact lifecycle and PostgreSQL store.
+Use bounded reference lexical scoring first, not a new persistent search
+engine; measure before replacing with indexed retrieval. Three separate
+identity questions, conservative abstention, explicit receipt and provisional
+thresholds, no destructive merge, no transitive acceptance from pair paths.
+Ossie v0.4 extends existing artifact/failure scopes; 0019 adds pair/pool FKs.
+Use explicitly selected assessment versions for shadow reconciliation;
+independent labelled recruitment pairs and paid inference remain separate
+qualification steps. No change to owner/agent authority, production status
+or existing scheduling.

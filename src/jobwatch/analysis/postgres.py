@@ -126,7 +126,7 @@ class PostgresStore:
             raise AnalysisError('artifact_digest_mismatch')
         actual_edges={x['upstream_artifact'] for x in conn.execute(
             'SELECT upstream_artifact FROM jobwatch.analysis_artifact_inputs WHERE artifact_id=%s',(meta['id'],))}
-        if actual_edges!={x['artifact'] for x in meta['inputs'].values() if 'artifact' in x}:
+        if actual_edges!=self._edges(meta):
             raise AnalysisError('artifact_dependency_edge_mismatch')
         result=json.loads(raw)
         if pack(result)!=raw:
@@ -138,7 +138,6 @@ class PostgresStore:
             return self._read(conn,meta)
 
     def save(self,meta,result,kwargs):
-        from psycopg.types.json import Jsonb
         data=pack(result)
         with self.collector._connection() as conn, conn.transaction():
             self.collector._actor(conn)
@@ -156,37 +155,52 @@ class PostgresStore:
                 VALUES (%s,%s,%s) ON CONFLICT(transformation_id) DO NOTHING""",(operation,node,meta['revision']))
             conn.execute("""INSERT INTO jobwatch.transformation_executions(execution_id,operation,executed_at)
                 VALUES (%s,%s,clock_timestamp())""",(meta['id'],operation))
-            source_id=self.source['retained_document']
-            parent_docs=[]
-            for name,ref in meta['inputs'].items():
-                if name=='source_document':
-                    parent_docs.append(source_id)
-                    conn.execute('INSERT INTO jobwatch.execution_input_captures VALUES (%s,%s)',
-                                 (meta['id'],self.source['capture']))
-                elif 'artifact' in ref:
-                    if name=='projection':
-                        parent_docs.append(_doc(ref['artifact'],'projected_text'))
-                    elif name=='annotated_document':
-                        parent_docs.append(_doc(ref['artifact'],'uima_cas_xmi'))
-                else:
-                    conn.execute('INSERT INTO jobwatch.execution_reference_versions VALUES (%s,%s)',
-                                 (meta['id'],name+':'+ref['digest']))
-            for parent in sorted(set(parent_docs)):
-                conn.execute('INSERT INTO jobwatch.execution_input_documents VALUES (%s,%s)',(meta['id'],parent))
-            if node=='projection':
-                _create_document(conn,meta,'projected_text',result['text'].encode('utf-8'),[source_id])
-            elif node=='annotated_document':
-                _create_document(conn,meta,'uima_cas_xmi',result['xmi'].encode('utf-8'),parent_docs)
-            elif node in {'qualification','timing'}:
-                projection=kwargs['projection']
-                projection_id=_doc(meta['inputs']['projection']['artifact'],'projected_text')
-                self._claims(conn,meta,result,projection,projection_id)
-            payload=_payload(conn,data)
-            conn.execute("""INSERT INTO jobwatch.analysis_artifacts(artifact_id,execution,listing_version,input_manifest,output)
-                VALUES (%s,%s,%s,%s,%s)""",(meta['id'],meta['id'],meta['listing_version'],Jsonb(meta['inputs']),payload))
-            for upstream in sorted({ref['artifact'] for ref in meta['inputs'].values() if 'artifact' in ref}):
-                conn.execute('INSERT INTO jobwatch.analysis_artifact_inputs VALUES (%s,%s)',(meta['id'],upstream))
+            self._publish(conn,meta,result,kwargs)
+            self._artifact(conn,meta,data)
         return 'executed'
+
+    def _publish(self,conn,meta,result,kwargs):
+        node=meta['node']
+        source_id=self.source['retained_document']
+        parent_docs=[]
+        for name,ref in meta['inputs'].items():
+            if name=='source_document':
+                parent_docs.append(source_id)
+                conn.execute('INSERT INTO jobwatch.execution_input_captures VALUES (%s,%s)',
+                             (meta['id'],self.source['capture']))
+            elif 'artifact' in ref:
+                if name=='projection':
+                    parent_docs.append(_doc(ref['artifact'],'projected_text'))
+                elif name=='annotated_document':
+                    parent_docs.append(_doc(ref['artifact'],'uima_cas_xmi'))
+            else:
+                conn.execute('INSERT INTO jobwatch.execution_reference_versions VALUES (%s,%s)',
+                             (meta['id'],name+':'+ref['digest']))
+        for parent in sorted(set(parent_docs)):
+            conn.execute('INSERT INTO jobwatch.execution_input_documents VALUES (%s,%s)',(meta['id'],parent))
+        if node=='projection':
+            _create_document(conn,meta,'projected_text',result['text'].encode('utf-8'),[source_id])
+        elif node=='annotated_document':
+            _create_document(conn,meta,'uima_cas_xmi',result['xmi'].encode('utf-8'),parent_docs)
+        elif node in {'qualification','timing'}:
+            projection=kwargs['projection']
+            projection_id=_doc(meta['inputs']['projection']['artifact'],'projected_text')
+            self._claims(conn,meta,result,projection,projection_id)
+    def _artifact(self,conn,meta,data):
+        from psycopg.types.json import Jsonb
+        payload=_payload(conn,data)
+        columns='artifact_id,execution,listing_version,input_manifest,output'
+        params=(meta['id'],meta['id'],meta['listing_version'],Jsonb(meta['inputs']),payload)
+        if 'comparison_version' in meta:
+            columns+=',comparison_version'
+            params+=(meta['comparison_version'],)
+        conn.execute('INSERT INTO jobwatch.analysis_artifacts('+columns+') VALUES ('+
+                     ','.join(['%s']*len(params))+')',params)
+        for upstream in sorted(self._edges(meta)):
+            conn.execute('INSERT INTO jobwatch.analysis_artifact_inputs VALUES (%s,%s)',(meta['id'],upstream))
+
+    def _edges(self,meta):
+        return {ref['artifact'] for ref in meta['inputs'].values() if 'artifact' in ref}
 
     def _claims(self,conn,meta,result,projection,projection_id):
         # The full candidate envelope remains inspectable even for abstentions.

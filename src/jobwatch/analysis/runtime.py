@@ -43,10 +43,7 @@ class DurableExecution(NodeExecutionMethod):
         self.events=[]
         self.visited={}
 
-    def run_to_execute_node(self,*,node_name,node_tags,node_callable,node_kwargs,
-                            task_id,is_expand,is_collect,**future_kwargs):
-        if node_name not in self.revisions or is_expand or is_collect:
-            raise AnalysisError('unsupported_analysis_node')
+    def invocation(self,node_name,node_kwargs):
         manifest={}
         for name,value in sorted(node_kwargs.items()):
             if name in MODULES:
@@ -63,6 +60,13 @@ class DurableExecution(NodeExecutionMethod):
                 manifest[name]={'digest':digest(value),'value':value}
         meta={'listing_version':self.source['listing_version'],'node':node_name,
               'revision':self.revisions[node_name],'inputs':manifest}
+        return meta
+
+    def run_to_execute_node(self,*,node_name,node_tags,node_callable,node_kwargs,
+                            task_id,is_expand,is_collect,**future_kwargs):
+        if node_name not in self.revisions or is_expand or is_collect:
+            raise AnalysisError('unsupported_analysis_node')
+        meta=self.invocation(node_name,node_kwargs)
         meta['id']=digest(meta)
         try:
             existing=self.store.lookup(meta)
