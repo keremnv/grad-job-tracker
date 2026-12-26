@@ -25,3 +25,7 @@ The November identity branch `c522d8a` is **not** on this chain. Port its review
 Real production-sized recovery with real owner records on an independently authorised disposable target remains a production blocker. No migration, backfill, source activation, or production connection is implied by main integration. No such recovery has been performed in M6f.
 
 Next independent implementation proposals: Teamtailor provider qualification; unified source identity; evidence-backed sponsorship/condition extraction and agent research benchmark; independently scoped M4 resolution evaluation as provider coverage expands. Do not gate these experiments on production rollout. Reassess ontology materialisation only after end-to-end evaluation.
+
+## First draft review checks (26 December)
+
+GitHub reports PR #8 is draft, unmerged and cleanly mergeable at the pinned main/M2 heads. Its [Tests](https://github.com/keremnv/grad-job-tracker/actions/runs/51939641377) and [Synthetic portfolio demo](https://github.com/keremnv/grad-job-tracker/actions/runs/51939641378) pull-request workflows both succeeded. This is current CI evidence, not a full independent PG17 migration/recovery qualification: the portfolio workflow runs `scripts/test_postgres.sh --demo`. PR #8 contains 102 changed files, so review design artifacts, migration 0016/0017, runtime changes and test/permission changes as separate review groups within the first increment. Await owner review before merging.
