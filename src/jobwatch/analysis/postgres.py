@@ -2,7 +2,7 @@
 import json
 from uuid import uuid4
 from .common import AnalysisError,bytes_digest,digest,pack
-from . import runtime
+from . import condition_store,runtime
 from jobwatch.postgres.evidence import encode_evidence
 
 
@@ -174,7 +174,11 @@ class PostgresStore:
                     parent_docs.append(_doc(ref['artifact'],'projected_text'))
                 elif name=='annotated_document':
                     parent_docs.append(_doc(ref['artifact'],'uima_cas_xmi'))
+                elif name=='condition_document' and kwargs[name]['xmi'] is not None:
+                    parent_docs.append(_doc(ref['artifact'],'uima_cas_xmi'))
             else:
+                if name in runtime.SHARED_INPUTS and _payload(conn,pack(kwargs[name]))!=ref['digest']:
+                    raise AnalysisError('shared_input_digest_mismatch')
                 conn.execute('INSERT INTO jobwatch.execution_reference_versions VALUES (%s,%s)',
                              (meta['id'],name+':'+ref['digest']))
         for parent in sorted(set(parent_docs)):
@@ -183,6 +187,12 @@ class PostgresStore:
             _create_document(conn,meta,'projected_text',result['text'].encode('utf-8'),[source_id])
         elif node=='annotated_document':
             _create_document(conn,meta,'uima_cas_xmi',result['xmi'].encode('utf-8'),parent_docs)
+        elif node=='condition_document':
+            if result['xmi'] is not None:
+                _create_document(conn,meta,'uima_cas_xmi',result['xmi'].encode('utf-8'),parent_docs)
+        elif node=='conditions':
+            projection_id=_doc(meta['inputs']['projection']['artifact'],'projected_text')
+            condition_store.publish(conn,meta,result,lambda span: _locator(conn,source_id,projection_id,kwargs['projection'],span))
         elif node in {'qualification','timing'}:
             projection=kwargs['projection']
             projection_id=_doc(meta['inputs']['projection']['artifact'],'projected_text')
@@ -283,14 +293,14 @@ def load_retained_source(conn, listing_version):
     return source
 
 
-def analyse_retained_version(collector, listing_version, *, grade_codes=None, outputs=runtime.OUTPUTS):
+def analyse_retained_version(collector, listing_version, *, grade_codes=None, outputs=runtime.OUTPUTS, condition_mapping=None):
     """Opt-in retained-only replay. Unlike analyse_version, makes no capture claim."""
-    if not outputs or not set(outputs)<=set(runtime.OUTPUTS):
+    if not outputs or not set(outputs)<=set(runtime.AVAILABLE):
         raise AnalysisError('unsupported_analysis_output')
     with collector._connection() as conn, conn.transaction():
         collector._actor(conn)
         source = load_retained_source(conn, listing_version)
-    return runtime.run(PostgresStore(collector,source), source, grade_codes=grade_codes,outputs=outputs)
+    return runtime.run(PostgresStore(collector,source), source, grade_codes=grade_codes,outputs=outputs,condition_mapping=condition_mapping)
 
 
 def replay_retained_versions(collector, manifest, *, grade_codes=None):
