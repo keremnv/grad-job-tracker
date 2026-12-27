@@ -9,7 +9,21 @@ BEGIN
     RAISE EXCEPTION 'Expected the reviewed migration 0024';
   END IF;
 END $$;
-GRANT SELECT ON jobwatch.research_condition_analysis, jobwatch.research_condition_claims,
+-- Expose only the evidence class and member pointer, never the full input manifest.
+CREATE VIEW jobwatch.research_condition_lineage AS
+SELECT c.artifact_id, c.version_id,
+    CASE WHEN p.input_manifest->'source_document'->>'capture' IS NOT NULL THEN 'qualified_capture_member'
+         WHEN p.input_manifest->'source_document'->>'evidence_origin' IS NOT NULL THEN 'retained_record_only'
+         ELSE 'unverified_lineage' END AS evidence_basis,
+    p.input_manifest->'source_document'->>'capture' AS capture_id,
+    p.input_manifest->'source_document'->>'member_path' AS member_path
+FROM jobwatch.research_condition_analysis c
+JOIN jobwatch.analysis_artifacts a ON a.artifact_id = c.artifact_id
+JOIN jobwatch.analysis_artifacts p ON p.artifact_id = a.input_manifest->'projection'->>'artifact'
+    AND p.listing_version = c.version_id;
+REVOKE ALL ON jobwatch.research_condition_lineage FROM PUBLIC;
+GRANT SELECT ON jobwatch.research_condition_lineage,
+  jobwatch.research_condition_analysis, jobwatch.research_condition_claims,
   jobwatch.research_condition_support, jobwatch.research_condition_state
   TO jobwatch_agent_readonly;
 COMMIT;

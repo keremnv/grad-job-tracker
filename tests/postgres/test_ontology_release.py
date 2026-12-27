@@ -10,6 +10,7 @@ from jobwatch.postgres.publisher import Collector
 from jobwatch.postgres.read_tools import ReadTools
 from support import DatabaseTest, actor
 from test_publisher import raw
+from test_discovery_m0_m1_pg import page, sitemap
 
 AVAILABLE = all(importlib.util.find_spec(name) for name in ('hamilton', 'cassis', 'bs4', 'yaml', 'httpx'))
 if AVAILABLE:
@@ -112,25 +113,70 @@ class OntologyReleaseTests(DatabaseTest):
         self.assertEqual(self.batch()['processed'], 2)
         self.assertEqual(self.batch()['remaining'], 0)
 
+    def grant_trial(self):
+        with self.target.connect() as conn:
+            conn.execute(GRANT.read_text())
+
+        def revoke():
+            with self.target.connect() as conn:
+                conn.execute("""REVOKE SELECT ON jobwatch.research_condition_analysis,
+                    jobwatch.research_condition_claims, jobwatch.research_condition_support,
+                    jobwatch.research_condition_state FROM jobwatch_agent_readonly""")
+                conn.execute('DROP VIEW jobwatch.research_condition_lineage')
+
+        self.addCleanup(revoke)
+
+    def test_retained_workday_sponsorship_is_not_an_http_receipt(self):
+        base = 'https://acme.wd3.myworkdayjobs.com/Graduate_careers'
+        with self.target.connect('jobwatch_owner') as conn, conn.transaction():
+            actor(conn)
+            sid = conn.execute("""INSERT INTO jobwatch.sources
+                (provider, board, region, employer_id, status, validation_url, endpoint_checked_at,
+                 mapping_verified_at, mapping_verified_by, mapping_evidence)
+                VALUES ('workday', %s, 'global', %s, 'monitored', %s, now(), now(), 'test', 'official page')
+                RETURNING id""", ('acme.wd3.Graduate_careers', self.employer, base)).fetchone()['id']
+        url = base + '/job/Manchester/Graduate_163389'
+        advert = page('Graduate Software Engineer', '163389').replace(
+            'Graduate Software Engineer description.', 'We cannot sponsor visas for this role.')
+        pages = {base + '/siteMap.xml': sitemap(url), url: advert}
+        _, status = self.collector.collect_source(sid, get_text=lambda url, **kw: pages[url])
+        self.assertEqual(status, 'published')
+        with self.assertRaises(ValueError):
+            process_conditions(self.collector, sid, limit=1)
+        result = process_conditions(self.collector, sid, limit=1, retained_workday=True)
+        self.assertEqual((result['basis'], result['processed']), ('retained_record_only', 1))
+        self.assertEqual(process_conditions(self.collector, sid, limit=1, retained_workday=True)['selected'], 0)
+        self.assertEqual(self.scalar('SELECT count(*) FROM jobwatch.acquisition_runs'), 0)
+        self.grant_trial()
+        with self.target.connect() as conn:
+            row = conn.execute("""SELECT c.value, l.evidence_basis, l.capture_id, l.member_path, s.field_path
+                FROM jobwatch.research_condition_claims c
+                JOIN jobwatch.research_condition_lineage l USING (artifact_id, version_id)
+                JOIN jobwatch.research_condition_support s USING (assertion_id, version_id)
+                WHERE c.kind='sponsorship' AND s.exact_quote=c.wording""").fetchone()
+        self.assertEqual(tuple(row.values()),
+                         ('unavailable', 'retained_record_only', None, None, '/json_ld/description'))
+
     def test_research_grant_is_separate_and_narrow(self):
         self.capture([raw(description='We cannot sponsor visas for this role.')])
         self.batch()
         with self.target.connect() as conn:
             conn.execute('GRANT USAGE ON SCHEMA jobwatch TO jobwatch_agent_readonly')
         read = ReadTools(self.target.config('jobwatch_agent_readonly'), shared=True)
-        query = """SELECT c.value, s.exact_quote, s.field_path, s.retained_digest
+        query = """SELECT c.value, s.exact_quote, s.field_path, s.retained_digest, l.evidence_basis, l.member_path
             FROM jobwatch.research_condition_claims c
             JOIN jobwatch.research_condition_support s USING (assertion_id, version_id)
+            JOIN jobwatch.research_condition_lineage l USING (artifact_id, version_id)
             WHERE c.is_current_version AND c.is_latest_interpretation AND c.posting_status='listed'
               AND c.kind='sponsorship' AND s.exact_quote=c.wording"""
         args = {'sql': query, 'limit': 5}
         self.assertFalse(read.call('sql_query', args)['ok'])
-        with self.target.connect() as conn:
-            conn.execute(GRANT.read_text())
+        self.grant_trial()
         response = read.call('sql_query', args)
         self.assertTrue(response['ok'], response)
         self.assertEqual(response['data']['rows'][0][:3],
                          ['unavailable', 'We cannot sponsor visas for this role.', '/content'])
+        self.assertEqual(response['data']['rows'][0][4:], ['qualified_capture_member', '/jobs/0'])
         for sql in ('SELECT * FROM jobwatch.payloads', 'SELECT * FROM jobwatch.owner_audit',
                     'DELETE FROM jobwatch.condition_claims'):
             self.assertFalse(read.call('sql_query', {'sql': sql, 'limit': 5})['ok'])

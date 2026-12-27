@@ -38,10 +38,12 @@ def main(argv=None):
     scan.add_argument('--format',choices=('json','summary'),default='json');scan.add_argument('--max-sources',type=int,default=1000)
     scan.add_argument('--capture-greenhouse', type=int, metavar='SOURCE_ID',
                       help='Use bounded receipt capture for one monitored Greenhouse source')
-    conditions = sub.add_parser('conditions', help='Process current screened, captured versions without network access')
+    conditions = sub.add_parser('conditions', help='Process current screened versions without network access')
     conditions.add_argument('--actor', required=True)
     conditions.add_argument('--source', type=int, required=True)
     conditions.add_argument('--limit', type=int, required=True)
+    conditions.add_argument('--retained-workday', action='store_true',
+                            help='Use retained Workday records instead of qualified Greenhouse captures')
     rescreen=sub.add_parser('rescreen');rescreen.add_argument('--actor',required=True)
     rescreen.add_argument('--advance-from',default=None)
     report=sub.add_parser('report');report.add_argument('kind',choices=('daily','weekly','requirements','calendar'))
@@ -83,7 +85,8 @@ def main(argv=None):
             print(json.dumps(result,ensure_ascii=True));return code
         if args.command == 'conditions':
             from jobwatch.analysis.incremental import process_conditions
-            result = process_conditions(Collector(actor=args.actor), args.source, limit=args.limit)
+            result = process_conditions(Collector(actor=args.actor), args.source, limit=args.limit,
+                                        retained_workday=args.retained_workday)
             print(json.dumps(result))
             return 1 if result['failed'] or result['remaining'] else 0
         if args.command=='scan':
