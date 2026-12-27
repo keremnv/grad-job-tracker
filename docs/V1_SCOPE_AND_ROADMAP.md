@@ -60,7 +60,7 @@ test in V1. Do not defer core correctness, access control or recovery as “eval
 The [consolidated M6g mainline](ontology/m6/MAINLINE_M6G.md) contains the reviewed
 evidence, discovery and shadow-resolution increments through 0024. The deployment
 record above remains historical. Current work follows the
-[ontology roadmap](ontology/IMPLEMENTATION_STATUS.md). Complete provider qualification
+[versioned ontology roadmap](ontology/releases/README.md) and [v0.1 acceptance checklist](ontology/releases/v0.1/ACCEPTANCE.md). Complete provider qualification
 and independent review before broadening evidence extraction. The owner-record
 rehearsal on the dated backup qualifies recovery of that copy. A fresh rehearsal,
 operator approval and paired application and agent upgrades remain release gates.
