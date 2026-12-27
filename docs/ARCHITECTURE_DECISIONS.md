@@ -425,3 +425,14 @@ observation confirms the reader's field and pagination contract on the sample.
 The second observation tests stability. Keep Teamtailor unrouted, with no absence
 authority. SuccessFactors remains next under a separate scope. Education and ER
 remain experimental. Neither model spending nor production access is authorised.
+
+### M6g · Consolidated mainline · 26 December 2026
+
+The owner approved the nine development merges and a full offline rehearsal on the
+dated archive. The [mainline receipt](ontology/m6/MAINLINE_M6G.md) replaces the proposed
+sequence as the current status. Migration 0024 is packaged. The separate grants, identity
+history and activation remain gated. Preserve the current crawler and explicit ontology.
+The Teamtailor experiment establishes positive evidence only. Keep education and entity
+resolution experimental. Neither a review candidate nor a semantic score supplies authority
+for canonical identity or monitoring. The remaining production gates apply to the final
+application and agent runtime together.

@@ -22,6 +22,12 @@ Teamtailor scope are ready. Separate production approval and real owner-data reh
 the current merge sequence and the first live results. The second observation
 is limited to the approved experiment. Keep the review files private.
 
+**Consolidated mainline.** The [M6g receipt](MAINLINE_M6G.md) supersedes the
+earlier milestones below. PRs #8–#16 are merged. The full owner-record rehearsal
+passed locally. Keep the existing crawler, the stricter identity gates and
+experimental providers outside activation. The next development work is provider
+qualification and independent review.
+
 ## What exists now
 
 One bounded run per employer, `run_focused` with a plan from `discovery_plan` (`postgres/focused_discovery.py`):

@@ -6,6 +6,10 @@ supplies the original local evidence. This record updates the merge heads and
 clarifies the remaining release gates. No merge, production change, model spending,
 agent grant or source activation follows from this review.
 
+**Outcome.** The [mainline receipt](MAINLINE_M6G.md) records the executed sequence,
+final checks and owner-record rehearsal. The original approval scope and pre-merge
+findings below remain historical.
+
 ## Hosted verification
 
 The public development push was checked against the published #15 head, including
