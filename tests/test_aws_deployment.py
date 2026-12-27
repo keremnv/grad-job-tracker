@@ -146,6 +146,31 @@ class DeploymentTests(unittest.TestCase):
             self.assertNotIn('private-secret',rendered);self.assertNotIn('private-note',rendered)
             self.assertEqual(json.loads(output.getvalue())['positive_only'],1)
 
+    def test_candidate_only_captures_the_explicit_source_and_reports_numeric_budget(self):
+        with TemporaryDirectory() as d:
+            config = Path(d) / 'aws.json'
+            config.write_text(json.dumps({'region': 'eu-north-1', 'log_group': 'test', 'log_stream': 'operations'}))
+            calls = []
+
+            def run(args, **kwargs):
+                calls.append(args)
+                return SimpleNamespace(returncode=0, stdout=json.dumps({
+                    'request_attempts': 2, 'sources': [{'source_id': 7, 'request_attempts': 2,
+                    'captured_bytes': 123, 'details': 'ignored'}]}))
+
+            output = io.StringIO()
+            with patch.dict('os.environ', JOBWATCH_CAPTURE_GREENHOUSE_SOURCE_ID='7'), redirect_stdout(output):
+                self.assertEqual(run_operation.run('collect', config_path=config, run_command=run), 0)
+            self.assertEqual(calls[0][-2:], ['--capture-greenhouse', '7'])
+            summary = json.loads(output.getvalue())
+            self.assertEqual(summary['request_attempts'], 2)
+            self.assertEqual(summary['sources'][0]['captured_bytes'], 123)
+            self.assertNotIn('ignored', output.getvalue())
+            with patch.dict('os.environ', JOBWATCH_CAPTURE_GREENHOUSE_SOURCE_ID=''):
+                with self.assertRaises(ValueError):
+                    run_operation.run('collect', config_path=config, run_command=run)
+            self.assertEqual(len(calls), 2)
+
     def test_timer_and_host_scripts_have_no_automatic_cutover(self):
         root=SCRIPTS.parent
         deploy=(SCRIPTS/'deploy_release.py').read_text()

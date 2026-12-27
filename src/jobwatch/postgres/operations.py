@@ -36,6 +36,12 @@ def main(argv=None):
     sub=p.add_subparsers(dest='command',required=True)
     scan=sub.add_parser('scan');scan.add_argument('--actor',required=True);scan.add_argument('--fixture',type=Path)
     scan.add_argument('--format',choices=('json','summary'),default='json');scan.add_argument('--max-sources',type=int,default=1000)
+    scan.add_argument('--capture-greenhouse', type=int, metavar='SOURCE_ID',
+                      help='Use bounded receipt capture for one monitored Greenhouse source')
+    conditions = sub.add_parser('conditions', help='Process current screened, captured versions without network access')
+    conditions.add_argument('--actor', required=True)
+    conditions.add_argument('--source', type=int, required=True)
+    conditions.add_argument('--limit', type=int, required=True)
     rescreen=sub.add_parser('rescreen');rescreen.add_argument('--actor',required=True)
     rescreen.add_argument('--advance-from',default=None)
     report=sub.add_parser('report');report.add_argument('kind',choices=('daily','weekly','requirements','calendar'))
@@ -75,10 +81,16 @@ def main(argv=None):
                     past_days=args.past_days,future_days=args.future_days,max_bytes=args.max_bytes)
                 code=1 if result['warnings'] else 0
             print(json.dumps(result,ensure_ascii=True));return code
+        if args.command == 'conditions':
+            from jobwatch.analysis.incremental import process_conditions
+            result = process_conditions(Collector(actor=args.actor), args.source, limit=args.limit)
+            print(json.dumps(result))
+            return 1 if result['failed'] or result['remaining'] else 0
         if args.command=='scan':
             c=Collector(actor=args.actor)
             kwargs={'get_json':fixture_transport(args.fixture),'pause':lambda _:None} if args.fixture else {}
-            result=collect_monitored(c,max_sources=args.max_sources,**kwargs)
+            result=collect_monitored(c, max_sources=args.max_sources,
+                                     capture_greenhouse=args.capture_greenhouse, **kwargs)
             try:
                 from .agent_evidence import admit_corroborated_vacancies
                 with c._connection() as conn:

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run the existing collector/backup; emit counts and exit status, never raw errors/notes."""
 import json
+import os
 from pathlib import Path
 import re
 import resource
@@ -50,6 +51,11 @@ def run(operation, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=su
     if operation == 'collect':
         command = [sys.executable, '-m', 'jobwatch.postgres.operations', 'scan',
                    '--actor', 'scheduled:systemd', '--format', 'json']
+        source = os.environ.get('JOBWATCH_CAPTURE_GREENHOUSE_SOURCE_ID')
+        if source is not None:
+            if not re.fullmatch(r'[1-9][0-9]{0,17}', source):
+                raise ValueError('Expected one explicit Greenhouse source ID')
+            command.extend(['--capture-greenhouse', source])
     elif operation == 'backup':
         command = [sys.executable, str(release / 'infra/aws/scripts/database_backup.py'), 'backup', '--upload',
                    '--receipt', '/var/lib/jobwatch-backup/latest.json']
@@ -89,12 +95,13 @@ def run(operation, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=su
         try:
             data = json.loads(result.stdout)
             # Deliberately allowlist counters. No source text, DSN, owner notes or exception strings.
-            for field in ('counts', 'selected_sources', 'positive_only', 'absence_safe', 'admitted_agent_vacancies'):
+            for field in ('counts', 'selected_sources', 'positive_only', 'absence_safe', 'admitted_agent_vacancies', 'request_attempts'):
                 value = data.get(field)
                 if isinstance(value, int) or (isinstance(value, dict) and all(isinstance(v, int) for v in value.values())):
                     summary[field] = value
             summary['sources'] = [
-                {k: row.get(k) for k in ('source_id', 'status', 'vacancies', 'coverage')}
+                {**{k: row.get(k) for k in ('source_id', 'status', 'vacancies', 'coverage')},
+                 **_numbers(row, ('request_attempts', 'captured_bytes'))}
                 for row in data.get('sources', [])[:1000]]
         except (ValueError, TypeError):
             summary['summary_available'] = False
