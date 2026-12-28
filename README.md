@@ -237,6 +237,7 @@ hosted database, migrates production or starts collection automatically.
 
 | Guide | Read it for |
 |---|---|
+| [Project record](docs/PROJECT_RECORD.md) | Start here: what is live, technology choices, what testing ruled out and what comes next |
 | [User guide](docs/USER_GUIDE.md) | Connect, report, research, shortlist and track applications |
 | [V1 release report](docs/V1_RELEASE_REPORT.md) | Actual unattended operation, release scope and limitations |
 | [Production handover](docs/AWS_PRODUCTION_HANDOVER.md) | Authority, SQL access, schedules and recovery |

@@ -2,7 +2,9 @@
 
 19–24 December 2026 · Working register
 
-Start with [the consolidated ontology and architecture v0.2](ontology/v0.2/README.md) for the current review model, cross-layer mappings, generation audit and implementation sequence. [Architecture v0.1](ARCHITECTURE_V0_1.md) remains the historical first integrated design. This register preserves the decisions behind both.
+**New here?** Read the [project record](PROJECT_RECORD.md) first: current state, technology choices and the ideas that testing overturned.
+
+For the design itself, start with [the consolidated ontology and architecture v0.2](ontology/v0.2/README.md) for the current review model, cross-layer mappings, generation audit and implementation sequence. [Architecture v0.1](ARCHITECTURE_V0_1.md) remains the historical first integrated design. This register preserves the decisions behind both.
 
 For the current implementation chain, qualification receipts, blockers and ordered work, start with [the implementation status and continuation roadmap](ontology/IMPLEMENTATION_STATUS.md). The older architecture sections provide design rationale, not current release status.
 
@@ -17,6 +19,8 @@ The [consolidated model](ontology/v0.2/README.md) extends C1 with ten acquisitio
 The [physical crosswalk and migration foundation](ontology/m1/README.md) is implemented on `feat/ontology-integration`. Reuse existing employer, source, listing and version identities. The additive migration is inert until the publication adapter is qualified. The local partial PostgreSQL 16.2 rehearsal passed; full PG17/pgvector migration chain and integration suite remain required. M2 adds capture and complete observation history; M3 adds validated mappings; M4 compares deterministic lexical candidate generation and rules with Jev on labelled recruitment pairs in shadow mode. Leave learned blocking optional. No production changes.
 
 ## A–G register
+
+Working directions as of 21 December. Later results changed A, B and C: keyword rules replaced Jev as the default crawler ranking, the Playwright fallback is not planned for discovery ([M6d](#m6d--discovery-yield--25-december-2026)), and Jev spending is on hold ([M6g](#m6g--integrated-evidence-and-review--26-december-2026)).
 
 | Area | Working direction | Outstanding question |
 | --- | --- | --- |
@@ -71,6 +75,8 @@ For collection, benchmark Jev against rules with a shared frontier and comparabl
 **Deferred.** CBRkit sequence and graph comparison, Hivegent-style automatic configuration, TabR and learned retrieval, automated relational feature generation, multilevel models, structural bandits and relational deep learning. Preserve observed navigation paths and as-of evidence so these can be tested later. Revisit retrieval if repeated, comparable past routes exist and the local learner misses paths that past experience could resolve.
 
 ## A · Discovery decision after pilot B · 21 December 2026
+
+> Superseded on 25 December: [M6d](#m6d--discovery-yield--25-december-2026) made keyword rules the default ranking. Jev stays optional.
 
 **Accepted.** Adopt the Jev-guided focused crawler based on JevCrawl, with recruitment-specific refinement, deterministic frontier and limited random exploration. Preserve the action/outcome evidence and a small acquisition ontology module. Defer the independent learner, CBRkit, feature engineering and other learned crawl-policy work. The independent learner was originally intended to learn from publicly verifiable discoveries collected under a Jev-guided navigation policy, never from Jev probability targets. Retain the experiment rather than extend it.
 
@@ -287,6 +293,7 @@ legacy insertion time, no inferred supersession.
 The [M4 held-out experiment](ontology/m4/er/RESULTS.md) favoured Jev over
 weighted similarity (83–84% correct vs 59% on 125 hard pairs; zero observed
 false merges, not a population estimate). Rules+Jev matched Jev alone.
+*(Superseded on 26 December: a [stricter evaluation](ontology/m6/er/RESULTS.md) found the M4 baseline too weak to show that Jev was better. Spending is on hold.)*
 Use Jev as the preferred semantic comparison candidate, maintain provider
 identity checks and shadow-only operation. Multi-city question semantics and
 independently checked labels remain open; the delegated location rule is an
