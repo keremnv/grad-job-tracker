@@ -1,5 +1,5 @@
 [Unit]
-Description=Bounded processing of captured conditions after a successful collection
+Description=Bounded processing of captured conditions after a collection
 Requires=jobwatch-postgresql.service
 After=jobwatch-postgresql.service jobwatch-collect.service
 

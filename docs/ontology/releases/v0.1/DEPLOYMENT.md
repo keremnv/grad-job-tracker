@@ -17,6 +17,8 @@ umask 077
 
 The rehearsal needs the checked-out history, local PostgreSQL 17.11 with pgvector 0.8.7 and an application-only Python environment. Confirm exit 0, empty problems, exact original and upgraded restores, preserved owner records and sequences, unchanged online access and all four interruption checks. Record only aggregate times and outcomes. Remove temporary copies after verification. A synthetic trial must also cover the proposed grant, recovery of its view, scope denials and the two workers.
 
+4. Agree the collection baseline. Production collection has been partial every day since 2 December 2026, with four recurring source failures and three attempts each morning. Fix or accept those sources first, and record the accepted set. Checkpoint F compares against it. The capture override disables the retries, which sometimes recover a source.
+
 ## Window and recovery checkpoints
 
 Plan **30–60 minutes** of service interruption and reserve **90 minutes** including contingency. The dated archive took 165.4 seconds locally. That figure excludes live transfer, draining, ARM64 installation and health checks. Rebudget from the fresh rehearsal and stop if the remaining window cannot accommodate recovery.

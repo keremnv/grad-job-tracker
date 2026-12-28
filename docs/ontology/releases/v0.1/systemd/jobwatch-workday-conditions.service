@@ -1,5 +1,5 @@
 [Unit]
-Description=Bounded processing of retained Workday conditions after a successful collection
+Description=Bounded processing of retained Workday conditions after a collection
 Requires=jobwatch-postgresql.service
 After=jobwatch-postgresql.service jobwatch-collect.service jobwatch-conditions.service
 
