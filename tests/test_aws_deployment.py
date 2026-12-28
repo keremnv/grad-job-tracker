@@ -146,6 +146,71 @@ class DeploymentTests(unittest.TestCase):
             self.assertNotIn('private-secret',rendered);self.assertNotIn('private-note',rendered)
             self.assertEqual(json.loads(output.getvalue())['positive_only'],1)
 
+    def test_candidate_only_captures_the_explicit_source_and_reports_numeric_budget(self):
+        with TemporaryDirectory() as d:
+            config = Path(d) / 'aws.json'
+            config.write_text(json.dumps({'region': 'eu-north-1', 'log_group': 'test', 'log_stream': 'operations'}))
+            calls = []
+
+            def run(args, **kwargs):
+                calls.append(args)
+                return SimpleNamespace(returncode=0, stdout=json.dumps({
+                    'request_attempts': 2, 'sources': [{'source_id': 7, 'request_attempts': 2,
+                    'captured_bytes': 123, 'details': 'ignored'}]}))
+
+            output = io.StringIO()
+            with patch.dict('os.environ', JOBWATCH_CAPTURE_GREENHOUSE_SOURCE_ID='7'), redirect_stdout(output):
+                self.assertEqual(run_operation.run('collect', config_path=config, run_command=run), 0)
+            self.assertEqual(calls[0][-2:], ['--capture-greenhouse', '7'])
+            summary = json.loads(output.getvalue())
+            self.assertEqual(summary['request_attempts'], 2)
+            self.assertEqual(summary['sources'][0]['captured_bytes'], 123)
+            self.assertNotIn('ignored', output.getvalue())
+            with patch.dict('os.environ', JOBWATCH_CAPTURE_GREENHOUSE_SOURCE_ID=''):
+                with self.assertRaises(ValueError):
+                    run_operation.run('collect', config_path=config, run_command=run)
+            self.assertEqual(len(calls), 2)
+
+    def test_worker_result_reports_every_outcome_and_only_confirmed_success_as_zero(self):
+        unit = 'jobwatch-conditions.service'
+        cases = ((unit, 'success', '0', 0), (unit, 'exit-code', '1', 1), (unit, 'oom-kill', 'KILL', 1),
+                 (unit, 'timeout', 'TERM', 1), (unit, '', '', 1), (unit, 'success', '', 1),
+                 ('jobwatch-workday-conditions.service', 'exit-code', '2', 2))
+        with TemporaryDirectory() as d:
+            config = Path(d) / 'aws.json'
+            config.write_text(json.dumps({'region': 'eu-north-1', 'log_group': 'test', 'log_stream': 'operations'}))
+
+            def report(environ, returncode=0):
+                output = io.StringIO()
+                with redirect_stdout(output), patch('sys.stderr', io.StringIO()):
+                    code = run_operation.worker_result(environ, config_path=config,
+                        run_command=lambda *a, **k: SimpleNamespace(returncode=returncode))
+                return code, json.loads(output.getvalue())
+
+            for name, result, status, expected in cases:
+                with self.subTest(result=result, status=status):
+                    code, summary = report({'MONITOR_UNIT': name, 'MONITOR_SERVICE_RESULT': result,
+                                            'MONITOR_EXIT_STATUS': status})
+                    self.assertEqual((code, summary['exit_code']), (0, expected))
+                    self.assertEqual(summary['operation'], run_operation.WORKERS[name])
+            self.assertEqual(report({'MONITOR_UNIT': unit, 'MONITOR_SERVICE_RESULT': 'success',
+                                     'MONITOR_EXIT_STATUS': '0'}, returncode=1)[0], 1)
+            with self.assertRaises(ValueError):
+                run_operation.worker_result({'MONITOR_UNIT': 'other.service'}, config_path=config)
+
+    def test_condition_workers_report_through_a_separate_unit_and_named_alarms(self):
+        release = SCRIPTS.parents[2] / 'docs/ontology/releases/v0.1'
+        alarms = (release / 'worker-alarms.tf').read_text()
+        for unit, operation in run_operation.WORKERS.items():
+            text = (release / 'systemd' / unit).read_text()
+            # One unit for both outcomes would receive no result variables from systemd.
+            for outcome, reporter in (('OnSuccess', 'succeeded'), ('OnFailure', 'failed')):
+                self.assertIn(f'{outcome}=jobwatch-worker-{reporter}@%N.service\n', text)
+                self.assertIn('run_operation.py worker-result\n',
+                              (release / f'systemd/jobwatch-worker-{reporter}@.service').read_text())
+            self.assertIn('RestrictAddressFamilies=AF_UNIX\n', text)
+            self.assertRegex(alarms, rf'(?m)^    {operation} +=')
+
     def test_timer_and_host_scripts_have_no_automatic_cutover(self):
         root=SCRIPTS.parent
         deploy=(SCRIPTS/'deploy_release.py').read_text()

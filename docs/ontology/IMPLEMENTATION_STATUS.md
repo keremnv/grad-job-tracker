@@ -1,5 +1,14 @@
 # Ontology programme — current implementation status and continuation
 
+**27 December 2026 — Ontology v0.1 preparation.** The [versioned roadmap](releases/README.md)
+supersedes the milestone ordering below. [Acceptance](releases/v0.1/ACCEPTANCE.md) distinguishes
+the locally implemented slice, proposed gates and pending approvals. [Deployment records](releases/DEPLOYMENTS.md)
+give the last verified dates. Main through PR #17 is `6fb7a7e`. The follow-up branch prepares
+one monitored Greenhouse source for receipt-backed claims and a retained Workday source for
+sponsorship readings, with reviewed research access proposed for both.
+The [Teamtailor experiment](releases/v0.1/TEAMTAILOR.md) is complete. Hold activation.
+First qualify useful evidence and recovery. Keep education and ER experimental.
+
 24 December 2026. This is the navigation and sequencing record for the development
 programme, not a release or deployment authorisation. The detailed reports are
 the evidence; their dated results are not overwritten. Production remains on the
@@ -13,7 +22,7 @@ All four workstreams are incorporated into the local development branch. This up
 the handoff as the next-work list and the earlier recommendation to accept a failing #12.
 The integrated ledger ends at 0023. Synthetic recovery passed, including separate trials of the
 two proposed migrations. A real backup rehearsal, reviewed merges and an approved upgrade
-window remain outstanding. Start with independent human review and the screened worklist.
+window remain outstanding. The v0.1 pilot accepted a provisional AI review for two kinds. Expansion still starts with independent human review and the screened worklist.
 The earlier milestones below retain their historical status.
 
 **26 December — qualification update.** [Reviewed sequence and 0024 evidence](m6/QUALIFICATION_M6G.md)
@@ -119,7 +128,7 @@ verified employers, authorised sources or successful collections. The 880 names
 were approximately 780 employers after a single manual deduplication pass.
 The registered initial sample is neither exhaustive nor the full employer market.
 
-## Ordered continuation
+## Historical M6g continuation · 26 December 2026
 
 1. Close the bounded Teamtailor check with the second observation. Review any
    identifier change, incomplete response or scope concern before provider routing.

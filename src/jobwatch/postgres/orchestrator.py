@@ -2,12 +2,15 @@
 from collections import Counter
 from datetime import datetime,timezone
 
+from jobwatch import feeds
 from jobwatch.render import text
 from .collection import iso
 from .publisher import Collector,CollectionError
 
 
-def collect_monitored(collector,*,get_json=None,pause=None,max_sources=1000):
+def collect_monitored(collector, *, get_json=None, pause=None, max_sources=1000,
+                      capture_greenhouse=None, capture_transport=None):
+    """Replace one monitored Greenhouse request with captured acquisition, never a second poll."""
     if type(max_sources) is not int or not 1<=max_sources<=10000:
         raise ValueError('Source bound must be 1..10000')
     started=iso(datetime.now(timezone.utc))
@@ -15,26 +18,53 @@ def collect_monitored(collector,*,get_json=None,pause=None,max_sources=1000):
         sources=conn.execute("SELECT id,provider,board FROM jobwatch.sources WHERE status='monitored' ORDER BY id LIMIT %s",(max_sources+1,)).fetchall()
     if len(sources)>max_sources:
         raise ValueError('Monitored source bound exceeded; no collection started')
+    if capture_greenhouse is not None:
+        if type(capture_greenhouse) is not int or not any(
+                s['id'] == capture_greenhouse and s['provider'] == 'greenhouse' for s in sources):
+            raise ValueError('Capture requires one monitored Greenhouse source')
+        if get_json is not None:
+            raise ValueError('JSON fixtures cannot provide HTTP capture evidence')
+        import httpx  # Preflight the optional dependency before any dispatch.
+        if capture_transport is not None and not isinstance(capture_transport, httpx.BaseTransport):
+            raise ValueError('Expected an HTTPX transport')
     outcomes=[]
     for source in sources:
         run_id=None
         error=None
+        captured = source['id'] == capture_greenhouse
+        attempts = 0
+
+        def count_request(request):
+            def dispatch(*args, **kwargs):
+                nonlocal attempts
+                attempts += 1
+                return request(*args, **kwargs)
+            return dispatch
+
         try:
-            kwargs={}
-            if get_json is not None:kwargs['get_json']=get_json
-            if pause is not None:kwargs['pause']=pause
-            run_id,status=collector.collect_source(source['id'],**kwargs)
+            if captured:
+                run_id, status = collector.collect_source_captured(source['id'], transport=capture_transport)
+            else:
+                kwargs = {'get_json': count_request(get_json or feeds.request_json),
+                          'get_text': count_request(feeds.request_text)}
+                if pause is not None:
+                    kwargs['pause'] = pause
+                run_id, status = collector.collect_source(source['id'], **kwargs)
         except CollectionError as exc:
             run_id,status=exc.run_id,exc.outcome
             error={'code':'collection_or_publication_failed','sqlstate':exc.sqlstate}
         except Exception:
             status='unknown';error={'code':'unexpected_source_error'}
-        row={'source_id':source['id'],'source':source['provider']+':'+source['board'],
+        row={'request_attempts': None if captured else attempts, 'source_id':source['id'],'source':source['provider']+':'+source['board'],
              'run_id':str(run_id) if run_id else None,'status':status,'error':error}
         try:
             with collector._connection() as conn:
                 run=conn.execute('SELECT status,source_id,fetched_at,finished_at,source_records,vacancies,skipped_non_vacancies,absence_safe '
                     'FROM jobwatch.collection_runs WHERE id=%s',(run_id,)).fetchone() if run_id else None
+                if captured and run:
+                    receipt = conn.execute("""SELECT count(*) AS attempts, coalesce(sum(bytes_received), 0) AS bytes
+                        FROM jobwatch.fetch_attempts WHERE run=%s""", (str(run_id),)).fetchone()
+                    row.update(request_attempts=receipt['attempts'], captured_bytes=int(receipt['bytes']))
             if run and run['source_id']==source['id']:
                 row.update({k:v for k,v in run.items() if k!='source_id'})
             elif status not in ('unknown','running'):
@@ -53,6 +83,8 @@ def collect_monitored(collector,*,get_json=None,pause=None,max_sources=1000):
     elif not sources or any(r['status']!='published' for r in outcomes):code=1
     else:code=0
     return {'schema':'jobwatch.postgres.scan/1','started_at':started,'finished_at':iso(datetime.now(timezone.utc)),
+        'request_attempts': sum(r['request_attempts'] for r in outcomes)
+            if all(r['request_attempts'] is not None for r in outcomes) else None,
         'selected_sources':len(sources),'counts':counts,'positive_only':sum(r['coverage']=='positive_only' for r in outcomes),
         'absence_safe':sum(r['coverage']=='absence_safe' for r in outcomes),'sources':outcomes,'exit_code':code,
         'warning':'no_monitored_sources' if not sources else None,

@@ -186,6 +186,13 @@ are live; see the [integration release](docs/INTEGRATION_RELEASE.md).
 
 ## Status and roadmap
 
+**Ontology v0.1 is in qualification.** The recorded production application is v1.0.0. This development branch prepares application 1.1.0. The proposed first operational slice captures evidence for one existing Greenhouse board, processes new or changed screened adverts on that board and one Workday board, and lets the Research agent show the exact words behind sponsorship and employment-condition claims. Workday uses retained records with a separate evidence label. The development baseline reaches migration 0024. The last recorded production deployment is `a38b15e` at 0015, with daily collection. Twice-daily collection, the pilot and read grants need separate approval.
+
+[Acceptance checklist](docs/ontology/releases/v0.1/ACCEPTANCE.md) · [Versioned roadmap](docs/ontology/releases/README.md) · [Deployment register](docs/ontology/releases/DEPLOYMENTS.md) · [Changelog](CHANGELOG.md)
+
+### Historical V1 milestones
+
+
 | Area | Status at V1, 27 October 2026 (current scale is in the summary above) |
 |---|---|
 | **Authoritative store** | AWS PostgreSQL, imported from frozen `9bbcb01` with complete reconciliation and independent real-data S3 restoration. Git observation files remain archived provenance; the old workflow is disabled and retired. |
@@ -197,8 +204,7 @@ are live; see the [integration release](docs/INTEGRATION_RELEASE.md).
 
 The owner accepted the known unavailable historical evidence and the unpublished
 26 October runner snapshot. Retained records are reconciled against the exact frozen
-Git source. Current operating evidence and the authority boundary are recorded in
-the [production handover](docs/AWS_PRODUCTION_HANDOVER.md).
+Git source. The [production handover](docs/AWS_PRODUCTION_HANDOVER.md) records the earlier operational baseline. The deployment register links to subsequent changes.
 
 ANN/rerankers and sophisticated autonomous actions are deferred.
 

@@ -7,7 +7,7 @@ import unittest
 
 from jobwatch import feeds, filtering
 from jobwatch.discovery.board_addresses import PROVIDERS
-from jobwatch.teamtailor import MAX_JOBS, PAGE_SIZE, collect_teamtailor, native_id, page_url, parse_feed, teamtailor_posting
+from jobwatch.teamtailor import MAX_JOBS, PAGE_SIZE, collect_teamtailor, native_id, page_url, parse_feed, pilot_snapshot, teamtailor_posting
 
 HOST = 'careers.example.org'
 ENTRY = {'provider': 'teamtailor', 'board': HOST, 'company': 'Example Ltd'}
@@ -98,6 +98,19 @@ class TeamtailorTests(unittest.TestCase):
             collect(Moving([]))
         with self.assertRaisesRegex(ValueError, 'guid names two jobs'):
             collect(Site([item(1, guid='same'), item(2, guid='same')]))
+
+    def test_pilot_requires_terminal_page_and_stable_overlap(self):
+        previous = {'1': 'g-1', '2': 'g-2'}
+        site = Site([item(1), item(3)])
+        jobs, ids = pilot_snapshot(ENTRY, get_text=site, previous=previous, pause=lambda _: None)
+        self.assertEqual(ids, {'1': 'g-1', '3': 'g-3'})
+        self.assertEqual([j.external_id for j in jobs], ['1', '3'])
+        self.assertEqual(len(site.asked), 2)
+        for bad in (Site([item(1, guid='other')]), Site([item(1), item(3, guid='g-2')]),
+                    Site([item(3)]), Site([item(1)], ignore_offset=True), Site([item(1), item(2)], cap=1)):
+            with self.assertRaises(ValueError):
+                pilot_snapshot(ENTRY, get_text=bad, previous=previous, pause=lambda _: None)
+            self.assertLessEqual(len(bad.asked), 2)
 
     def test_advert_must_be_a_numbered_job_on_the_exact_host(self):
         for url in ('https://other.example.org/jobs/1-a', 'https://example.org/jobs/1-a', 'https://careers.example.org.evil.net/jobs/1-a', 'http://careers.example.org/jobs/1-a',

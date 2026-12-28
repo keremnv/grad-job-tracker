@@ -436,3 +436,28 @@ The Teamtailor experiment establishes positive evidence only. Keep education and
 resolution experimental. Neither a review candidate nor a semantic score supplies authority
 for canonical identity or monitoring. The remaining production gates apply to the final
 application and agent runtime together.
+
+### Ontology v0.1 · 27 December 2026
+
+The owner named the first operational capability release Ontology v0.1 and agreed
+to prepare two collection windows subject to measured safety. Preserve the
+application release line and the original evidence architecture. The
+[versioned roadmap](ontology/releases/README.md) supersedes M6g sequencing.
+[Acceptance](ontology/releases/v0.1/ACCEPTANCE.md) records the proposed limits
+and independent human gates. The earlier approval covered development consolidation.
+
+The local implementation routes one explicitly selected, monitored Greenhouse
+source through the existing bounded capture path. A separate conditions-only
+worker reuses durable artifacts and preserves prior versions. An explicitly selected
+Workday source supplies retained sponsorship wording without claiming capture. Screening is a
+work selection policy. The research grant proposal narrows the earlier two-role
+proposal to the Research role alone. Four views expose claims, states, support
+and interpretation history. A separate lineage view distinguishes captured members
+from retained records. Access, deployment and timer installation await
+separate approval. Education and ER remain experimental.
+
+The [two-pass Teamtailor evidence](ontology/releases/v0.1/TEAMTAILOR.md)
+supersedes the pending observation. The sample supports short-term identifier
+stability but yielded no screened candidates. The owner agreed to hold activation. Continue offline
+SuccessFactors work under its own scope. Preserve separate decisions for identity,
+human acceptance and monitoring.

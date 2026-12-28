@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run the existing collector/backup; emit counts and exit status, never raw errors/notes."""
 import json
+import os
 from pathlib import Path
 import re
 import resource
@@ -11,6 +12,9 @@ import time
 
 OPERATIONS = ('collect', 'backup', 'discover-refresh', 'discover-probe', 'auto-stage', 'auto-validate', 'auto-activate',
               'auto-deactivation-report')
+# Condition workers run without network access. Their reporter unit publishes the outcome that systemd
+# recorded, so a crash, timeout or memory kill is reported as well.
+WORKERS = {'jobwatch-conditions.service': 'conditions', 'jobwatch-workday-conditions.service': 'workday-conditions'}
 # Internal reason/status codes only (never provider text): lowercase identifiers.
 CODE = re.compile(r'[a-z][a-z0-9_]{0,63}')
 
@@ -50,6 +54,11 @@ def run(operation, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=su
     if operation == 'collect':
         command = [sys.executable, '-m', 'jobwatch.postgres.operations', 'scan',
                    '--actor', 'scheduled:systemd', '--format', 'json']
+        source = os.environ.get('JOBWATCH_CAPTURE_GREENHOUSE_SOURCE_ID')
+        if source is not None:
+            if not re.fullmatch(r'[1-9][0-9]{0,17}', source):
+                raise ValueError('Expected one explicit Greenhouse source ID')
+            command.extend(['--capture-greenhouse', source])
     elif operation == 'backup':
         command = [sys.executable, str(release / 'infra/aws/scripts/database_backup.py'), 'backup', '--upload',
                    '--receipt', '/var/lib/jobwatch-backup/latest.json']
@@ -89,12 +98,13 @@ def run(operation, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=su
         try:
             data = json.loads(result.stdout)
             # Deliberately allowlist counters. No source text, DSN, owner notes or exception strings.
-            for field in ('counts', 'selected_sources', 'positive_only', 'absence_safe', 'admitted_agent_vacancies'):
+            for field in ('counts', 'selected_sources', 'positive_only', 'absence_safe', 'admitted_agent_vacancies', 'request_attempts'):
                 value = data.get(field)
                 if isinstance(value, int) or (isinstance(value, dict) and all(isinstance(v, int) for v in value.values())):
                     summary[field] = value
             summary['sources'] = [
-                {k: row.get(k) for k in ('source_id', 'status', 'vacancies', 'coverage')}
+                {**{k: row.get(k) for k in ('source_id', 'status', 'vacancies', 'coverage')},
+                 **_numbers(row, ('request_attempts', 'captured_bytes'))}
                 for row in data.get('sources', [])[:1000]]
         except (ValueError, TypeError):
             summary['summary_available'] = False
@@ -156,6 +166,23 @@ def run(operation, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=su
     return result.returncode
 
 
+def worker_result(environ, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=subprocess.run):
+    """Publish one finished worker's exit status. Success needs systemd's explicit success result."""
+    operation = WORKERS.get(environ.get('MONITOR_UNIT'))
+    if operation is None:
+        raise ValueError('Expected a finished condition worker')
+    result = environ.get('MONITOR_SERVICE_RESULT', '')
+    status = environ.get('MONITOR_EXIT_STATUS', '')  # a signal name when the worker was killed
+    if result == 'success' and status == '0':
+        code = 0
+    else:
+        code = int(status) if re.fullmatch(r'[1-9][0-9]{0,2}', status) else 1
+    summary = {'operation': operation, 'exit_code': code,
+               'service_result': result if re.fullmatch(r'[a-z][a-z-]{0,31}', result) else 'unknown'}
+    # A lost success would look like a missed run, so make failed delivery visible on the reporter too.
+    return 0 if publish(summary, json.loads(config_path.read_text()), run_command=run_command) else 1
+
+
 def publish(summary, config, *, run_command=subprocess.run):
     """Publish an already allowlisted summary to the existing restricted log stream."""
     message = json.dumps(summary, sort_keys=True)
@@ -175,6 +202,8 @@ def publish(summary, config, *, run_command=subprocess.run):
 
 if __name__ == '__main__':
     try:
+        if sys.argv[1:] == ['worker-result']:
+            raise SystemExit(worker_result(os.environ))
         if len(sys.argv) != 2 or sys.argv[1] not in OPERATIONS:
             raise ValueError('Expected one of: ' + ', '.join(OPERATIONS))
         raise SystemExit(run(sys.argv[1]))

@@ -26,7 +26,7 @@ PATHS = ('src', 'pyproject.toml', 'infra/aws/scripts', 'infra/aws/systemd', 'inf
          'sql/postgresql/calendar_deadlines.sql','infra/aws/integrations')
 
 
-def build(repo, commit, output):
+def build(repo, commit, output, *, ontology=False):
     if output.resolve().is_relative_to(repo.resolve()):
         raise ValueError('Keep release artifacts outside the source checkout')
     if output.exists():
@@ -52,15 +52,26 @@ def build(repo, commit, output):
         epoch = subprocess.check_output(['git', '-C', str(repo), 'show', '-s', '--format=%ct', resolved], text=True).strip()
         subprocess.run(['uv', 'build', '--wheel', '--out-dir', str(wheels), str(root)], check=True,
                        env={**os.environ, 'SOURCE_DATE_EPOCH': epoch}, stdout=subprocess.DEVNULL)
-        subprocess.run(['uv', 'run', '--no-project', '--with', 'pip', 'python', '-m', 'pip', 'download',
-                        '--only-binary=:all:', '--platform', 'manylinux2014_aarch64', '--python-version', '312',
-                        '--implementation', 'cp', '--abi', 'cp312', '--dest', str(wheels),
-                        'psycopg[binary]==3.2.13', 'typing_extensions==4.15.0'], check=True, stdout=subprocess.DEVNULL)
+        download = ['uv', 'run', '--no-project', '--with', 'pip', 'python', '-m', 'pip', 'download',
+                    '--only-binary=:all:', '--platform', 'manylinux2014_aarch64', '--python-version', '312',
+                    '--implementation', 'cp', '--abi', 'cp312', '--dest', str(wheels)]
+        if ontology:
+            lock = root / 'ontology-arm64.lock'
+            lock.write_bytes(subprocess.check_output(
+                ['git', '-C', str(repo), 'show', resolved + ':requirements/ontology-arm64.lock']))
+            download.extend(['--platform', 'manylinux_2_28_aarch64', '--require-hashes', '-r', str(lock)])
+        else:
+            download.extend(['psycopg[binary]==3.2.13', 'typing_extensions==4.15.0'])
+        subprocess.run(download, check=True, stdout=subprocess.DEVNULL)
         requirements = []
         for wheel in sorted(wheels.glob('*.whl')):
             # Wheel names escape distribution hyphens with underscores.
             name, version = wheel.name.split('-')[:2]
             requirements.append(f'{name}=={version} --hash=sha256:{hashlib.sha256(wheel.read_bytes()).hexdigest()}')
+        if ontology:
+            pinned = {line for line in lock.read_text().splitlines() if line and not line.startswith('#')}
+            if len(requirements) != len(pinned) + 1 or not pinned.issubset(requirements):
+                raise ValueError('Incomplete or unexpected ontology wheel inventory')
         (root/'requirements.lock').write_text('\n'.join(requirements)+'\n')
         # Delete build directories/metadata, retain only the explicitly shipped code and wheels.
         for path in list(root.iterdir()):
@@ -69,6 +80,8 @@ def build(repo, commit, output):
         manifest = {'source_commit': resolved, 'python': '3.12', 'architecture': 'aarch64',
                     'files': {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
                               for p in sorted(root.rglob('*')) if p.is_file()}}
+        if ontology:
+            manifest['profile'] = 'ontology-v0.1'
         (root/'MANIFEST.json').write_text(json.dumps(manifest, sort_keys=True, indent=2)+'\n')
         output.parent.mkdir(parents=True, exist_ok=True)
         fd = os.open(output, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -84,5 +97,6 @@ if __name__ == '__main__':
     parser.add_argument('--repo', type=Path, required=True)
     parser.add_argument('--commit', required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--ontology', action='store_true', help='Include the reviewed acquisition and analysis wheelhouse')
     args = parser.parse_args()
-    print(json.dumps(build(args.repo, args.commit, args.output), sort_keys=True))
+    print(json.dumps(build(args.repo, args.commit, args.output, ontology=args.ontology), sort_keys=True))

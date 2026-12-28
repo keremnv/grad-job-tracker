@@ -1,8 +1,7 @@
 """Candidate reader for Teamtailor's documented public job feed (`/jobs.rss`). NOT ROUTED: `feeds.collect_board` and `PROVIDERS` do not know it.
 
-No authentic feed has been read. The address, `per_page` and `offset` come from Teamtailor's support documentation; the location,
-department and remote elements come from the source and tests of the MIT-licensed `ats-scrapers`. See
-docs/ontology/m6/workstreams/acquisition-coverage.md for what a live check must settle first.
+The bounded December 2026 experiment checked seven hosts and the next first page.
+See docs/ontology/releases/v0.1/TEAMTAILOR.md for the scope and remaining activation gates.
 
 A board is one exact careers host, because two thirds of the tenants seen use the employer's own domain. The job number in the advert's
 address is the identity. Positive only: a job that is missing from the feed is never evidence that it closed.
@@ -173,3 +172,40 @@ def collect_teamtailor(entry, *, get_text, pause=time.sleep, stats=None):
             'absence': {'absence_safe': False, 'basis': 'offset_pagination_not_a_consistent_snapshot'},
         })
     return [postings[pid] for pid in sorted(postings, key=int)]
+
+
+def pilot_snapshot(entry, *, get_text, previous, pause=time.sleep):
+    """Offline pilot contract. The caller must enforce approved host, robots and byte budgets.
+
+    Previous is the last accepted job number to GUID map for this exact board.
+    Require one page of at most 100 jobs and an empty terminal page. Reject drift
+    before returning any postings or updating the caller's baseline.
+    """
+    if not previous or any(not guid for guid in previous.values()):
+        raise ValueError('Teamtailor pilot requires a verified identifier baseline')
+    by_guid = {guid: number for number, guid in previous.items()}
+    if len(by_guid) != len(previous):
+        raise ValueError('Teamtailor pilot baseline has duplicate GUIDs')
+    requests = 0
+
+    def bounded(url):
+        nonlocal requests
+        if requests >= 2:
+            raise ValueError('Teamtailor pilot page budget exceeded')
+        requests += 1
+        return get_text(url)
+
+    stats = {}
+    jobs = collect_teamtailor(entry, get_text=bounded, pause=pause, stats=stats)
+    if stats['coverage']['enumeration']['ended'] != 'empty_page':
+        raise ValueError('Teamtailor pilot requires a terminal empty page')
+    identifiers = {}
+    for job in jobs:
+        number = job.external_id
+        guid = _one(job.raw['feed_item'], 'guid', True)
+        if previous.get(number, guid) != guid or by_guid.get(guid, number) != number:
+            raise ValueError('Teamtailor pilot identifier changed')
+        identifiers[number] = guid
+    if not identifiers.keys() & previous.keys():
+        raise ValueError('Teamtailor pilot lacks overlapping identifiers')
+    return jobs, identifiers
