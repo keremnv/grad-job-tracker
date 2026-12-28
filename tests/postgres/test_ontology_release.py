@@ -20,6 +20,7 @@ if AVAILABLE:
 
 ROOT = Path(__file__).resolve().parents[2]
 GRANT = ROOT / 'docs/ontology/releases/v0.1/grant.sql'
+SPONSORSHIP = GRANT.with_name('grant-sponsorship.sql')
 
 
 @unittest.skipUnless(AVAILABLE, 'Install .[analysis,acquisition]')
@@ -113,15 +114,17 @@ class OntologyReleaseTests(DatabaseTest):
         self.assertEqual(self.batch()['processed'], 2)
         self.assertEqual(self.batch()['remaining'], 0)
 
-    def grant_trial(self):
+    def grant_trial(self, *, sponsorship=True):
         with self.target.connect() as conn:
             conn.execute(GRANT.read_text())
+            if sponsorship:
+                conn.execute(SPONSORSHIP.read_text())
 
         def revoke():
             with self.target.connect() as conn:
                 conn.execute('REVOKE SELECT ON jobwatch.research_condition_analysis FROM jobwatch_agent_readonly')
                 conn.execute("""DROP VIEW jobwatch.research_condition_lineage, jobwatch.research_pilot_claims,
-                    jobwatch.research_pilot_support, jobwatch.research_pilot_state""")
+                    jobwatch.research_pilot_support, jobwatch.research_pilot_state, jobwatch.research_pilot_kinds""")
 
         self.addCleanup(revoke)
 
@@ -205,3 +208,27 @@ class OntologyReleaseTests(DatabaseTest):
         for kind in ('citizenship', 'clearance'):
             self.assertEqual(state[kind], {'state': 'not_qualified', 'stated_values': None,
                                            'statements': None, 'open_mentions': None})
+
+    def test_sponsorship_stays_withheld_until_its_separate_step(self):
+        self.capture([raw(description='We cannot sponsor visas for this role.'),
+                      raw('2', description='You must have the right to work in the UK.')])
+        self.batch()
+        self.grant_trial(sponsorship=False)
+
+        def visible():
+            with self.target.connect() as conn:
+                claims = conn.execute('SELECT DISTINCT kind::text FROM jobwatch.research_pilot_claims ORDER BY 1').fetchall()
+                states = conn.execute("""SELECT DISTINCT kind FROM jobwatch.research_pilot_state
+                    WHERE state='not_qualified' ORDER BY 1""").fetchall()
+                quotes = conn.execute('SELECT count(*) AS n FROM jobwatch.research_pilot_support').fetchone()['n']
+            return [r['kind'] for r in claims], [r['kind'] for r in states], quotes
+
+        kinds, withheld, quotes = visible()
+        self.assertEqual((kinds, withheld), (['work_authorisation'], ['citizenship', 'clearance', 'sponsorship']))
+        with self.target.connect() as conn:
+            conn.execute(SPONSORSHIP.read_text())
+        kinds, withheld, more = visible()
+        self.assertEqual((kinds, withheld), (['sponsorship', 'work_authorisation'], ['citizenship', 'clearance']))
+        self.assertGreater(more, quotes)
+        with self.target.connect() as conn, self.assertRaises(Exception):
+            conn.execute(SPONSORSHIP.read_text())

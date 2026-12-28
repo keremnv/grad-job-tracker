@@ -3,11 +3,17 @@
 # collection failure holds that alarm open at the same minute and would hide a worker failure.
 variable "alert_topic_arn" { type = string }
 
+variable "sponsorship" {
+  description = "Add the Workday worker alarm once sponsorship is activated."
+  type        = bool
+  default     = false
+}
+
 locals {
-  condition_workers = {
-    conditions         = "ConditionsSucceeded"
-    workday-conditions = "WorkdayConditionsSucceeded"
-  }
+  condition_workers = merge(
+    { conditions = "ConditionsSucceeded" },
+    var.sponsorship ? { workday-conditions = "WorkdayConditionsSucceeded" } : {}
+  )
 }
 
 resource "aws_cloudwatch_log_metric_filter" "condition_worker" {

@@ -209,7 +209,13 @@ class DeploymentTests(unittest.TestCase):
                 self.assertIn('run_operation.py worker-result\n',
                               (release / f'systemd/jobwatch-worker-{reporter}@.service').read_text())
             self.assertIn('RestrictAddressFamilies=AF_UNIX\n', text)
-            self.assertRegex(alarms, rf'(?m)^    {operation} +=')
+            self.assertRegex(alarms, rf'{operation} += "')
+        first, second = ((release / 'systemd/jobwatch-collect.service.d' / name).read_text()
+                         for name in ('ontology.conf', 'sponsorship.conf'))
+        self.assertNotIn('jobwatch-workday-conditions', first)
+        for outcome in ('OnSuccess', 'OnFailure'):
+            self.assertIn(outcome + '=jobwatch-conditions.service\n', first)
+            self.assertIn(outcome + '=jobwatch-workday-conditions.service\n', second)
 
     def test_timer_and_host_scripts_have_no_automatic_cutover(self):
         root=SCRIPTS.parent
