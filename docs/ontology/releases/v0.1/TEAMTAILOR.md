@@ -1,6 +1,6 @@
 # Teamtailor qualification and activation proposal
 
-**Decision proposed — hold activation.** The reader reproduced the observed feeds, but the current screen found no priority or review postings in the first pass. Keep the provider outside collection and discovery routing. Prioritise SuccessFactors for the next offline provider evaluation.
+**Owner decision — hold activation.** The reader reproduced the observed feeds, but the current screen found no priority or review postings in the first pass. Keep the provider outside collection and discovery routing. Prioritise SuccessFactors for the next offline provider evaluation.
 
 ## Evidence
 

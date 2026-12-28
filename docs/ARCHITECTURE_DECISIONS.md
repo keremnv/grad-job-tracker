@@ -458,6 +458,6 @@ separate approval. Education and ER remain experimental.
 
 The [two-pass Teamtailor evidence](ontology/releases/v0.1/TEAMTAILOR.md)
 supersedes the pending observation. The sample supports short-term identifier
-stability but yielded no screened candidates. Hold activation. Continue offline
+stability but yielded no screened candidates. The owner agreed to hold activation. Continue offline
 SuccessFactors work under its own scope. Preserve separate decisions for identity,
 human acceptance and monitoring.

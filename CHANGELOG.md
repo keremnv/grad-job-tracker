@@ -2,7 +2,7 @@
 
 Capability releases, application packages and deployments have separate identifiers. See the [versioned roadmap](docs/ontology/releases/README.md) and [deployment register](docs/ontology/releases/DEPLOYMENTS.md).
 
-## Unreleased · Ontology v0.1 candidate
+## Unreleased · application 1.1.0 · Ontology v0.1 candidate
 
 - Prepare opt-in HTTP receipt capture for one monitored Greenhouse source in the existing scan. Report per-source request attempts and captured bytes.
 - Add bounded, resumable condition analysis of current screened versions. Distinguish captured Greenhouse members from retained Workday records. Preserve historical evidence and explicit uncertainty. Prepare the separate Research-only grant and an ARM64 application profile with pinned dependencies.
