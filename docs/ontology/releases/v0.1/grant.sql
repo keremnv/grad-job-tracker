@@ -21,17 +21,21 @@ FROM jobwatch.research_condition_analysis c
 JOIN jobwatch.analysis_artifacts a ON a.artifact_id = c.artifact_id
 JOIN jobwatch.analysis_artifacts p ON p.artifact_id = a.input_manifest->'projection'->>'artifact'
     AND p.listing_version = c.version_id;
--- The pilot qualifies two kinds. Stored citizenship and clearance readings stay unavailable to the agent.
+-- The kinds the agent may read. Start with work authorisation. Sponsorship needs grant-sponsorship.sql.
+-- Every other stored reading stays unavailable to the agent.
+CREATE VIEW jobwatch.research_pilot_kinds AS
+SELECT unnest(ARRAY['work_authorisation']) AS kind;
+
 CREATE VIEW jobwatch.research_pilot_claims AS
 SELECT c.*, p.last_seen_at
 FROM jobwatch.research_condition_claims c
 JOIN jobwatch.postings p ON p.posting_key = c.posting_key
-WHERE c.kind IN ('sponsorship', 'work_authorisation');
+WHERE c.kind::text IN (SELECT kind FROM jobwatch.research_pilot_kinds);
 
 CREATE VIEW jobwatch.research_pilot_support AS
 SELECT s.* FROM jobwatch.research_condition_support s
 JOIN jobwatch.condition_claims c ON c.assertion = s.assertion_id
-WHERE c.kind IN ('sponsorship', 'work_authorisation');
+WHERE c.kind::text IN (SELECT kind FROM jobwatch.research_pilot_kinds);
 
 -- Name the withheld kinds instead of dropping them: a missing row would read as no requirement.
 -- last_seen_at shows when collection last confirmed the listing. 'listed' alone can be weeks old.
@@ -45,10 +49,12 @@ SELECT s.version_id, s.posting_key, s.provider, s.company, s.title, s.origin, s.
     s.executed_at, s.transformation_revision
 FROM jobwatch.research_condition_state s
 JOIN jobwatch.postings p ON p.posting_key = s.posting_key
-CROSS JOIN LATERAL (SELECT s.kind IN ('sponsorship', 'work_authorisation') AS qualified) q;
+CROSS JOIN LATERAL (SELECT s.kind IN (SELECT kind FROM jobwatch.research_pilot_kinds) AS qualified) q;
 COMMENT ON VIEW jobwatch.research_pilot_state IS
   'not_qualified: this kind is outside the pilot, read the advert. no_statement_found is never a refusal or a permission.';
 
+-- research_pilot_kinds has no grants, so leave its default privileges alone. A redundant REVOKE stores an
+-- explicit ACL that pg_dump omits, and exact backup verification then fails.
 REVOKE ALL ON jobwatch.research_condition_lineage, jobwatch.research_pilot_claims,
   jobwatch.research_pilot_support, jobwatch.research_pilot_state FROM PUBLIC;
 GRANT SELECT ON jobwatch.research_condition_lineage, jobwatch.research_condition_analysis,
