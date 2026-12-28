@@ -113,7 +113,7 @@ as `expected_state` before constructing the reviewed transaction. The recipe loc
 the row and compares this sanitized snapshot before updating the deadline fields.
 Use a unique actor per intended correction for its postcondition and audit receipt.
 Read back the six deadline fields after COMMIT. Existing audit history retains the
-prior values, source and original lead context. See [rollout requirements](LEAD_DEADLINE_CORRECTION.md).
+prior values, source and original lead context. See [rollout requirements](archive/LEAD_DEADLINE_CORRECTION.md).
 
 ## Posting deadline verification (migration 0006; deployment pending)
 

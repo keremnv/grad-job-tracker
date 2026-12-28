@@ -130,7 +130,7 @@ stable lead aliases retain the UID and changed dates advance SEQUENCE.
 This recipe corrects only the lead claim. A conflicting collected posting or
 independent verification remains unresolved and can still cause calendar omission.
 Tracked-posting verification and general claim supersession are follow-up work.
-Migration and deployment requirements: [lead correction rollout](LEAD_DEADLINE_CORRECTION.md).
+Migration and deployment requirements: [lead correction rollout](archive/LEAD_DEADLINE_CORRECTION.md).
 
 ## Verify a tracked posting deadline
 

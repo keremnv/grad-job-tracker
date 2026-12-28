@@ -37,7 +37,7 @@ real owner-row preservation and historical manifest compatibility.
 Next: correct the three failures, rerun the workflow and full separate SQL
 rehearsal, record exact corrected commit/result, then complete
 [backup recovery gates](BACKUP_RECOVERY.md) and [M6c gates](M6C.md).
-Retain the full phased [continuation roadmap](../IMPLEMENTATION_STATUS.md).
+Retain the full phased [continuation roadmap](../../archive/ONTOLOGY_IMPLEMENTATION_STATUS.md).
 
 ## Second qualification — corrected run, 24 December 2026
 
@@ -80,7 +80,7 @@ must still be demonstrated. No actual private production records were loaded.
 regression-suite qualified in disposable PG17. Keep production on hold.
 The separate full SQL and fingerprint rehearsals, live endpoint/transport
 qualification, real-size recovery, authority and deployment checks remain
-open. Refer to the [continuation roadmap](../IMPLEMENTATION_STATUS.md).
+open. Refer to the [continuation roadmap](../../archive/ONTOLOGY_IMPLEMENTATION_STATUS.md).
 
 ## Third qualification: local PG17 rehearsals and real saved pages, 24 December 2026
 

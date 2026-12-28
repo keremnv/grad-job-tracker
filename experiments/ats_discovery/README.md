@@ -1,7 +1,7 @@
 # ATS-Wide Discovery Feasibility Experiments (Isolated)
 
 Isolated, read-only research scripts and offline tests supporting
-[`docs/ATS_WIDE_DISCOVERY_FEASIBILITY.md`](../../docs/ATS_WIDE_DISCOVERY_FEASIBILITY.md).
+[`docs/ATS_WIDE_DISCOVERY_FEASIBILITY.md`](../../docs/archive/ATS_WIDE_DISCOVERY_FEASIBILITY.md).
 
 **Safety guarantees:**
 - Zero writes to the production AWS PostgreSQL database, S3 backups, systemd timers, `config/employers.json`, or `src/jobwatch/`.

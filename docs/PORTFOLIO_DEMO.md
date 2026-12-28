@@ -28,6 +28,6 @@ The fixture is the existing `DatabaseTest` synthetic posting; URLs use `example.
 
 The walkthrough demonstrates the composition of the database model, the two separate MCP access paths, a guarded write, stale-state refusal and a privacy-minimised calendar output. It is a **functional integration demonstration at personal scale**, not a retrieval-quality benchmark, an availability claim, proof of sustained production uptime, or proof of a human clicking a confirmation button.
 
-The real personal deployment and dated operational checks are described separately in [V1 release evidence](V1_RELEASE_REPORT.md) and the [integration release](INTEGRATION_RELEASE.md). See [agent authority](AGENT_OWNER_TOOLS.md) and [recovery documentation](AWS_PRODUCTION_HANDOVER.md) for the implementation and operational boundaries.
+The real personal deployment and dated operational checks are described separately in [V1 release evidence](archive/V1_RELEASE_REPORT.md) and the [integration release](archive/INTEGRATION_RELEASE.md). See [agent authority](AGENT_OWNER_TOOLS.md) and [recovery documentation](AWS_PRODUCTION_HANDOVER.md) for the implementation and operational boundaries.
 
 Run the complete PostgreSQL integration suite with `PYTHON=.venv/bin/python bash scripts/test_postgres.sh`; `--demo` runs only the dedicated walkthrough. Do **not** run this against a live database or replace its synthetic fixtures with private records.

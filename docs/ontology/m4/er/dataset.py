@@ -69,7 +69,7 @@ def drop_placeholders(rows):
 
 def c5_queues(rows, boards, work):
     """Run the pinned C5 builder unchanged and translate its snapshot-local keys to version UUIDs."""
-    spec = importlib.util.spec_from_file_location('c5_recruitment', HERE.parents[2] / 'c5' / 'dataset' / 'recruitment.py')
+    spec = importlib.util.spec_from_file_location('c5_recruitment', HERE.parents[2] / 'archive' / 'c5' / 'dataset' / 'recruitment.py')
     c5 = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(c5)
     histories = [list(g) for _, g in itertools.groupby(rows, key=lambda r: r['key'])]

@@ -65,7 +65,7 @@ original checked times are never rewritten. Audit images remain operator-private
 
 ## Additive rollout requirements
 
-Follow [the existing lead correction rollout](LEAD_DEADLINE_CORRECTION.md) using
+Follow [the existing lead correction rollout](archive/LEAD_DEADLINE_CORRECTION.md) using
 both code artifacts from this commit. Apply packaged migration **0006** and then
 only `sql/postgresql/posting_deadline_access.sql` as the grant administrator. Do not
 rerun broad role provisioning. The delta grants the three integration roles read

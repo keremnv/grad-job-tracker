@@ -131,7 +131,7 @@ a query version, selected pair artifact IDs and relation.
 
 See the [experiment preparation report](experiment-preparation.md) for dataset coverage, label readiness and the holdout protocol.
 
-1. Use `docs/c5/dataset/recruitment.py` and its earlier review queue as a
+1. Use `docs/archive/c5/dataset/recruitment.py` and its earlier review queue as a
    sampling starting point, not as labels. The existing 298 title/location
    change reviews and 17 same-tenant cross-board candidates are not a verified
    cross-provider benchmark. Dense keys in earlier snapshot are not UUIDs.

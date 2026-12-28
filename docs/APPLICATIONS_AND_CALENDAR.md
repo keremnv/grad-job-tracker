@@ -179,9 +179,9 @@ never generates the weekly report, and rejects a concurrent owner push without
 force or automatic merge. Scanner output paths are checked against the owner
 application, lead and verification files. No collector adapters were changed.
 
-Stage 1 review evidence is in [`STAGE1_REVIEW.md`](STAGE1_REVIEW.md).
+Stage 1 review evidence is in [`STAGE1_REVIEW.md`](archive/STAGE1_REVIEW.md).
 Stage 2 calendar export is the final planned feature; see below and
-[`STAGE2_REVIEW.md`](STAGE2_REVIEW.md). Notifications remain unimplemented.
+[`STAGE2_REVIEW.md`](archive/STAGE2_REVIEW.md). Notifications remain unimplemented.
 
 ## Proton Calendar export (Stage 2)
 
@@ -263,9 +263,9 @@ not encryption; never commit or publish these exports.
 ## Local audit and recovery
 
 The first local live audit and its limits are recorded in
-[`P0_AUDIT.md`](P0_AUDIT.md). Three boards were fetched on 17 October
+[`P0_AUDIT.md`](archive/P0_AUDIT.md). Three boards were fetched on 17 October
 2026. The subsequent GitHub setup and first hosted run are recorded in
-[`HOSTING.md`](HOSTING.md). Install into `.venv`
+[`HOSTING.md`](archive/HOSTING.md). Install into `.venv`
 and use `.venv/bin/python` (or activate it) for the commands above.
 
 Before a scan or manual ledger edit, make a local private backup outside Git:
@@ -342,5 +342,5 @@ array, with exact `wording`, source `url`, `verified_at` and, only if explicitly
 stated, ISO `value` (date or timezone-aware timestamp). Keep the source timezone.
 Never turn an unknown/no-deadline statement into a rolling deadline.
 
-Stage outcomes and the next steps are in [`PHASE_REPORT.md`](PHASE_REPORT.md).
-Notification options remain a proposal in [`NOTIFICATIONS.md`](NOTIFICATIONS.md).
+Stage outcomes and the next steps are in [`PHASE_REPORT.md`](archive/PHASE_REPORT.md).
+Notification options remain a proposal in [`NOTIFICATIONS.md`](archive/NOTIFICATIONS.md).
