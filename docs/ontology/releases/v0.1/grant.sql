@@ -21,9 +21,37 @@ FROM jobwatch.research_condition_analysis c
 JOIN jobwatch.analysis_artifacts a ON a.artifact_id = c.artifact_id
 JOIN jobwatch.analysis_artifacts p ON p.artifact_id = a.input_manifest->'projection'->>'artifact'
     AND p.listing_version = c.version_id;
-REVOKE ALL ON jobwatch.research_condition_lineage FROM PUBLIC;
-GRANT SELECT ON jobwatch.research_condition_lineage,
-  jobwatch.research_condition_analysis, jobwatch.research_condition_claims,
-  jobwatch.research_condition_support, jobwatch.research_condition_state
+-- The pilot qualifies two kinds. Stored citizenship and clearance readings stay unavailable to the agent.
+CREATE VIEW jobwatch.research_pilot_claims AS
+SELECT c.*, p.last_seen_at
+FROM jobwatch.research_condition_claims c
+JOIN jobwatch.postings p ON p.posting_key = c.posting_key
+WHERE c.kind IN ('sponsorship', 'work_authorisation');
+
+CREATE VIEW jobwatch.research_pilot_support AS
+SELECT s.* FROM jobwatch.research_condition_support s
+JOIN jobwatch.condition_claims c ON c.assertion = s.assertion_id
+WHERE c.kind IN ('sponsorship', 'work_authorisation');
+
+-- Name the withheld kinds instead of dropping them: a missing row would read as no requirement.
+-- last_seen_at shows when collection last confirmed the listing. 'listed' alone can be weeks old.
+CREATE VIEW jobwatch.research_pilot_state AS
+SELECT s.version_id, s.posting_key, s.provider, s.company, s.title, s.origin, s.evidence_time,
+    s.is_current_version, s.posting_status, p.last_seen_at, s.kind,
+    CASE WHEN q.qualified THEN s.state ELSE 'not_qualified' END AS state,
+    CASE WHEN q.qualified THEN s.stated_values END AS stated_values,
+    CASE WHEN q.qualified THEN s.statements END AS statements,
+    CASE WHEN q.qualified THEN s.open_mentions END AS open_mentions,
+    s.executed_at, s.transformation_revision
+FROM jobwatch.research_condition_state s
+JOIN jobwatch.postings p ON p.posting_key = s.posting_key
+CROSS JOIN LATERAL (SELECT s.kind IN ('sponsorship', 'work_authorisation') AS qualified) q;
+COMMENT ON VIEW jobwatch.research_pilot_state IS
+  'not_qualified: this kind is outside the pilot, read the advert. no_statement_found is never a refusal or a permission.';
+
+REVOKE ALL ON jobwatch.research_condition_lineage, jobwatch.research_pilot_claims,
+  jobwatch.research_pilot_support, jobwatch.research_pilot_state FROM PUBLIC;
+GRANT SELECT ON jobwatch.research_condition_lineage, jobwatch.research_condition_analysis,
+  jobwatch.research_pilot_claims, jobwatch.research_pilot_support, jobwatch.research_pilot_state
   TO jobwatch_agent_readonly;
 COMMIT;

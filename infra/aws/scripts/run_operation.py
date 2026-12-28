@@ -12,6 +12,9 @@ import time
 
 OPERATIONS = ('collect', 'backup', 'discover-refresh', 'discover-probe', 'auto-stage', 'auto-validate', 'auto-activate',
               'auto-deactivation-report')
+# Condition workers run without network access. Their reporter unit publishes the outcome that systemd
+# recorded, so a crash, timeout or memory kill is reported as well.
+WORKERS = {'jobwatch-conditions.service': 'conditions', 'jobwatch-workday-conditions.service': 'workday-conditions'}
 # Internal reason/status codes only (never provider text): lowercase identifiers.
 CODE = re.compile(r'[a-z][a-z0-9_]{0,63}')
 
@@ -163,6 +166,23 @@ def run(operation, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=su
     return result.returncode
 
 
+def worker_result(environ, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=subprocess.run):
+    """Publish one finished worker's exit status. Success needs systemd's explicit success result."""
+    operation = WORKERS.get(environ.get('MONITOR_UNIT'))
+    if operation is None:
+        raise ValueError('Expected a finished condition worker')
+    result = environ.get('MONITOR_SERVICE_RESULT', '')
+    status = environ.get('MONITOR_EXIT_STATUS', '')  # a signal name when the worker was killed
+    if result == 'success' and status == '0':
+        code = 0
+    else:
+        code = int(status) if re.fullmatch(r'[1-9][0-9]{0,2}', status) else 1
+    summary = {'operation': operation, 'exit_code': code,
+               'service_result': result if re.fullmatch(r'[a-z][a-z-]{0,31}', result) else 'unknown'}
+    # A lost success would look like a missed run, so make failed delivery visible on the reporter too.
+    return 0 if publish(summary, json.loads(config_path.read_text()), run_command=run_command) else 1
+
+
 def publish(summary, config, *, run_command=subprocess.run):
     """Publish an already allowlisted summary to the existing restricted log stream."""
     message = json.dumps(summary, sort_keys=True)
@@ -182,6 +202,8 @@ def publish(summary, config, *, run_command=subprocess.run):
 
 if __name__ == '__main__':
     try:
+        if sys.argv[1:] == ['worker-result']:
+            raise SystemExit(worker_result(os.environ))
         if len(sys.argv) != 2 or sys.argv[1] not in OPERATIONS:
             raise ValueError('Expected one of: ' + ', '.join(OPERATIONS))
         raise SystemExit(run(sys.argv[1]))

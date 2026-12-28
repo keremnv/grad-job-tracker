@@ -2,6 +2,9 @@
 Description=Bounded processing of captured conditions after a collection
 Requires=jobwatch-postgresql.service
 After=jobwatch-postgresql.service jobwatch-collect.service
+# Publish either outcome from a separate unit. This worker keeps no network access.
+OnSuccess=jobwatch-worker-succeeded@%N.service
+OnFailure=jobwatch-worker-failed@%N.service
 
 [Service]
 Type=oneshot

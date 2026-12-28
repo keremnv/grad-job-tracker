@@ -1,0 +1,22 @@
+# Proposed only. Success and failure need separate units: systemd omits the MONITOR_ variables when
+# one unit handles both. It passes MONITOR_UNIT, MONITOR_SERVICE_RESULT and MONITOR_EXIT_STATUS here.
+[Unit]
+Description=Publish the failure of %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=jobwatch-collector
+Group=jobwatch-db
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/jobwatch/current/venv/bin/python /opt/jobwatch/current/infra/aws/scripts/run_operation.py worker-result
+TimeoutStartSec=2min
+Restart=no
+MemoryMax=192M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077

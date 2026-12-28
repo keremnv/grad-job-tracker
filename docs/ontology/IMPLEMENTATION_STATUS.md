@@ -22,7 +22,7 @@ All four workstreams are incorporated into the local development branch. This up
 the handoff as the next-work list and the earlier recommendation to accept a failing #12.
 The integrated ledger ends at 0023. Synthetic recovery passed, including separate trials of the
 two proposed migrations. A real backup rehearsal, reviewed merges and an approved upgrade
-window remain outstanding. Start with independent human review and the screened worklist.
+window remain outstanding. The v0.1 pilot accepted a provisional AI review for two kinds. Expansion still starts with independent human review and the screened worklist.
 The earlier milestones below retain their historical status.
 
 **26 December — qualification update.** [Reviewed sequence and 0024 evidence](m6/QUALIFICATION_M6G.md)

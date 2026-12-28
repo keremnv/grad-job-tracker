@@ -119,10 +119,9 @@ class OntologyReleaseTests(DatabaseTest):
 
         def revoke():
             with self.target.connect() as conn:
-                conn.execute("""REVOKE SELECT ON jobwatch.research_condition_analysis,
-                    jobwatch.research_condition_claims, jobwatch.research_condition_support,
-                    jobwatch.research_condition_state FROM jobwatch_agent_readonly""")
-                conn.execute('DROP VIEW jobwatch.research_condition_lineage')
+                conn.execute('REVOKE SELECT ON jobwatch.research_condition_analysis FROM jobwatch_agent_readonly')
+                conn.execute("""DROP VIEW jobwatch.research_condition_lineage, jobwatch.research_pilot_claims,
+                    jobwatch.research_pilot_support, jobwatch.research_pilot_state""")
 
         self.addCleanup(revoke)
 
@@ -164,8 +163,8 @@ class OntologyReleaseTests(DatabaseTest):
             conn.execute('GRANT USAGE ON SCHEMA jobwatch TO jobwatch_agent_readonly')
         read = ReadTools(self.target.config('jobwatch_agent_readonly'), shared=True)
         query = """SELECT c.value, s.exact_quote, s.field_path, s.retained_digest, l.evidence_basis, l.member_path
-            FROM jobwatch.research_condition_claims c
-            JOIN jobwatch.research_condition_support s USING (assertion_id, version_id)
+            FROM jobwatch.research_pilot_claims c
+            JOIN jobwatch.research_pilot_support s USING (assertion_id, version_id)
             JOIN jobwatch.research_condition_lineage l USING (artifact_id, version_id)
             WHERE c.is_current_version AND c.is_latest_interpretation AND c.posting_status='listed'
               AND c.kind='sponsorship' AND s.exact_quote=c.wording"""
@@ -177,8 +176,32 @@ class OntologyReleaseTests(DatabaseTest):
         self.assertEqual(response['data']['rows'][0][:3],
                          ['unavailable', 'We cannot sponsor visas for this role.', '/content'])
         self.assertEqual(response['data']['rows'][0][4:], ['qualified_capture_member', '/jobs/0'])
-        for sql in ('SELECT * FROM jobwatch.payloads', 'SELECT * FROM jobwatch.owner_audit',
+        for sql in ('SELECT * FROM jobwatch.research_condition_claims', 'SELECT * FROM jobwatch.research_condition_support',
+                    'SELECT * FROM jobwatch.research_condition_state', 'SELECT * FROM jobwatch.payloads', 'SELECT * FROM jobwatch.owner_audit',
                     'DELETE FROM jobwatch.condition_claims'):
             self.assertFalse(read.call('sql_query', {'sql': sql, 'limit': 5})['ok'])
         self.assertFalse(self.scalar("""SELECT has_table_privilege(
             'jobwatch_agent_owner','jobwatch.research_condition_claims','SELECT')"""))
+
+    def test_pilot_views_withhold_unqualified_kinds_without_implying_silence(self):
+        self.capture([raw(description='We cannot sponsor visas for this role. You must be a British citizen. '
+                                      'You must hold active SC clearance.')])
+        self.batch()
+        self.grant_trial()
+        with self.target.connect() as conn:
+            stored = conn.execute('SELECT DISTINCT kind FROM jobwatch.research_condition_claims').fetchall()
+            self.assertTrue({'citizenship', 'clearance'} & {r['kind'] for r in stored}, stored)
+            shown = conn.execute('SELECT kind, value, last_seen_at FROM jobwatch.research_pilot_claims').fetchall()
+            self.assertEqual([(r['kind'], r['value']) for r in shown], [('sponsorship', 'unavailable')])
+            self.assertIsNotNone(shown[0]['last_seen_at'])
+            quotes = conn.execute('SELECT exact_quote FROM jobwatch.research_pilot_support').fetchall()
+            sentence = 'We cannot sponsor visas for this role.'
+            self.assertIn(sentence, [r['exact_quote'] for r in quotes])
+            self.assertTrue(all(r['exact_quote'] in sentence for r in quotes), quotes)
+            state = {r.pop('kind'): r for r in map(dict, conn.execute("""SELECT kind, state, stated_values,
+                statements, open_mentions FROM jobwatch.research_pilot_state""").fetchall())}
+        self.assertEqual(state['sponsorship']['stated_values'], ['unavailable'])
+        self.assertEqual(state['work_authorisation']['state'], 'no_statement_found')
+        for kind in ('citizenship', 'clearance'):
+            self.assertEqual(state[kind], {'state': 'not_qualified', 'stated_values': None,
+                                           'statements': None, 'open_mentions': None})
