@@ -23,7 +23,7 @@ Gates: [acceptance checklist](ontology/releases/v0.1/ACCEPTANCE.md). Deployed ve
 
 ## Waiting on the owner
 
-1. Approve or move the proposed deployment window, 30 December 2026, 07:00–08:30 UTC.
+1. Nothing for the deployment: approved on 29 December for 30 December 2026, 07:00–08:30 UTC, with right-to-work reading on one board. Agent access to those readings, the new alarm, sponsorship and evening collection still need separate approval.
 2. Agree the order of improvements after 1.1.0.
 
 ## Rules that have held

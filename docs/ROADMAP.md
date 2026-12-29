@@ -5,7 +5,7 @@
 ## Now: application 1.1.0 and ontology release 0.1.0
 
 1. Done 29 December: both release archives from `83566aa` built and verified. Their code is identical to the pair that passed the ARM64 installation.
-2. Get the owner's final approval, then deploy with right to work on one board.
+2. Deploy with right to work on one board. Approved for 30 December, 07:00–08:30 UTC.
 3. Separately approve each of these: the missing-run alarm, the Research agent's access, sponsorship, and an evening collection.
 
 Sponsorship needs three good daily runs of the Lloyds graduate board first, so 31 December at the earliest.
