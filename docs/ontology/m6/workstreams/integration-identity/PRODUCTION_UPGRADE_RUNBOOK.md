@@ -72,7 +72,11 @@ Record what was enabled, so that exactly this can be restored. The backup health
 
 ```sh
 systemctl list-unit-files 'jobwatch-*.timer' 'jobwatch-*.path' --state=enabled --no-legend | awk '$1!="jobwatch-backup-health.timer"{print $1}' > "$LOG/enabled-timers"
-systemctl list-unit-files 'jobwatch-agent-*.service' 'jobwatch-tunnel@*.service' --state=enabled --no-legend | awk '{print $1}' > "$LOG/enabled-services"
+systemctl list-unit-files 'jobwatch-agent-*.service' --state=enabled --no-legend | awk '{print $1}' > "$LOG/enabled-services"
+# list-unit-files does not list enabled tunnels, because they are instances of a template. The agent installer refuses to run while one is on.
+for name in read owner evidence; do
+  [[ $(systemctl is-enabled "jobwatch-tunnel@$name.service") == enabled ]] && echo "jobwatch-tunnel@$name.service" >> "$LOG/enabled-services"
+done
 cat "$LOG/enabled-timers" "$LOG/enabled-services"     # compare with the maintenance guide before continuing
 xargs -r systemctl disable --now < "$LOG/enabled-timers"
 xargs -r systemctl disable --now < "$LOG/enabled-services"
