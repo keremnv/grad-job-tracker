@@ -17,14 +17,31 @@ Sponsorship needs three good daily runs of the Lloyds graduate board first, so 3
 | Three Lloyds career sites fail repeatedly (main careers, undergraduate, higher apprentice) | Paused by the owner on 28 December. History kept. The automatic board limit is 57 instead of 60 while they are paused | Review the sites' limits and access terms in release 0.2.0, then resume or retire them and restore the limit |
 | The health check cannot see an expired agent-connection key | Happened on 26 November. The key was replaced the next day. The connection showed no rejections on 28 December. A tested fix was written but never committed | Merge the fix after 1.1.0 ships. Owner checks the current key's expiry date |
 
-## Next releases
+## After 1.1.0
 
-| Release | Focus |
+Proposed order, 29 December. The owner wants to return to reading adverts later. The rest is not yet agreed.
+
+1. **Failures.** Store why a collection failed, stop asking a site that refuses us, and alert per employer. Merge the expired-key health check.
+2. **Coverage (0.2.0).** On 28 December, 79 checked boards were held back only by the 60-board limit. Raise it in small steps while measuring memory, disk and requests. Then SuccessFactors.
+3. **Reading adverts (0.3.0).** See below.
+4. **Matching (0.4.0).** Yearly intakes first, then the same job on two sites as suggestions only, then employer groups. It follows coverage because missing adverts cause false links ([results](ontology/m6/er/RESULTS.md)).
+5. **Does it help agents? (0.5.0)** Set aside with the designs below unless the owner reopens it.
+
+### Reading adverts: where we left it
+
+The path from advert to ontology is built and tested: collect, mark up, read, store with the exact words, redo what changed, answer. Reading is the weak part, so improve that before adding architecture.
+
+| Information | State |
 | --- | --- |
-| 0.2.0 | More employers and job systems, starting with SuccessFactors |
-| 0.3.0 | Degrees, grades and qualifications |
-| 0.4.0 | Matching the same job, programme and employer across sites |
-| 0.5.0 | Testing whether this helps agents answer better than plain search |
+| Right to work, sponsorship | Ready for a small pilot |
+| Citizenship, clearance | Readers exist but missed the accuracy target. Start here: "if required" wording and optional sections |
+| Dates and timing | Works but finds little |
+| Degrees and grades | Experimental, no claims from the saved adverts. Next after citizenship and clearance |
+| Pay, location, role | Empty ontology tables. Only the job sites' own fields |
+
+- **One type at a time:** collect real examples, agree the answers, improve the reader, test on unseen employers, then switch on.
+- **Open question:** rules or a small language model for degrees and grades. Compare both on the same examples. Reject any quote that is not in the advert. Keep the rules unless the model is clearly better. A paid model needs the owner's approval and a budget.
+- **Limit:** AI wrote most test answers. A person needs to check a small sample before the scores count as more than provisional.
 
 ## Designed but never built
 
