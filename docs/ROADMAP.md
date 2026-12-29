@@ -21,7 +21,7 @@ Sponsorship needs three good daily runs of the Lloyds graduate board first, so 3
 
 Proposed order, 29 December. The owner wants to return to reading adverts later. The rest is not yet agreed.
 
-1. **Failures.** Store why a collection failed, stop asking a site that refuses us, and alert per employer. Merge the expired-key health check.
+1. **Failures (1.1.1).** Built and tested on branch `feat/collection-failures`: store why a collection failed, stop asking a site that refuses us, and detect an expired connection key. Merge after 1.1.0 has settled. Still to design: alerts per employer, so one failing board does not hold the shared alarm open.
 2. **Coverage (0.2.0).** On 28 December, 79 checked boards were held back only by the 60-board limit. Raising it alone adds little: on 29 December only 3 of the 83 unlinked UK boards with a verified employer link had a priority advert, 3 adverts in all. Another 12 boards held 29 priority adverts but wait on an employer check, against 24 in all monitored boards. Start with those 12, then raise the limit in small steps while measuring memory, disk and requests. Then SuccessFactors.
 3. **Reading adverts (0.3.0).** See below.
 4. **Matching (0.4.0).** Yearly intakes first, then the same job on two sites as suggestions only, then employer groups. It follows coverage because missing adverts cause false links ([results](ontology/m6/er/RESULTS.md)).
