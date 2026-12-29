@@ -16,7 +16,7 @@ No fixed restoration-time guarantee or automatic all-writer fencing is promised.
 **27 October verification:** the ordinary midnight timer triggered the actual
 service at 00:00:13 UTC and it completed at 00:00:23. Exact completed S3 versions,
 AES256/SHA-256/manifest linkage and fresh receipt verified; alarms OK. See
-[the release report](V1_RELEASE_REPORT.md). Statements below about the then-future
+[the release report](archive/V1_RELEASE_REPORT.md). Statements below about the then-future
 midnight run describe the 26 October cutover checkpoint.
 
 ## Operation and retention
@@ -150,7 +150,7 @@ Aurora snapshot and existing usage before promising the total.
 
 ## Activation — enabled under the separate owner approval
 
-[Actual execution](AWS_BACKUP_ACTIVATION_REPORT.md) installed the reviewed code-only
+[Actual execution](archive/AWS_BACKUP_ACTIVATION_REPORT.md) installed the reviewed code-only
 release, configured monitoring and paused at an offline mock assertion. Following
 the passing mock correction and the owner's resume instruction, the exact
 monitoring resources were imported into protected Terraform state, the private

@@ -100,10 +100,10 @@ health and backup receipts before proceeding. A different starting state require
 
 ## Identity and authority
 
-The [November design](../../M2_IDENTITY_VERIFICATION_DESIGN.md) §3.2 A proposes a trusted
+The [November design](../../archive/M2_IDENTITY_VERIFICATION_DESIGN.md) §3.2 A proposes a trusted
 owner careers URL as an anchor. §5 explicitly asks if that should qualify for automatic activation.
 An exact owner-recorded board and an outbound link discovered on a watchlist page are different
-evidence. The [November audit](../../DISCOVERY_COVERAGE_AUDIT_20261129.md) §10 prioritises
+evidence. The [November audit](../../archive/DISCOVERY_COVERAGE_AUDIT_20261129.md) §10 prioritises
 verification. [M6e](DECISIONS_M6E.md) records the stricter rule. This integration follows the
 owner's current direction and supersedes the proposed single-direction shortcut. A redirect alone
 is also a lead. A named website and its own subdomain may corroborate each other, with siblings

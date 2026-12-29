@@ -4,7 +4,7 @@ Graduate Job Watch is a **small, self-hosted research and application-tracking s
 
 **Built with:** Python, PostgreSQL 17 (pgvector), SQL, three MCP services, AWS EC2 and S3, Terraform and systemd. ChatGPT provides an optional conversational interface; direct SQL and command-line workflows work independently. There is **no public web app**, and the system does not submit job applications.
 
-**Current scale — 29 November 2026:** 41 monitored job boards across five ATS providers and about 3,000 listed postings, collected on a schedule on AWS. A discovery directory of 13,749 public ATS boards feeds bounded, audited auto-activation of new sources. Read-only ChatGPT research, separately permissioned owner actions, private calendar feeds, and scheduled S3 backups with monitoring and restore tests. This is a personal-scale system, not evidence of commercial scale or long-term uptime. [Dated production evidence](docs/V1_RELEASE_REPORT.md) · [Subsequent integration release](docs/INTEGRATION_RELEASE.md) · [Daily user guide](docs/USER_GUIDE.md).
+**Current scale — 29 November 2026:** 41 monitored job boards across five ATS providers and about 3,000 listed postings, collected on a schedule on AWS. A discovery directory of 13,749 public ATS boards feeds bounded, audited auto-activation of new sources. Read-only ChatGPT research, separately permissioned owner actions, private calendar feeds, and scheduled S3 backups with monitoring and restore tests. This is a personal-scale system, not evidence of commercial scale or long-term uptime. [Dated production evidence](docs/archive/V1_RELEASE_REPORT.md) · [Subsequent integration release](docs/archive/INTEGRATION_RELEASE.md) · [Daily user guide](docs/USER_GUIDE.md).
 
 [Workflow](#what-a-user-can-do) · [Architecture](#architecture-at-a-glance) · [Engineering decisions](#engineering-decisions) · [Synthetic example](#a-synthetic-research-to-follow-up-workflow) · [Validation](#evidence-and-validation) · [Development](#quickstart)
 
@@ -157,21 +157,21 @@ Subscription refresh is asynchronous, not guaranteed deadline alerting.
 
 ## Evidence and validation
 
-**Dated executions, not a claim that the GitHub CI runs the full matrix.** The release evidence below dates from the 27 October V1 launch; later coverage work is recorded in the [discovery audit](docs/DISCOVERY_COVERAGE_AUDIT_20261129.md) and [Workday registration](docs/WORKDAY_LLOYDS_REGISTRATION.md).
+**Dated executions, not a claim that the GitHub CI runs the full matrix.** The release evidence below dates from the 27 October V1 launch; later coverage work is recorded in the [discovery audit](docs/archive/DISCOVERY_COVERAGE_AUDIT_20261129.md) and [Workday registration](docs/WORKDAY_LLOYDS_REGISTRATION.md).
 
 | Evidence | What it establishes |
 |---|---|
-| **V1 release, 27 October:** 258 offline tests per Python 3.11/3.12/3.13, plus 147 PostgreSQL tests | Release-qualified collector, evidence, permissions, migration, retrieval, audit, calendar and recovery contracts. [V1 report](docs/V1_RELEASE_REPORT.md). |
-| **Agent/calendar integration qualification, 27 October:** 264 offline and 158 PostgreSQL tests on the documented environment | Later integration feature and disposable database qualification, including restricted write flows. [Qualification report](docs/AGENT_CALENDAR_INTEGRATION_REPORT.md). |
+| **V1 release, 27 October:** 258 offline tests per Python 3.11/3.12/3.13, plus 147 PostgreSQL tests | Release-qualified collector, evidence, permissions, migration, retrieval, audit, calendar and recovery contracts. [V1 report](docs/archive/V1_RELEASE_REPORT.md). |
+| **Agent/calendar integration qualification, 27 October:** 264 offline and 158 PostgreSQL tests on the documented environment | Later integration feature and disposable database qualification, including restricted write flows. [Qualification report](docs/archive/AGENT_CALENDAR_INTEGRATION_REPORT.md). |
 | **Actual scheduled AWS operation, 27 October** | First unattended collection published nine feeds with 620 positive observations; the midnight backup was verified in S3. This demonstrates initial operation, not sustained uptime or scale. |
 | **Independent-target restoration** | Actual S3 archives were restored into fresh, isolated PostgreSQL targets and reconciled for data, permissions and sequences. It is not a third-party audit or a fixed recovery-time guarantee. |
-| **Private ChatGPT/Proton integration closeout, 27 October** | Research tools passed native production probes. ChatGPT approval/cancel behaviour was tested against a disposable synthetic database; the production Owner Actions service received only an invalid-recipe prepare probe, and no production owner write was performed at closeout. The owner confirmed calendar subscription and alert delivery. The live personal integrations are not a public demo. [Integration report](docs/INTEGRATION_RELEASE.md). |
+| **Private ChatGPT/Proton integration closeout, 27 October** | Research tools passed native production probes. ChatGPT approval/cancel behaviour was tested against a disposable synthetic database; the production Owner Actions service received only an invalid-recipe prepare probe, and no production owner write was performed at closeout. The owner confirmed calendar subscription and alert delivery. The live personal integrations are not a public demo. [Integration report](docs/archive/INTEGRATION_RELEASE.md). |
 
 GitHub Actions currently runs the **base offline suite on Python 3.12** plus data validation; it does **not** reproduce the full PostgreSQL, model-enabled or multi-interpreter qualification. Some regression fixtures are reduced captured **public** ATS responses, supplemented with synthetic inputs; no applicant records should be used for demonstration. [Fixture provenance](tests/fixtures/README.md).
 
-[Connectivity test results](docs/AGENT_CONNECTIVITY_REPORT.md) ·
-[Hosted qualification](docs/AWS_HOSTED_QUALIFICATION_REPORT.md) ·
-[Independent recovery and its limits](docs/AWS_RECOVERY_READINESS_REPORT.md).
+[Connectivity test results](docs/archive/AGENT_CONNECTIVITY_REPORT.md) ·
+[Hosted qualification](docs/archive/AWS_HOSTED_QUALIFICATION_REPORT.md) ·
+[Independent recovery and its limits](docs/archive/AWS_RECOVERY_READINESS_REPORT.md).
 
 Provider regression fixtures include incident.io's formatting-only HTML changes
 and a substantive Cambridge Consultants `Job Summary` update.
@@ -182,7 +182,7 @@ Backups run at 00:00/12:00 UTC with fifteen-minute health checks and previously
 delivered failure/stale/missing-heartbeat email tests. This AWS-only policy has
 no strict twelve-hour maximum-loss guarantee or independent cloud custody.
 Production embeddings are not active. ChatGPT real-data access and Proton feeds
-are live; see the [integration release](docs/INTEGRATION_RELEASE.md).
+are live; see the [integration release](docs/archive/INTEGRATION_RELEASE.md).
 
 ## Status and roadmap
 
@@ -197,9 +197,9 @@ are live; see the [integration release](docs/INTEGRATION_RELEASE.md).
 |---|---|
 | **Authoritative store** | AWS PostgreSQL, imported from frozen `9bbcb01` with complete reconciliation and independent real-data S3 restoration. Git observation files remain archived provenance; the old workflow is disabled and retired. |
 | **PostgreSQL development** | Migrations 0001–0004, collection/history, importer, retrieval and local MCP qualification. The Research MCP is read-only; Owner Actions has separately constrained writes. |
-| **Database deployment baseline** | The 26 October V1 database installation was qualified as `e3807a0` with PostgreSQL 17.11 / pgvector 0.8.7 and tested restoration. The **later** ChatGPT/calendar integration release deployed code `41f640b` on 27 October with documented host-only adjustments. See the [integration release](docs/INTEGRATION_RELEASE.md) for exact scope and remaining limitations. |
+| **Database deployment baseline** | The 26 October V1 database installation was qualified as `e3807a0` with PostgreSQL 17.11 / pgvector 0.8.7 and tested restoration. The **later** ChatGPT/calendar integration release deployed code `41f640b` on 27 October with documented host-only adjustments. See the [integration release](docs/archive/INTEGRATION_RELEASE.md) for exact scope and remaining limitations. |
 | **Production operation** | First unattended run: nine feeds, 620 positives; 636 retained postings including 579 exclusions as of 27 October. History and owner state preserved. Collection daily at 06:15 UTC + up to five minutes; backups at 00:00/12:00 UTC; health every fifteen minutes. |
-| **Integrations** | Live 27 October: private Proton feeds (hourly, revocable) and two ChatGPT apps over private tunnels; every owner write needs ChatGPT approval. [Integration release](docs/INTEGRATION_RELEASE.md). |
+| **Integrations** | Live 27 October: private Proton feeds (hourly, revocable) and two ChatGPT apps over private tunnels; every owner write needs ChatGPT approval. [Integration release](docs/archive/INTEGRATION_RELEASE.md). |
 | **Optional follow-ons** | Production vector population/inference. Core SQL research and owner workflows do not depend on the integrations. |
 
 The owner accepted the known unavailable historical evidence and the unpublished
@@ -237,16 +237,19 @@ hosted database, migrates production or starts collection automatically.
 
 | Guide | Read it for |
 |---|---|
-| [Project record](docs/PROJECT_RECORD.md) | Start here: what is live, technology choices, what testing ruled out and what comes next |
+| [Project record](docs/PROJECT_RECORD.md) | Start here: what is live, what is ready and what needs the owner |
+| [Decisions](docs/DECISIONS.md) | What was chosen, why, and what testing changed |
+| [Roadmap](docs/ROADMAP.md) | Next releases, open faults and designs not yet built |
+| [All documents](docs/README.md) | Index of guides, records and the archive |
 | [User guide](docs/USER_GUIDE.md) | Connect, report, research, shortlist and track applications |
-| [V1 release report](docs/V1_RELEASE_REPORT.md) | Actual unattended operation, release scope and limitations |
+| [V1 release report](docs/archive/V1_RELEASE_REPORT.md) | Actual unattended operation, release scope and limitations |
 | [Production handover](docs/AWS_PRODUCTION_HANDOVER.md) | Authority, SQL access, schedules and recovery |
 | [Development and local PostgreSQL](docs/POSTGRESQL_DEVELOPMENT.md) | Installation, roles, migrations and disposable testing |
 | [Collection and material history](docs/POSTGRESQL_COLLECTION.md) | Publication transactions, absence contracts and evidence comparison |
 | [Operational research](docs/POSTGRESQL_OPERATIONS.md) | SQL views, search, reports, health and source activation |
 | [Retrieval](docs/POSTGRESQL_RETRIEVAL.md) | Model/profile provenance, indexing, exact cosine and hybrid SQL |
 | [Owner SQL workflows](docs/POSTGRESQL_OWNER_WORKFLOWS.md) | Authorised writes, audit, concurrency guards and read-back |
-| [Integration release](docs/INTEGRATION_RELEASE.md) | Deployed identifiers, closeout health and owner-side checks |
+| [Integration release](docs/archive/INTEGRATION_RELEASE.md) | Deployed identifiers, closeout health and owner-side checks |
 | [Agent connectivity](docs/AGENT_CONNECTIVITY.md) | Five-tool contract and online qualification history |
 | [Optional agent owner tools](docs/AGENT_OWNER_TOOLS.md) | Existing SQL recipes over a separate confirmed-write connection ([approved scope](docs/AGENT_CALENDAR_APPROVAL.md)) |
 | [Proton calendar path](docs/PROTON_CALENDAR.md) | Minimal feeds, stable identities, privacy and subscription limits |

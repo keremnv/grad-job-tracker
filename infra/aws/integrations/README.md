@@ -1,7 +1,7 @@
 # Optional private agent and calendar integration
 
-**Deployed 27 October 2026** ([integration release](../../../docs/INTEGRATION_RELEASE.md),
-[deployment report](../../../docs/AGENT_CALENDAR_DEPLOYMENT_REPORT.md)). Enter or rotate tunnel
+**Deployed 27 October 2026** ([integration release](../../../docs/archive/INTEGRATION_RELEASE.md),
+[deployment report](../../../docs/archive/AGENT_CALENDAR_DEPLOYMENT_REPORT.md)). Enter or rotate tunnel
 credentials with the root-only `jobwatch-tunnel-credential` helper in this directory.
 The existing SQL-first production collector, backups, timers, EBS, state and
 private V1 release remain unchanged. This directory is a separate Terraform root

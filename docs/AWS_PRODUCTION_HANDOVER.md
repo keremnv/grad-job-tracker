@@ -1,6 +1,6 @@
 # PostgreSQL production handover
 
-> **Current operational status (25 November 2026 — Maintenance Mode):** The planned feature-development phase is complete. Production runs commit `1365c22e7687983c827b06731b5108187b0ebb5e` on PostgreSQL `17.11` (`pgvector 0.8.7`, migration `0014`) with 28 monitored boards, 9 active systemd timers, 3 MCP listeners (`read`, `owner`, `evidence`), and kernel `nftables` UID 984 corroborator isolation. See [FINAL_PRODUCTION_ROLLOUT_REPORT.md](FINAL_PRODUCTION_ROLLOUT_REPORT.md) and [MAINTENANCE_AND_RECOVERY_GUIDE.md](MAINTENANCE_AND_RECOVERY_GUIDE.md) for current schedules, Evidence MCP connection/revocation, backup/restore verification, and operational playbooks.
+> **Current operational status (25 November 2026 — Maintenance Mode):** The planned feature-development phase is complete. Production runs commit `1365c22e7687983c827b06731b5108187b0ebb5e` on PostgreSQL `17.11` (`pgvector 0.8.7`, migration `0014`) with 28 monitored boards, 9 active systemd timers, 3 MCP listeners (`read`, `owner`, `evidence`), and kernel `nftables` UID 984 corroborator isolation. See [FINAL_PRODUCTION_ROLLOUT_REPORT.md](archive/FINAL_PRODUCTION_ROLLOUT_REPORT.md) and [MAINTENANCE_AND_RECOVERY_GUIDE.md](MAINTENANCE_AND_RECOVERY_GUIDE.md) for current schedules, Evidence MCP connection/revocation, backup/restore verification, and operational playbooks.
 
 26 October 2026. The owner explicitly accepted H1/H2 and the failed GitHub push
 and authorised the single-writer cutover from release `feb3dbc`.
@@ -21,7 +21,7 @@ no redundant material events and no false positive-only absence. Both timer trig
 records match their service starts. Owner state/audit and the 636-posting corpus
 are unchanged. Logs were delivered, health fresh and all four alarms OK.
 
-See [the V1 release report](V1_RELEASE_REPORT.md) for the dated source table,
+See [the V1 release report](archive/V1_RELEASE_REPORT.md) for the dated source table,
 validation/limitations and [the short user guide](USER_GUIDE.md) to start using it.
 The 26 October observations below are retained as cutover evidence, not current
 claims that scheduled operation is still unobserved.
@@ -161,5 +161,5 @@ reviewed artifact installer. No new infrastructure was created for cutover.
 
 Since 27 October, real-data ChatGPT apps (private tunnels, peer-only SQL roles) and
 Proton HTTPS feeds (CloudFront capability URLs) are live under their own approval;
-see the [integration release](INTEGRATION_RELEASE.md). There is still no public
+see the [integration release](archive/INTEGRATION_RELEASE.md). There is still no public
 database endpoint. Repository visibility remains private.

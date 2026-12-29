@@ -1,6 +1,8 @@
 # Ontology release roadmap
 
-28 December 2026 · [Current implementation](../IMPLEMENTATION_STATUS.md) · [v0.1 acceptance](v0.1/ACCEPTANCE.md) · [Deployment records](DEPLOYMENTS.md) · [Changelog](../../../CHANGELOG.md)
+The [project roadmap](../../ROADMAP.md) sets the order of work. This page holds the evidence each release needs.
+
+28 December 2026 · [Current implementation](../../archive/ONTOLOGY_IMPLEMENTATION_STATUS.md) · [v0.1 acceptance](v0.1/ACCEPTANCE.md) · [Deployment records](DEPLOYMENTS.md) · [Changelog](../../../CHANGELOG.md)
 
 The first operational release should let a researcher ask what an advert says about sponsorship or employment conditions, see the words and their limits, and compare versions. Start with one already monitored Greenhouse source for HTTP receipts and one already monitored Workday source for retained sponsorship wording. Every other existing source keeps its established collection path. No new employer is needed to establish the operational contract.
 

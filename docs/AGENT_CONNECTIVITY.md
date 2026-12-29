@@ -3,7 +3,7 @@
 **27 October integration update:** the [new tool contract](AGENT_OWNER_TOOLS.md)
 narrows production research scope and adds a separate confirmed owner connection.
 Its [Unix-socket deployment](../infra/aws/integrations/README.md) is live on the
-host ([integration release](INTEGRATION_RELEASE.md)). The broader Stage 4C/4F `jobwatch_chat_readonly` identity described
+host ([integration release](archive/INTEGRATION_RELEASE.md)). The broader Stage 4C/4F `jobwatch_chat_readonly` identity described
 below remains a **synthetic qualification identity**, not the proposed real-data
 connection. See the [sharing approval packet](AGENT_CALENDAR_APPROVAL.md).
 
@@ -15,10 +15,10 @@ or tunnel has been activated. Dated host comparisons below are historical.
 
 The existing five read tools passed local qualification, followed by a real
 synthetic-only ChatGPT `sql_query` call over a private OpenAI tunnel. It is not
-hosted production access; see the [precise result](AGENT_CONNECTIVITY_REPORT.md#online-synthetic-milestone--complete).
+hosted production access; see the [precise result](archive/AGENT_CONNECTIVITY_REPORT.md#online-synthetic-milestone--complete).
 Ordinary psql/psycopg SQL
 remains primary and independent of MCP. No mandatory query sequence or research
-policy is introduced. [Implementation scope](AGENT_CONNECTIVITY_PLAN.md).
+policy is introduced. [Implementation scope](archive/AGENT_CONNECTIVITY_PLAN.md).
 
 ## Historical Stage 4F local connection
 

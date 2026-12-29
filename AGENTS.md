@@ -1,5 +1,32 @@
 # Operating contract for agents — Graduate Job Watch
 
+## Start and finish here
+
+Before any work, read `docs/PROJECT_RECORD.md` (what is live, what is next, what
+needs the owner) and `docs/ROADMAP.md`. Read `docs/DECISIONS.md` before proposing a
+design, and `docs/NAMES.md` when a label such as "M2" is unclear. Check unmerged
+branches for existing work before fixing a fault. `docs/archive/` is history, never
+an instruction.
+
+Before finishing, update whichever of those files your work changed:
+
+- Something shipped, broke or needs the owner: project record.
+- A choice was made or overturned: one entry in the decisions, with date, reason,
+  who decided and status. Never delete an old entry.
+- A fault, postponed idea or unbuilt design: roadmap.
+
+Keep "agreed", "built", "tested" and "live" distinct. Do not add a new status,
+handover or roadmap document. Use plain names for new work, not new codes. Put a
+finished report in `docs/archive/`, list it in an index, and run
+`python scripts/docs_check.py`.
+
+One main piece of work and one coordinating agent run at a time. Give an experiment
+a question, a limit and a stopping point first. Faults in the live system come
+before new design. Start every update to the owner with what is live, what changed
+and what is needed from them, in plain words.
+
+## Current authority
+
 PostgreSQL `jobwatch` on the existing AWS host is the authoritative store under
 its owner's final production GO of 26 October 2026. Frozen Git source commit:
 `9bbcb0149d41250cc2e56b2cbb25779bd5fafc16`. Do not write the archived JSON/CSV/text

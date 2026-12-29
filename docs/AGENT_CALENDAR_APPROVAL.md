@@ -1,8 +1,8 @@
 # One approval packet: private agents and subscribed calendars
 
 **Status, 27 October 2026: approved and deployed** (GO for `54f1d99`, plus the separately
-approved SNS amendment); see the [integration release](INTEGRATION_RELEASE.md).
-The [live preflight report](AGENT_CALENDAR_DEPLOYMENT_REPORT.md) records the exact
+approved SNS amendment); see the [integration release](archive/INTEGRATION_RELEASE.md).
+The [live preflight report](archive/AGENT_CALENDAR_DEPLOYMENT_REPORT.md) records the exact
 calendar-only policy amendment requiring additional approval; the original GO
 permitted 14 additions without unexpected existing-resource changes.
 Core PostgreSQL V1 is already production. This packet concerns optional integration

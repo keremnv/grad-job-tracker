@@ -8,7 +8,7 @@ first controlled collection passed. The existing daily systemd collector was ena
 at 22:31 UTC only after those checks. Main preserves all feature/observation history.
 
 [Current handover](AWS_PRODUCTION_HANDOVER.md) records versions, counts, access,
-backup receipts/proof and schedules. [The compact ledger](V1_RELEASE_CHECKLIST.md)
+backup receipts/proof and schedules. [The compact ledger](archive/V1_RELEASE_CHECKLIST.md)
 is the current state; dated qualification reports describe earlier checkpoints.
 The procedure below documents the executed order and future recovery safeguards,
 not permission to repeat an import or reprovision an existing database.
@@ -49,16 +49,16 @@ enabled under their separate approval. Before the controlled scan, collection wa
 installed-service test proves one actual temporary-timer invocation, S3 completion,
 fresh monitoring and independent restore; ordinary midnight execution remains
 unobserved at that earlier checkpoint and was no longer a prerequisite. It has
-now passed in the [27 October release verification](V1_RELEASE_REPORT.md). No external-copy job or automatic writer fencing is required. Record
+now passed in the [27 October release verification](archive/V1_RELEASE_REPORT.md). No external-copy job or automatic writer fencing is required. Record
 actual restore results, never a promised 12-hour maximum loss bound.
 
-[26 October real endpoint checks](ATS_SOURCE_VALIDATION_REPORT.md), authorised only
+[26 October real endpoint checks](archive/ATS_SOURCE_VALIDATION_REPORT.md), authorised only
 against local qualification databases, initially returned eight PASS and Riverlane
 FAIL. The separately approved, source-specific URL correction and **one Riverlane
 revalidation at 15:52 UTC** passed all 35 records: **all nine bounded public checks
 now pass**, with employer associations supported. The other eight were not refetched.
 No source was activated, removed or renamed. Subsequent authorised
-[code-only maintenance](AWS_RIVERLANE_MAINTENANCE_REPORT.md) installed release
+[code-only maintenance](archive/AWS_RIVERLANE_MAINTENANCE_REPORT.md) installed release
 `e3807a0` containing the fix and passed native qualification. Backup/health schedules
 were restored; that earlier maintenance left collection disabled. No Terraform, role or schema change.
 Intended coverage remains:
@@ -85,7 +85,7 @@ employer association evidence. Renamed/failed/ambiguous boards require an explic
 coverage decision; do not silently drop them or expand employers.
 
 The owner explicitly accepted these unavailable legacy facts in the final GO;
-[the recorded acknowledgement](LEGACY_EVIDENCE_ACCEPTANCE.md) applies to final C:
+[the recorded acknowledgement](archive/LEGACY_EVIDENCE_ACCEPTANCE.md) applies to final C:
 
 1. Schema-2 snapshots did not archive complete current native ATS responses. Retained normalized fields/descriptions and genuine recovered native Git evidence remain labelled honestly; the next real native observation creates a baseline, not a fabricated past employer edit.
 2. Roles rejected before coverage-first schema 2 and never indexed have unknown identities/counts. Import cannot reconstruct them. Future successful PostgreSQL collections retain excluded postings and full parsed provider records, not original HTTP bytes.
@@ -153,7 +153,7 @@ not the AWS format-2 restore result. Keep actual hosted/separate-target proof in
 ledger; never fabricate a matching receipt. The CLI always reports
 `deployment_ready=false`: it cannot accept history, prove writer freeze or grant GO.
 
-Use the [current release checklist](V1_RELEASE_CHECKLIST.md#one-release-checklist-and-approval-ledger),
+Use the [current release checklist](archive/V1_RELEASE_CHECKLIST.md#one-release-checklist-and-approval-ledger),
 not historical daily/strict-RPO proposals. Twice-daily frequency and its AWS-only
 risks are accepted; scheduling/notifications and real-data restoration are now qualified. No fixed
 RTO is promised. A separate-target real-data restore is mandatory after final import.

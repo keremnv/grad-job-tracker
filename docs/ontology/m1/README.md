@@ -55,9 +55,9 @@ Retain the v0.2 S01–S07 correction rationale. Native FK-compatible keys, physi
 - No new runtime write or remote/embedding read privileges.
 - Physical fixture links old UUID/bigint/text identities without copying evidence. Tested programme announcement, repeated unchanged sightings, HTTP 304, failed check, valid empty enumeration, revision and six as-of cutoffs. Zero clean diagnostic findings; 12 invalid writes rejected; six injected cross-record defects detected.
 
-### Qualification still required on production-compatible environment
+### PostgreSQL 17 qualification
 
-The new tests/postgres/test_ontology_foundation.py uses the existing verified disposable Docker test harness, applies the actual prefix through 0015, seeds a populated legacy state, applies 0016 with the real migrator, checks idempotence and legacy ACL/data/view preservation, and runs the core fixtures. It is included but not executed locally because Docker, PostgreSQL 17 and vector 0.8.7 are unavailable. The existing schema inventory and per-test truncation include the new relations.
+The new tests/postgres/test_ontology_foundation.py uses the existing verified disposable Docker test harness, applies the actual prefix through 0015, seeds a populated legacy state, applies 0016 with the real migrator, checks idempotence and legacy ACL/data/view preservation, and runs the core fixtures. The existing schema inventory and per-test truncation include the new relations. See the [qualification report](qualification-pg17.md) and [catalogue results](results-pg17.json) for the PostgreSQL 17.11 and pgvector 0.8.7 runs.
 
 Run on a development machine, not production:
 
@@ -86,6 +86,6 @@ Integrate capture into the existing collector rather than starting another worke
 
 ### Entity resolution (M4)
 
-Agreed first implementation: deterministic identifiers and lexical candidate union (normalised BM25, title/location trigrams and exact fingerprints as applicable). Preserve [C5](../../c5/README.md) and the [public system comparison](https://github.com/keremnv/grad-job-tracker/blob/exp/c5-system-comparison/docs/c5/compare/README.md) as optional learned-blocker research. Historical candidate generation recovered 151/153 proxy continuities with 693 pairs; the learned route added only one with ~1,050 extra pairs. This is not evidence of cross-source recall.
+Agreed first implementation: deterministic identifiers and lexical candidate union (normalised BM25, title/location trigrams and exact fingerprints as applicable). Preserve [C5](../../archive/c5/README.md) and the [public system comparison](https://github.com/keremnv/grad-job-tracker/blob/exp/c5-system-comparison/docs/c5/compare/README.md) as optional learned-blocker research. Historical candidate generation recovered 151/153 proxy continuities with 693 pairs; the learned route added only one with ~1,050 extra pairs. This is not evidence of cross-source recall.
 
 During/after M3, prepare a separate independently labelled recruitment-pair benchmark, holding out employer groups and later dates, including recurring intakes, same-title negatives, route changes, cross-source and conflicting cases. At M4 compare rules alone versus rules plus Jev on identical candidates, including precision of accepted links, recall/abstention, calibration and cost; keep scores/provenance in shadow mode and never merge uncertain listings. Jev is not needed for routine provider-ID matching or publication policy. The experiment can be handed to a repo-side experiment agent when actual samples and an approved inference budget are available.

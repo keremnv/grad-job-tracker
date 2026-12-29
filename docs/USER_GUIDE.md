@@ -189,7 +189,7 @@ weekly report/all application rows; no date means no timed reminder.
 
 For a private manual calendar snapshot, use the [existing calendar guide](PROTON_CALENDAR.md).
 The optional [agent owner tools](AGENT_OWNER_TOOLS.md) and automatically refreshed
-Proton feeds are live (see the [integration release](INTEGRATION_RELEASE.md)); every
+Proton feeds are live (see the [integration release](archive/INTEGRATION_RELEASE.md)); every
 owner write through ChatGPT needs its approval box. Ordinary owner SQL works
 without either integration.
 It retains stable identities and omits notes/CV/free-form action text. Private HTTPS

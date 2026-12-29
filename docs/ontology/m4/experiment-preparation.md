@@ -11,7 +11,7 @@
 | C5 near-other-key queue | 295 review rows, potentially involving repeated pairs | Lexically selected proposals. Different listing keys do not establish a negative example. |
 | C5 cross-board queue | 17 candidates from four Lloyds Workday boards | One employer and one ATS. Requisition stems and matching titles do not establish cross-provider coverage or identity. |
 
-The [C5 audit](../../c5/dataset/README.md) provides aggregate counts and
+The [C5 audit](../../archive/c5/dataset/README.md) provides aggregate counts and
 sampling methods. This workspace supplied no compatible development snapshot,
 UUID-level cohort manifest, or independently adjudicated M4 label file. Zero
 adjudicated recruitment pairs were available to this qualification. Coverage

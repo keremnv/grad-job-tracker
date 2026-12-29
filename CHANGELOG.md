@@ -17,4 +17,4 @@ Capability releases, application packages and deployments have separate identifi
 
 ## Application v1.0.0 · October 2026
 
-[Initial release](docs/V1_RELEASE_REPORT.md) and [agent and calendar integrations](docs/INTEGRATION_RELEASE.md). Subsequent November maintenance added broader discovery, Workday support and activation safeguards. [Latest recorded upgrade](docs/DISCOVERY_M0_M1_IMPLEMENTATION_REPORT.md) at `a38b15e`, migration 0015.
+[Initial release](docs/archive/V1_RELEASE_REPORT.md) and [agent and calendar integrations](docs/archive/INTEGRATION_RELEASE.md). Subsequent November maintenance added broader discovery, Workday support and activation safeguards. [Latest recorded upgrade](docs/archive/DISCOVERY_M0_M1_IMPLEMENTATION_REPORT.md) at `a38b15e`, migration 0015.
