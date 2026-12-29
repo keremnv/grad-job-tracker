@@ -4,7 +4,7 @@
 
 ## Now: application 1.1.0 and ontology release 0.1.0
 
-1. Build and verify both release archives from `83566aa`.
+1. Done 29 December: both release archives from `83566aa` built and verified. Their code is identical to the pair that passed the ARM64 installation.
 2. Get the owner's final approval, then deploy with right to work on one board.
 3. Separately approve each of these: the missing-run alarm, the Research agent's access, sponsorship, and an evening collection.
 
@@ -22,7 +22,7 @@ Sponsorship needs three good daily runs of the Lloyds graduate board first, so 3
 Proposed order, 29 December. The owner wants to return to reading adverts later. The rest is not yet agreed.
 
 1. **Failures.** Store why a collection failed, stop asking a site that refuses us, and alert per employer. Merge the expired-key health check.
-2. **Coverage (0.2.0).** On 28 December, 79 checked boards were held back only by the 60-board limit. Raise it in small steps while measuring memory, disk and requests. Then SuccessFactors.
+2. **Coverage (0.2.0).** On 28 December, 79 checked boards were held back only by the 60-board limit. Raising it alone adds little: on 29 December only 3 of the 83 unlinked UK boards with a verified employer link had a priority advert, 3 adverts in all. Another 12 boards held 29 priority adverts but wait on an employer check, against 24 in all monitored boards. Start with those 12, then raise the limit in small steps while measuring memory, disk and requests. Then SuccessFactors.
 3. **Reading adverts (0.3.0).** See below.
 4. **Matching (0.4.0).** Yearly intakes first, then the same job on two sites as suggestions only, then employer groups. It follows coverage because missing adverts cause false links ([results](ontology/m6/er/RESULTS.md)).
 5. **Does it help agents? (0.5.0)** Set aside with the designs below unless the owner reopens it.
