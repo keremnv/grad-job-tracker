@@ -16,6 +16,7 @@ The owner chose or accepted every direction below. On 20 December the owner dele
 | 20 Dec 2026 | Maintain a recruitment knowledge base that keeps working unattended. Leave fit and recommendations to the agent | Partly live |
 | 26 Dec 2026 | Keep the explicit ontology, over a proposal to add concepts only when something uses them. Review unused parts after real use | Built |
 | 27–28 Dec 2026 | First ontology release is small: right to work on one board, then sponsorship | Built |
+| 29 Dec 2026 | Owner set aside the [designed but unbuilt ideas](ROADMAP.md#designed-but-never-built). After 1.1.0, work on failures, bottlenecks and deferred areas such as entity matching | Agreed |
 
 ## Technology
 

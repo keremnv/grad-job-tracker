@@ -1,6 +1,6 @@
 # Roadmap
 
-28 December 2026. Work from the top. Exit evidence for each release is in the [release record](ontology/releases/README.md).
+29 December 2026. Work from the top. Exit evidence for each release is in the [release record](ontology/releases/README.md).
 
 ## Now: application 1.1.0 and ontology release 0.1.0
 
@@ -28,7 +28,7 @@ Sponsorship needs three good daily runs of the Lloyds graduate board first, so 3
 
 ## Designed but never built
 
-Checked against the code, tests and every branch on 28 December. The owner has not yet chosen what to keep.
+Checked against the code, tests and every branch on 28 December. On 29 December the owner set these aside as not significant now. Matching is separate and stays in the plan as 0.4.0. Do not start the others without a new owner decision.
 
 | Design | What exists | What is missing |
 | --- | --- | --- |

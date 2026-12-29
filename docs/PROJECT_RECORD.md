@@ -1,6 +1,6 @@
 # Project record
 
-28 December 2026 · Start here. Read [decisions](DECISIONS.md) for why, the [roadmap](ROADMAP.md) for what comes next and [names](NAMES.md) when a label is unclear.
+29 December 2026 · Start here. Read [decisions](DECISIONS.md) for why, the [roadmap](ROADMAP.md) for what comes next and [names](NAMES.md) when a label is unclear.
 
 Graduate Job Watch collects public job adverts and keeps the evidence behind them, so that AI agents and people can ask about graduate roles and check the answers. The system finds, preserves and structures information. The agent using it does the reasoning.
 
@@ -24,7 +24,7 @@ Gates: [acceptance checklist](ontology/releases/v0.1/ACCEPTANCE.md). Deployed ve
 ## Waiting on the owner
 
 1. Approve or move the proposed deployment window, 30 December 2026, 07:00–08:30 UTC.
-2. Choose which [designed but unbuilt ideas](ROADMAP.md#designed-but-never-built) to keep.
+2. Agree the order of improvements after 1.1.0.
 
 ## Rules that have held
 
