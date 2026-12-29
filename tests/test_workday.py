@@ -4,7 +4,7 @@ import json
 import unittest
 
 from jobwatch import feeds, workday
-from jobwatch.feeds import HTTPStatusError
+from jobwatch.feeds import FeedUnavailable, HTTPStatusError
 from jobwatch.postgres import collection
 from jobwatch.postgres.material import compare
 
@@ -234,6 +234,15 @@ class WorkdayCollectionTests(unittest.TestCase):
         rows, stats, _ = self.collect(pages)  # 2 unavailable is tolerated, positive-only
         self.assertEqual(len(rows), 3)
         self.assertEqual(stats['coverage']['vacancy_evidence']['unavailable'], 2)
+
+    def test_a_refusing_site_is_not_asked_for_the_remaining_pages(self):
+        urls = [BASE + f'/job/London/Role-{i}_{3000 + i}-1' for i in range(60)]
+        pages = {BASE + '/siteMap.xml': sitemap(*urls), **{u: HTTPStatusError(403) for u in urls}}
+        fake = FakeText(pages)
+        with self.assertRaises(FeedUnavailable) as caught:
+            workday.collect_workday(dict(ENTRY), get_text=fake, pause=lambda _: None)
+        self.assertEqual(caught.exception.status, 403)
+        self.assertEqual(len(fake.calls), 1 + 7)  # sitemap, then one page more than the tolerated six
 
     def test_region_and_evidence_shape_are_enforced(self):
         with self.assertRaises(ValueError):

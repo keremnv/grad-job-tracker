@@ -73,6 +73,14 @@ class HTTPStatusError(Exception):
         self.challenge = challenge
 
 
+class FeedUnavailable(ValueError):
+    """A provider's status ended the whole collection. Keeps the status for classification only."""
+
+    def __init__(self, message: str, cause: HTTPStatusError):
+        super().__init__(message)
+        self.status, self.challenge = cause.status, cause.challenge
+
+
 def request_text(url: str, *, accept: str = "text/html,application/xhtml+xml", max_bytes: int = MAX_RESPONSE) -> str:
     """Bounded, fail-closed text GET for published standards (sitemaps, schema.org pages).
 

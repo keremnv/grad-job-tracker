@@ -2,6 +2,13 @@
 
 Capability releases, application packages and deployments have separate identifiers. See the [versioned roadmap](docs/ontology/releases/README.md) and [deployment register](docs/ontology/releases/DEPLOYMENTS.md).
 
+## Unreleased · planned for application 1.1.1
+
+- Record why a collection failed: rate limited, challenged, refused, not found, server error, timed out, network error or invalid response. Report the counts in the operational log.
+- After a rate limit or a bot challenge, make no further request to that host in the same scan. A refusal stops only that board on a shared provider, or the whole tenant on Workday. Record the skipped boards as `not_asked`.
+- Stop reading a Workday site once too many job pages are unavailable, instead of asking for every remaining page.
+- Mark the Research connection unhealthy when its tunnel key is rejected as expired or invalidated.
+
 ## Unreleased · application 1.1.0 · Ontology v0.1 candidate
 
 - Prepare opt-in HTTP receipt capture for one monitored Greenhouse source in the existing scan. Report per-source request attempts and captured bytes.

@@ -149,7 +149,10 @@ def _constant(_):
 
 def parse(response):
     if not response.complete or response.status != 200 or response.body is None:
-        raise CaptureError('unusable_http_response')
+        error = CaptureError('unusable_http_response')
+        # Keep the status or our own transport code, so the run can record why it failed.
+        error.status, error.transport = response.status, response.reason
+        raise error
     coding = (single(response.metadata, 'content-encoding') or 'identity').strip().lower()
     # Identity is also the decoded byte budget. Compressed unsolicited bodies
     # are retained verbatim but not interpreted; no decompression bomb risk.

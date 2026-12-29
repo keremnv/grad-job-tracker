@@ -2,6 +2,7 @@
 from collections import Counter
 from copy import deepcopy
 from datetime import datetime,timezone
+from email.message import Message
 from hashlib import sha256
 import json
 import os
@@ -11,6 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 from uuid import uuid4
 
 try:
@@ -243,6 +245,30 @@ class OperationalTests(unittest.TestCase):
         self.assertEqual(result['status'],'superseded')
         with self.target.connect('jobwatch_owner') as conn:
             self.assertIsNone(endpoints.inspect_source(conn,self.sid)['source']['endpoint_checked_at'])
+
+    def test_a_refusal_is_explained_and_the_same_host_is_not_asked_again(self):
+        self.activate();self.activate(self.lever,[])
+        with self.target.connect() as conn,conn.transaction():
+            actor(conn)
+            columns=[c['column_name'] for c in conn.execute("SELECT column_name FROM information_schema.columns WHERE table_schema='jobwatch' "
+                "AND table_name='sources' AND column_name NOT IN ('id','board','last_published_run_id')").fetchall()]
+            names=','.join(columns)
+            conn.execute(f"INSERT INTO jobwatch.sources(board,{names}) SELECT 'second',{names} FROM jobwatch.sources WHERE id=%s",(self.sid,))
+        asked=[]
+        def get(url):
+            asked.append(url)
+            if 'greenhouse' in url:raise HTTPError(url,429,'never-expose-this',Message(),None)
+            return []
+        result=collect_monitored(self.collector,get_json=get,pause=lambda _:None)
+        self.assertEqual(len([u for u in asked if 'greenhouse' in u]),1)
+        self.assertEqual(result['failure_reasons'],{'rate_limited':1,'not_asked':1})
+        self.assertEqual(result['counts'],{'failed':2,'published':1})  # another host is still collected
+        self.assertNotIn('never-expose-this',json.dumps(primitive(result)))
+        self.assertIn('| rate_limited |',actions_summary(result).replace('\\',''))
+        with self.target.connect() as conn:
+            errors=[r['error'] for r in conn.execute("SELECT error FROM jobwatch.collection_runs WHERE status='failed' ORDER BY run_order").fetchall()]
+            self.assertEqual(errors,['collection_failed:rate_limited','collection_failed:not_asked'])
+            self.assertEqual({r['error'] for r in research.health(conn) if r['provider']=='greenhouse'},set(errors))
 
     def test_multiple_sources_partial_failure_and_empty_feed_publish_independently(self):
         self.activate();self.activate(self.lever,[])
