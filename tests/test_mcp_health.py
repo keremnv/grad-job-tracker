@@ -35,6 +35,22 @@ class McpHealthEvaluateTests(unittest.TestCase):
     def test_inactive_is_unhealthy(self):
         self.assertEqual(self.health.evaluate(True, 'failed', 5, 5)['mcp_healthy'], 0)
 
+    def test_tunnel_auth_failure_is_unhealthy(self):
+        self.assertEqual(self.health.evaluate(True, 'active', 5, 5, tunnel_ok=False)['mcp_healthy'], 0)
+
+    def test_tunnel_unchecked_does_not_block_native_health(self):
+        self.assertEqual(self.health.evaluate(True, 'active', 5, 5, tunnel_ok=None)['mcp_healthy'], 1)
+        self.assertEqual(self.health.evaluate(True, 'active', 5, 5, tunnel_ok=True)['mcp_healthy'], 1)
+
+    def test_tunnel_auth_failed_matches_only_credential_rejection(self):
+        expired = 'poll failed; backing off error_code":"expired_secret_key"'
+        invalidated = 'poll failed; backing off error_code":"token_invalidated"'
+        startup = 'retrying MCP startup probe dial unix mcp.sock: no such file'
+        self.assertTrue(self.health.tunnel_auth_failed(expired))
+        self.assertTrue(self.health.tunnel_auth_failed(invalidated))
+        self.assertFalse(self.health.tunnel_auth_failed(startup))
+        self.assertFalse(self.health.tunnel_auth_failed(''))
+
 
 class McpAlarmPolicyTests(unittest.TestCase):
     PROJECT = '000000000000'
