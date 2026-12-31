@@ -18,7 +18,7 @@ Some labels were used twice. Old documents keep their old labels. New work gets 
 | **Architecture v0.1** | The December design document |
 | **Ontology model 0.1, 0.2 … 0.6** | Versions of the domain model file. The release uses 0.6 |
 | **Ontology release 0.1.0** | What users first get from it |
-| **Application 1.0.0, 1.1.0** | Versions of the whole program |
+| **Application 1.0.0, 1.1.0, 1.1.1** | Versions of the whole program |
 | **0015, 0024** | Database versions |
 
 | Term | Meaning |

@@ -6,11 +6,13 @@ Graduate Job Watch collects public job adverts and keeps the evidence behind the
 
 ## Live now
 
-Application 1.1.0 with ontology release 0.1.0, commit `83566aa`, database version 0024. Deployed 30 December 2026.
+Application 1.1.1 with ontology release 0.1.0, commit `d89b0c7`, database version 0024. Deployed 31 December 2026.
 
-- Daily collection from 57 monitored boards. Three Lloyds boards have been paused since 28 December because they failed repeatedly.
+- Daily collection from 65 monitored boards. Eight were added on 31 December and are first collected on 1 January.
+- Three Lloyds boards have been paused since 28 December because they failed repeatedly.
 - Original parsed records, version history, screening with reasons, search, application tracking, calendar, and agent access.
 - Backups twice a day.
+- Recorded reasons for failed collections. An email on a board's third failed day in a row, or at once when at least half the boards fail.
 - Right-to-work reading for one Greenhouse board, with the exact wording. Switched on 30 December. First readings on 31 December: four adverts, all correct against their stored wording.
 
 ## Installed but off
@@ -23,7 +25,6 @@ Gates: [acceptance checklist](ontology/releases/v0.1/ACCEPTANCE.md). Deployed ve
 
 1. The first readings are checked. Decide on agent access to them, the new alarm, sponsorship and evening collection.
 2. Check the expiry date of the current agent-connection key.
-3. Agree a deployment time for 1.1.1 with eight more boards ([roadmap](ROADMAP.md)).
 
 ## Rules that have held
 

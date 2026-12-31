@@ -8,7 +8,7 @@ The first operational release should let a researcher ask what an advert says ab
 
 ## Version and status
 
-**Graduate Job Watch v1.0.0** is the existing application release. Its tag points to `9d24af4`. Keep package versions monotonic. The reviewed development candidate uses **1.1.0** for the first compatible feature release. The recorded deployment remains 1.0.0. Record the exact Git SHA for every build.
+**Graduate Job Watch v1.0.0** is the existing application release. Its tag points to `9d24af4`. Keep package versions monotonic. **1.1.0** was the first compatible feature release and **1.1.1** is deployed now ([register](DEPLOYMENTS.md)). Record the exact Git SHA for every build.
 
 **Ontology v0.1.0** names the first operational capability set. Use `ontology-v0.1.0` as a separate release tag when the acceptance checklist passes. The [Ossie model](../v0.2/README.md), its subsequent refinements, the PostgreSQL migration ledger and transformation revisions each have their own identifiers. The package uses Ossie v0.6 condition semantics and schema 0024. Do not renumber existing migrations or reinterpret old records to align these labels.
 
