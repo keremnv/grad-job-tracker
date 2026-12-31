@@ -1,15 +1,15 @@
 # Roadmap
 
-30 December 2026. Work from the top. Exit evidence for each release is in the [release record](ontology/releases/README.md).
+31 December 2026. Work from the top. Exit evidence for each release is in the [release record](ontology/releases/README.md).
 
 ## Now: application 1.1.0 and ontology release 0.1.0
 
 1. Done 29 December: both release archives from `83566aa` built and verified. Their code is identical to the pair that passed the ARM64 installation.
 2. Done 30 December, 17:20–17:26 UTC: deployed with right to work on one board ([register](ontology/releases/DEPLOYMENTS.md)).
-3. Check the first readings after the 31 December collection. Restore the new database backup locally within days.
+3. Done 31 December: first readings checked, four adverts, all correct. Still to do: restore the new database backup locally within days.
 4. Separately approve each of these: the missing-run alarm, the Research agent's access, sponsorship, and an evening collection.
 
-Sponsorship needs three good daily runs of the Lloyds graduate board first. 29 and 30 December were good, so 31 December at the earliest.
+Sponsorship needs three good daily runs of the Lloyds graduate board first. Met on 29, 30 and 31 December. It now needs the owner's approval.
 
 ## Open faults
 

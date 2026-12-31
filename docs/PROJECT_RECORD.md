@@ -1,6 +1,6 @@
 # Project record
 
-30 December 2026 · Start here. Read [decisions](DECISIONS.md) for why, the [roadmap](ROADMAP.md) for what comes next and [names](NAMES.md) when a label is unclear.
+31 December 2026 · Start here. Read [decisions](DECISIONS.md) for why, the [roadmap](ROADMAP.md) for what comes next and [names](NAMES.md) when a label is unclear.
 
 Graduate Job Watch collects public job adverts and keeps the evidence behind them, so that AI agents and people can ask about graduate roles and check the answers. The system finds, preserves and structures information. The agent using it does the reasoning.
 
@@ -11,7 +11,7 @@ Application 1.1.0 with ontology release 0.1.0, commit `83566aa`, database versio
 - Daily collection from 57 monitored boards. Three Lloyds boards have been paused since 28 December because they failed repeatedly.
 - Original parsed records, version history, screening with reasons, search, application tracking, calendar, and agent access.
 - Backups twice a day.
-- Right-to-work reading for one Greenhouse board, with the exact wording. Switched on 30 December. The first real readings are due after the 31 December collection, so results are not yet confirmed.
+- Right-to-work reading for one Greenhouse board, with the exact wording. Switched on 30 December. First readings on 31 December: four adverts, all correct against their stored wording.
 
 ## Installed but off
 
@@ -21,7 +21,7 @@ Gates: [acceptance checklist](ontology/releases/v0.1/ACCEPTANCE.md). Deployed ve
 
 ## Waiting on the owner
 
-1. After the first readings are checked: decide on agent access to them, the new alarm, sponsorship and evening collection.
+1. The first readings are checked. Decide on agent access to them, the new alarm, sponsorship and evening collection.
 2. Check the expiry date of the current agent-connection key.
 3. Agree the order of improvements after 1.1.0.
 
