@@ -270,6 +270,34 @@ class OperationalTests(unittest.TestCase):
             self.assertEqual(errors,['collection_failed:rate_limited','collection_failed:not_asked'])
             self.assertEqual({r['error'] for r in research.health(conn) if r['provider']=='greenhouse'},set(errors))
 
+    def test_one_board_alerts_on_its_third_failed_day_not_its_first(self):
+        self.activate();self.activate(self.lever,[])
+        with self.target.connect() as conn,conn.transaction():  # a third board, so one failure is a minority
+            actor(conn)
+            names=','.join(c['column_name'] for c in conn.execute("SELECT column_name FROM information_schema.columns WHERE table_schema='jobwatch' "
+                "AND table_name='sources' AND column_name NOT IN ('id','board','last_published_run_id')").fetchall())
+            conn.execute(f"INSERT INTO jobwatch.sources(board,{names}) SELECT 'second',{names} FROM jobwatch.sources WHERE id=%s",(self.sid,))
+        down=True
+        def get(url):
+            if 'lever' in url:
+                if down:raise TimeoutError('late')
+                return []
+            return {'jobs':[],'meta':{'total':0}}
+        def scan():
+            result=collect_monitored(self.collector,get_json=get,pause=lambda _:None)
+            return result['exit_code'],next(r.get('failed_days') for r in result['sources'] if r['source_id']==self.lever)
+        def yesterday():
+            with self.target.connect() as conn,conn.transaction():
+                actor(conn)
+                conn.execute("UPDATE jobwatch.collection_runs SET started_at=started_at-interval '1 day',fetched_at=fetched_at-interval '1 day',"
+                    "finished_at=finished_at-interval '1 day'")
+        self.assertEqual(scan(),(0,1));self.assertEqual(scan(),(0,1))  # the same day counts once
+        yesterday();self.assertEqual(scan(),(0,2))
+        yesterday();self.assertEqual(scan(),(1,3))
+        yesterday();self.assertEqual(scan(),(0,4))  # no daily repeat
+        down=False;self.assertEqual(scan(),(0,None))
+        down=True;self.assertEqual(scan(),(0,1))  # a success starts the count again
+
     def test_multiple_sources_partial_failure_and_empty_feed_publish_independently(self):
         self.activate();self.activate(self.lever,[])
         def get(url):

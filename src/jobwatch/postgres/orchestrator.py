@@ -9,6 +9,21 @@ from .failures import host, host_refused
 from .publisher import Collector,CollectionError
 
 
+def failed_days(conn, source_ids):
+    """UTC days with a failed scheduled collection since each board's last success. Validation runs do not count."""
+    rows = conn.execute("""SELECT r.source_id, count(DISTINCT (r.started_at AT TIME ZONE 'UTC')::date) AS days
+        FROM jobwatch.collection_runs r WHERE r.source_id = ANY(%s) AND r.mode='publish' AND r.status='failed'
+        AND r.run_order > coalesce((SELECT max(p.run_order) FROM jobwatch.collection_runs p
+            WHERE p.source_id=r.source_id AND p.mode='publish' AND p.status='published'), 0)
+        GROUP BY r.source_id""", (list(source_ids),)).fetchall()
+    return {r['source_id']: r['days'] for r in rows}
+
+
+def alert_due(days):
+    """Third failed day, then a weekly reminder. A daily alert for one known board would hide a new problem."""
+    return days % 7 == 3
+
+
 def collect_monitored(collector, *, get_json=None, pause=None, max_sources=1000,
                       capture_greenhouse=None, capture_transport=None):
     """Replace one monitored Greenhouse request with captured acquisition, never a second poll."""
@@ -88,8 +103,16 @@ def collect_monitored(collector, *, get_json=None, pause=None, max_sources=1000,
         outcomes.append(row)
     counts=dict(Counter(r['status'] for r in outcomes))
     published=counts.get('published',0)
+    # A nonzero exit code emails the owner. One bad day for one board is only logged.
+    unpublished=[r for r in outcomes if r['status']!='published']
     if counts.get('unknown') or (counts.get('failed') and not published):code=2
-    elif not sources or any(r['status']!='published' for r in outcomes):code=1
+    elif not sources or 2*len(unpublished)>=len(outcomes):code=1
+    elif unpublished:
+        try:
+            with collector._connection() as conn:days=failed_days(conn,[r['source_id'] for r in unpublished])
+            for row in unpublished:row['failed_days']=days.get(row['source_id'],0)
+            code=int(any(alert_due(r['failed_days']) for r in unpublished))
+        except Exception:code=1  # an unknown streak must not stay quiet
     else:code=0
     return {'schema':'jobwatch.postgres.scan/1','started_at':started,'finished_at':iso(datetime.now(timezone.utc)),
         'request_attempts': sum(r['request_attempts'] for r in outcomes)

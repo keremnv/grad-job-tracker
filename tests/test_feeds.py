@@ -54,6 +54,33 @@ class FeedTests(unittest.TestCase):
             collect_board({'company': 'Monzo', 'provider': 'greenhouse', 'board': 'monzo'}, lambda u: {})
 
 
+class ReviewedEmployerLinkTests(unittest.TestCase):
+    LINKS = {'squarepointcapital': 'https://www.squarepoint-capital.com/open-opportunities?id=17&gh_jid=17',
+             'mako': 'https://www.mako.com/opportunities/job-listing?gh_jid=17',
+             'wehrtyou': 'https://www.hudsonrivertrading.com/careers/job/?gh_jid=17'}
+
+    def collect(self, board, url, region='global'):
+        return collect_board({'company': 'Example', 'provider': 'greenhouse', 'board': board, 'region': region}, lambda _: {
+            'jobs': [{'id': 17, 'internal_job_id': 99, 'title': 'Graduate Engineer', 'absolute_url': url, 'location': {'name': 'London'},
+                      'content': 'Build systems'}], 'meta': {'total': 1}})[0]
+
+    def test_reviewed_links_keep_the_native_posting_identity(self):
+        for board, url in self.LINKS.items():
+            with self.subTest(board=board):
+                row = self.collect(board, url)
+                self.assertEqual((row.key, row.url), (f'greenhouse:{board}:17', url))
+
+    def test_other_hosts_boards_regions_and_ids_fail_closed(self):
+        for board, url in self.LINKS.items():
+            for bad in (url.replace('https:', 'http:'), url.replace('.com/', '.com.evil.example/'), url.replace('www.', 'x.'),
+                        url.replace('17', '18'), url + '&x=1', url + '#x', url.replace('gh_jid=17', 'gh_jid=18'),
+                        next(u for b, u in self.LINKS.items() if b != board)):
+                with self.subTest(board=board, url=bad), self.assertRaises(ValueError):
+                    self.collect(board, bad)
+            with self.assertRaises(ValueError):
+                self.collect(board, url, region='eu')
+
+
 class RiverlaneURLTests(unittest.TestCase):
     entry = {'company': 'Riverlane', 'provider': 'greenhouse', 'board': 'riverlane', 'region': 'eu'}
     url = 'https://www.riverlane.com/jobs?gh_jid=17'

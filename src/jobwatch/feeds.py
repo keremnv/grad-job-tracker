@@ -169,6 +169,16 @@ CUSTOM_GREENHOUSE_URLS: dict[tuple[str, str], re.Pattern[str]] = {
     ("ocadogroup", "eu"): re.compile(
         r"https://careers\.ocadogroup\.com/jobs/details\?gh_jid=([0-9]+)(?:&gh_jid=\1)?"
     ),
+    # Identity accepted by the owner on 31 December 2026.
+    ("squarepointcapital", "global"): re.compile(
+        r"https://www\.squarepoint-capital\.com/open-opportunities\?id=([0-9]+)&gh_jid=\1"
+    ),
+    ("mako", "global"): re.compile(
+        r"https://www\.mako\.com/opportunities/job-listing\?gh_jid=([0-9]+)"
+    ),
+    ("wehrtyou", "global"): re.compile(
+        r"https://www\.hudsonrivertrading\.com/careers/job/\?gh_jid=([0-9]+)"
+    ),
 }
 
 

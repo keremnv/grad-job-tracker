@@ -112,7 +112,7 @@ def run(operation, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=su
                 summary['failure_reasons'] = reasons
             summary['sources'] = [
                 {**{k: row.get(k) for k in ('source_id', 'status', 'vacancies', 'coverage')}, **_reason(row),
-                 **_numbers(row, ('request_attempts', 'captured_bytes'))}
+                 **_numbers(row, ('request_attempts', 'captured_bytes', 'failed_days'))}
                 for row in data.get('sources', [])[:1000]]
         except (ValueError, TypeError):
             summary['summary_available'] = False
