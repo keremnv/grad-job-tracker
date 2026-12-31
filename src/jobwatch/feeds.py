@@ -174,7 +174,10 @@ CUSTOM_GREENHOUSE_URLS: dict[tuple[str, str], re.Pattern[str]] = {
         r"https://www\.squarepoint-capital\.com/open-opportunities\?id=([0-9]+)&gh_jid=\1"
     ),
     ("mako", "global"): re.compile(
-        r"https://www\.mako\.com/opportunities/job-listing\?gh_jid=([0-9]+)"
+        r"https://www\.mako\.com/opportunities/job-listing/([0-9]+)\?gh_jid=\1"
+    ),
+    ("mthree", "global"): re.compile(
+        r"https://mthree\.com/careers/job/\?gh_jid=([0-9]+)"
     ),
     ("wehrtyou", "global"): re.compile(
         r"https://www\.hudsonrivertrading\.com/careers/job/\?gh_jid=([0-9]+)"

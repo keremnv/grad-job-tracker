@@ -56,7 +56,8 @@ class FeedTests(unittest.TestCase):
 
 class ReviewedEmployerLinkTests(unittest.TestCase):
     LINKS = {'squarepointcapital': 'https://www.squarepoint-capital.com/open-opportunities?id=17&gh_jid=17',
-             'mako': 'https://www.mako.com/opportunities/job-listing?gh_jid=17',
+             'mako': 'https://www.mako.com/opportunities/job-listing/17?gh_jid=17',
+             'mthree': 'https://mthree.com/careers/job/?gh_jid=17',
              'wehrtyou': 'https://www.hudsonrivertrading.com/careers/job/?gh_jid=17'}
 
     def collect(self, board, url, region='global'):
@@ -72,7 +73,7 @@ class ReviewedEmployerLinkTests(unittest.TestCase):
 
     def test_other_hosts_boards_regions_and_ids_fail_closed(self):
         for board, url in self.LINKS.items():
-            for bad in (url.replace('https:', 'http:'), url.replace('.com/', '.com.evil.example/'), url.replace('www.', 'x.'),
+            for bad in (url.replace('https:', 'http:'), url.replace('.com/', '.com.evil.example/'), url.replace('https://', 'https://x.'),
                         url.replace('17', '18'), url + '&x=1', url + '#x', url.replace('gh_jid=17', 'gh_jid=18'),
                         next(u for b, u in self.LINKS.items() if b != board)):
                 with self.subTest(board=board, url=bad), self.assertRaises(ValueError):
