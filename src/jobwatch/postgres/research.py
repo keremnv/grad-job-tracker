@@ -34,7 +34,7 @@ def health(conn):
     imported={r['source_id']:json.loads(r['details'].get('legacy_health_json','{}')) for r in conn.execute(
         "SELECT DISTINCT ON(source_id) source_id,details FROM jobwatch.collection_runs WHERE mode='import' ORDER BY source_id,run_order DESC")}
     for row in rows:
-        if row['error'] and not re.fullmatch(r'(collection_failed|publication_failed)(:[A-Z0-9]{5})?',row['error']):
+        if row['error'] and not re.fullmatch(r'(collection_failed|publication_failed)(:[A-Z0-9]{5}|:[a-z_]{1,32})?',row['error']):
             row['error']='error_details_omitted'
         old=imported.get(row['source_id'],{})
         row['legacy_last_attempt_at']=old.get('last_attempt')

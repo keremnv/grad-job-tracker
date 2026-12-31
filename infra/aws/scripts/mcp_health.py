@@ -21,10 +21,20 @@ SOCKET = '/run/jobwatch-agent-read/mcp.sock'
 STATE_NAME = 'state.json'
 
 
-def evaluate(probe_ok, active_state, restarts, previous_restarts):
-    """Pure health decision; previous_restarts=None means first observation."""
+def tunnel_auth_failed(journal_text):
+    """True only for OpenAI control-plane credential rejection in tunnel logs."""
+    return 'poll failed' in journal_text and (
+        'expired_secret_key' in journal_text or 'token_invalidated' in journal_text)
+
+
+def evaluate(probe_ok, active_state, restarts, previous_restarts, tunnel_ok=True):
+    """Pure health decision; previous_restarts=None means first observation.
+
+    tunnel_ok=False means recent tunnel credential rejection and is
+    unhealthy; True/None (healthy or unchecked) never blocks native health.
+    """
     delta = 0 if previous_restarts is None else max(0, restarts - previous_restarts)
-    healthy = bool(probe_ok) and active_state == 'active' and delta == 0
+    healthy = bool(probe_ok) and active_state == 'active' and delta == 0 and tunnel_ok is not False
     return {'mcp_healthy': int(healthy), 'restarts_delta': delta}
 
 
@@ -54,6 +64,27 @@ def service_facts():
         key, _, value = line.partition('=')
         facts[key] = value
     return facts.get('ActiveState', 'unknown'), int(facts.get('NRestarts') or 0)
+
+
+def tunnel_recent_ok():
+    """Recent Research tunnel credential state: True, False, or None (unchecked).
+
+    Healthy polls are silent at warn level, so only a credential rejection
+    in the last 20 minutes proves failure. An unreadable journal (missing
+    systemd-journal membership) is unchecked, never a failure by itself.
+    """
+    try:
+        out = subprocess.run(
+            ['journalctl', '-u', 'jobwatch-tunnel@read.service',
+             '--since', '-20min', '--no-pager'],
+            capture_output=True, text=True, timeout=15)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if out.returncode != 0 or 'insufficient permissions' in (out.stderr or ''):
+        return None
+    if 'No journal files were opened' in (out.stdout or '') + (out.stderr or ''):
+        return None
+    return not tunnel_auth_failed(out.stdout or '')
 
 
 def load_previous(path):
@@ -91,7 +122,7 @@ def main(argv=None):
     parser.add_argument('--config', type=Path, default=Path('/etc/jobwatch/aws.json'))
     args = parser.parse_args(argv)
     summary = {'operation': 'mcp_health', 'mcp_healthy': 0, 'probe_ok': 0,
-               'restarts': 0, 'restarts_delta': 0}
+               'restarts': 0, 'restarts_delta': 0, 'tunnel_ok': -1}
     try:
         state_path = args.state_dir / STATE_NAME
         previous = load_previous(state_path)
@@ -100,8 +131,10 @@ def main(argv=None):
             probe_ok = asyncio.run(probe(args.socket))
         except Exception:
             probe_ok = False  # Sanitised: availability failure, no detail logged.
-        summary.update(evaluate(probe_ok, active_state, restarts, previous),
-                       probe_ok=int(probe_ok), restarts=restarts)
+        tunnel_ok = tunnel_recent_ok()
+        summary.update(evaluate(probe_ok, active_state, restarts, previous, tunnel_ok),
+                       probe_ok=int(probe_ok), restarts=restarts,
+                       tunnel_ok=-1 if tunnel_ok is None else int(tunnel_ok))
         save_state(state_path, restarts)
         delivered = publish(summary, json.loads(args.config.read_text()))
         return 0 if delivered and summary['mcp_healthy'] else 2

@@ -93,6 +93,7 @@ class AcquisitionTests(DatabaseTest):
             with self.assertRaises(CollectionError) as caught:
                 self.client.collect_source_captured(self.source,transport=self.transport(response))
             self.assertEqual(caught.exception.outcome,'failed')
+            self.assertEqual(caught.exception.reason,'rate_limited' if response.status_code==429 else 'invalid_response')
         self.captured(self.response([],total=False))
         self.assertEqual(self.scalar('SELECT status FROM jobwatch.postings'),'listed')
         self.assertEqual(self.scalar("SELECT count(*) FROM jobwatch.listing_observations WHERE outcome='inadequate_coverage'"),4)

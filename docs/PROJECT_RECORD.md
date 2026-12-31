@@ -23,7 +23,7 @@ Gates: [acceptance checklist](ontology/releases/v0.1/ACCEPTANCE.md). Deployed ve
 
 1. The first readings are checked. Decide on agent access to them, the new alarm, sponsorship and evening collection.
 2. Check the expiry date of the current agent-connection key.
-3. Agree the order of improvements after 1.1.0.
+3. Agree a deployment time for 1.1.1 with eight more boards ([roadmap](ROADMAP.md)).
 
 ## Rules that have held
 

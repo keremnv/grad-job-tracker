@@ -73,6 +73,14 @@ class HTTPStatusError(Exception):
         self.challenge = challenge
 
 
+class FeedUnavailable(ValueError):
+    """A provider's status ended the whole collection. Keeps the status for classification only."""
+
+    def __init__(self, message: str, cause: HTTPStatusError):
+        super().__init__(message)
+        self.status, self.challenge = cause.status, cause.challenge
+
+
 def request_text(url: str, *, accept: str = "text/html,application/xhtml+xml", max_bytes: int = MAX_RESPONSE) -> str:
     """Bounded, fail-closed text GET for published standards (sitemaps, schema.org pages).
 
@@ -160,6 +168,19 @@ CUSTOM_GREENHOUSE_URLS: dict[tuple[str, str], re.Pattern[str]] = {
     ),
     ("ocadogroup", "eu"): re.compile(
         r"https://careers\.ocadogroup\.com/jobs/details\?gh_jid=([0-9]+)(?:&gh_jid=\1)?"
+    ),
+    # Identity accepted by the owner on 31 December 2026.
+    ("squarepointcapital", "global"): re.compile(
+        r"https://www\.squarepoint-capital\.com/open-opportunities\?id=([0-9]+)&gh_jid=\1"
+    ),
+    ("mako", "global"): re.compile(
+        r"https://www\.mako\.com/opportunities/job-listing/([0-9]+)\?gh_jid=\1"
+    ),
+    ("mthree", "global"): re.compile(
+        r"https://mthree\.com/careers/job/\?gh_jid=([0-9]+)"
+    ),
+    ("wehrtyou", "global"): re.compile(
+        r"https://www\.hudsonrivertrading\.com/careers/job/\?gh_jid=([0-9]+)"
     ),
 }
 

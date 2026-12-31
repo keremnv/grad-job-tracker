@@ -2,6 +2,15 @@
 
 Capability releases, application packages and deployments have separate identifiers. See the [versioned roadmap](docs/ontology/releases/README.md) and [deployment register](docs/ontology/releases/DEPLOYMENTS.md).
 
+## Unreleased · planned for application 1.1.1
+
+- Record why a collection failed: rate limited, challenged, refused, not found, server error, timed out, network error or invalid response. Report the counts in the operational log.
+- After a rate limit or a bot challenge, make no further request to that host in the same scan. A refusal stops only that board on a shared provider, or the whole tenant on Workday. Record the skipped boards as `not_asked`.
+- Email the owner on a board's third failed day in a row and weekly after that, not on its first bad day. Still email at once when at least half the boards fail or a result is unknown. Every failure stays in the log with its count of failed days.
+- Accept reviewed job links on Squarepoint's, mthree's, Mako's and Hudson River Trading's own sites. No board is added by this change.
+- Stop reading a Workday site once too many job pages are unavailable, instead of asking for every remaining page.
+- Mark the Research connection unhealthy when its tunnel key is rejected as expired or invalidated.
+
 ## Application v1.1.0 · Ontology v0.1 · 30 December 2026
 
 [Deployed](docs/ontology/releases/DEPLOYMENTS.md) with right-to-work reading on one Greenhouse board. The other options below remain off.

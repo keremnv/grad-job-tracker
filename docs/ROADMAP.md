@@ -16,14 +16,14 @@ Sponsorship needs three good daily runs of the Lloyds graduate board first. Met 
 | Fault | State | Next step |
 | --- | --- | --- |
 | Three Lloyds career sites fail repeatedly (main careers, undergraduate, higher apprentice) | Paused by the owner on 28 December. History kept. The automatic board limit is 57 instead of 60 while they are paused | Review the sites' limits and access terms in release 0.2.0, then resume or retire them and restore the limit |
-| The health check cannot see an expired agent-connection key | Happened on 26 November. The key was replaced the next day. The connection showed no rejections on 28 December. A tested fix was written but never committed | Merge the fix after 1.1.0 ships. Owner checks the current key's expiry date |
+| The health check cannot see an expired agent-connection key | Happened on 26 November. The key was replaced the next day. The connection showed no rejections on 28 December. A tested fix was recovered and is part of 1.1.1 | The fix is in 1.1.1. Owner checks the current key's expiry date |
 
 ## After 1.1.0
 
 Proposed order, 29 December. The owner wants to return to reading adverts later. The rest is not yet agreed.
 
-1. **Failures (1.1.1).** Built and tested on branch `feat/collection-failures`: store why a collection failed, stop asking a site that refuses us, and detect an expired connection key. Merge after 1.1.0 has settled. Still to design: alerts per employer, so one failing board does not hold the shared alarm open.
-2. **Coverage (0.2.0).** On 28 December, 79 checked boards were held back only by the 60-board limit. Raising it alone adds little: on 29 December only 3 of the 83 unlinked UK boards with a verified employer link had a priority advert, 3 adverts in all. Another 12 boards held 29 priority adverts but wait on an employer check, against 24 in all monitored boards. Start with those 12, then raise the limit in small steps while measuring memory, disk and requests. Then SuccessFactors.
+1. **Failures (1.1.1).** Built and tested. Records why a collection failed, stops asking a site that refuses us, and detects a rejected connection key. Emails the owner on a board's third failed day in a row, or at once when at least half the boards fail. Waiting for a deployment time.
+2. **Coverage (0.2.0).** The owner approved eight boards on 31 December: Squarepoint, Hudson River Trading, mthree, Mako, Winton, Mytos, GitLab and Harbor. Their links on employer sites, or their job numbers, were checked first. They held 19 of the 29 priority adverts on the 12 boards that were waiting. Add these eight by name with 1.1.1 and set the board limit to 65, so the automatic step cannot fill the places with other boards. Four boards stay out because no employer page points to them. Then raise the limit in small steps while measuring memory, disk and requests. Then SuccessFactors.
 3. **Reading adverts (0.3.0).** See below.
 4. **Matching (0.4.0).** Yearly intakes first, then the same job on two sites as suggestions only, then employer groups. It follows coverage because missing adverts cause false links ([results](ontology/m6/er/RESULTS.md)).
 5. **Does it help agents? (0.5.0)** Set aside with the designs below unless the owner reopens it.

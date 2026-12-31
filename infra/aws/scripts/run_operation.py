@@ -39,6 +39,11 @@ def _numbers(value, keys):
     return out
 
 
+def _reason(row):
+    value = row['error'].get('reason') if isinstance(row.get('error'), dict) else None
+    return {'reason': value} if isinstance(value, str) and CODE.fullmatch(value) else {}
+
+
 CAPACITY_KEYS = ('monitored_boards', 'max_monitored_boards', 'monitored_boards_utilisation_pct',
                  'listed_postings', 'max_total_listed_postings', 'listed_postings_utilisation_pct')
 
@@ -102,9 +107,12 @@ def run(operation, *, config_path=Path('/etc/jobwatch/aws.json'), run_command=su
                 value = data.get(field)
                 if isinstance(value, int) or (isinstance(value, dict) and all(isinstance(v, int) for v in value.values())):
                     summary[field] = value
+            reasons = _code_counts(data.get('failure_reasons'))
+            if reasons:
+                summary['failure_reasons'] = reasons
             summary['sources'] = [
-                {**{k: row.get(k) for k in ('source_id', 'status', 'vacancies', 'coverage')},
-                 **_numbers(row, ('request_attempts', 'captured_bytes'))}
+                {**{k: row.get(k) for k in ('source_id', 'status', 'vacancies', 'coverage')}, **_reason(row),
+                 **_numbers(row, ('request_attempts', 'captured_bytes', 'failed_days'))}
                 for row in data.get('sources', [])[:1000]]
         except (ValueError, TypeError):
             summary['summary_available'] = False
