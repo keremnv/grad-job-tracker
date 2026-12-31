@@ -146,6 +146,23 @@ class DeploymentTests(unittest.TestCase):
             self.assertNotIn('private-secret',rendered);self.assertNotIn('private-note',rendered)
             self.assertEqual(json.loads(output.getvalue())['positive_only'],1)
 
+    def test_summary_reports_failure_codes_and_never_other_error_text(self):
+        with TemporaryDirectory() as d:
+            config = Path(d) / 'aws.json'
+            config.write_text(json.dumps({'region': 'eu-north-1', 'log_group': 'test', 'log_stream': 'operations'}))
+            rows = [{'source_id': 1, 'status': 'failed', 'error': {'code': 'x', 'reason': 'rate_limited'}},
+                    {'source_id': 2, 'status': 'failed', 'error': {'reason': 'Private text'}},
+                    {'source_id': 3, 'status': 'failed', 'error': 'Private text'}]
+            data = json.dumps({'sources': rows, 'failure_reasons': {'rate_limited': 1, 'Private text': 2}})
+            output = io.StringIO()
+            with redirect_stdout(output):
+                run_operation.run('collect', config_path=config,
+                                  run_command=lambda *a, **k: SimpleNamespace(returncode=1, stdout=data))
+            summary = json.loads(output.getvalue())
+            self.assertEqual(summary['failure_reasons'], {'rate_limited': 1})
+            self.assertEqual([r.get('reason') for r in summary['sources']], ['rate_limited', None, None])
+            self.assertNotIn('Private', output.getvalue())
+
     def test_candidate_only_captures_the_explicit_source_and_reports_numeric_budget(self):
         with TemporaryDirectory() as d:
             config = Path(d) / 'aws.json'

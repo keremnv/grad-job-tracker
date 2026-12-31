@@ -21,7 +21,9 @@ The rehearsal needs the checked-out history, local PostgreSQL 17.11 with pgvecto
 
 ## Window and recovery checkpoints
 
-**Proposed window: Wednesday 30 December 2026, 07:00–08:30 UTC.** It needs final owner approval. It starts after the 06:15 collection, any retries and the old 05:30 report, and ends three hours before the 11:30 discovery probe. The midnight backup falls outside the six-hour limit of three backup starts, which leaves two manual backups and one retry. If all three are used, clear the start limit with `systemctl reset-failed jobwatch-backup.service` before the noon backup. Noon is then the first scheduled backup on the new schema. The next collection, on 31 December, is the first pilot run.
+**Completed 30 December 2026, 17:20–17:26 UTC** ([register](../DEPLOYMENTS.md)). The plan below was written for an earlier window that day.
+
+**Original proposed window: Wednesday 30 December 2026, 07:00–08:30 UTC.** It starts after the 06:15 collection, any retries and the old 05:30 report, and ends three hours before the 11:30 discovery probe. The midnight backup falls outside the six-hour limit of three backup starts, which leaves two manual backups and one retry. If all three are used, clear the start limit with `systemctl reset-failed jobwatch-backup.service` before the noon backup. Noon is then the first scheduled backup on the new schema. The next collection, on 31 December, is the first pilot run.
 
 Plan **30–60 minutes** of service interruption and reserve **90 minutes** including contingency. The dated archive took 165.4 seconds locally. The 28 December backup took 145 seconds. Those figures exclude live transfer, draining, ARM64 installation and health checks. Rebudget from the fresh rehearsal and stop if the remaining window cannot accommodate recovery.
 

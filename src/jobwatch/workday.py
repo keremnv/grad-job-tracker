@@ -43,7 +43,7 @@ from typing import NamedTuple
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
-from .feeds import HTTPStatusError, Posting, _identity, _meta, _text, public_url
+from .feeds import FeedUnavailable, HTTPStatusError, Posting, _identity, _meta, _text, public_url
 
 REQUEST_VERSION = 'workday:sitemap-jsonld-dataset-leads-v2'
 MAX_DATASET_LEADS = 50
@@ -314,8 +314,8 @@ def collect_workday(entry: dict, *, get_text, pause=time.sleep, stats: dict | No
         sitemap = get_text(site.sitemap_url, accept='application/xml,text/xml;q=0.9', max_bytes=MAX_SITEMAP_BYTES)
     except HTTPStatusError as exc:
         if exc.challenge:
-            raise ValueError('Workday site served a bot challenge; not circumvented, collection refused') from None
-        raise ValueError(f'Workday sitemap unavailable (HTTP {exc.status})') from None
+            raise FeedUnavailable('Workday site served a bot challenge; not circumvented, collection refused', exc) from None
+        raise FeedUnavailable(f'Workday sitemap unavailable (HTTP {exc.status})', exc) from None
     jobs, non_job = parse_sitemap(sitemap, site)
     sitemap_count = len(jobs)
     supplemental = {pid: (url, rid) for pid, (url, rid) in leads.items() if pid not in jobs}
@@ -325,6 +325,7 @@ def collect_workday(entry: dict, *, get_text, pause=time.sleep, stats: dict | No
     postings: list[Posting] = []
     counts = Counter()
     missing_fields = Counter()
+    tolerated = max(UNAVAILABLE_TOLERANCE_MIN, int(sitemap_count * UNAVAILABLE_TOLERANCE_FRACTION))
     for index, (posting_id, url) in enumerate(sorted(jobs.items())):
         if index and detail_pause:
             pause(detail_pause)
@@ -332,11 +333,14 @@ def collect_workday(entry: dict, *, get_text, pause=time.sleep, stats: dict | No
             page = get_text(url, accept='text/html,application/xhtml+xml', max_bytes=MAX_PAGE_BYTES)
         except HTTPStatusError as exc:
             if exc.challenge:
-                raise ValueError('Workday site served a bot challenge; not circumvented, collection refused') from None
+                raise FeedUnavailable('Workday site served a bot challenge; not circumvented, collection refused', exc) from None
             if exc.status == 429:
-                raise ValueError('Workday rate limited job-page retrieval (HTTP 429)') from None
+                raise FeedUnavailable('Workday rate limited job-page retrieval (HTTP 429)', exc) from None
             counts['gone_since_enumeration' if exc.status in (404, 410) else
                    'lead_failed' if posting_id in supplemental else 'unavailable'] += 1
+            if counts['unavailable'] > tolerated:
+                # The result is already decided, so do not ask for the remaining pages.
+                raise FeedUnavailable('too many unavailable Workday job pages; refusing partial publication', exc) from None
             continue
         except (ValueError, OSError):
             counts['lead_failed' if posting_id in supplemental else 'unavailable'] += 1
@@ -364,8 +368,7 @@ def collect_workday(entry: dict, *, get_text, pause=time.sleep, stats: dict | No
         postings.append(posting)
         if posting_id in supplemental:
             counts['supplemental_positive'] += 1
-    failed = counts['unavailable'] + counts['malformed']
-    if failed > max(UNAVAILABLE_TOLERANCE_MIN, int(sitemap_count * UNAVAILABLE_TOLERANCE_FRACTION)):
+    if counts['unavailable'] + counts['malformed'] > tolerated:
         raise ValueError('too many unavailable or malformed Workday job pages; refusing partial publication')
     if stats is not None:
         stats['source_records'] = len(postings) + counts['no_job_posting']

@@ -6,7 +6,7 @@ Wants=network-online.target
 Type=oneshot
 User=jobwatch-agent-read
 Group=jobwatch-agent-read
-SupplementaryGroups=jobwatch-db
+SupplementaryGroups=jobwatch-db systemd-journal
 Environment=PYTHONDONTWRITEBYTECODE=1
 ExecStart=/opt/jobwatch-agent-runtime/bin/python /opt/jobwatch/current/infra/aws/scripts/mcp_health.py
 TimeoutStartSec=2min

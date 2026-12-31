@@ -38,6 +38,10 @@ from jobwatch.postgres.connection import connect
 from jobwatch.postgres.migrate import migrate
 from support import DatabaseTest, actor
 
+# Relative to today: a fixed date drops out of the 30-day calendar window and fails the suite.
+DEADLINE = datetime.now(timezone.utc).date() + timedelta(days=30)
+CLOSING = f'{DEADLINE.day} {DEADLINE:%B %Y}'
+
 ROOT = Path(__file__).resolve().parents[2]
 ROLES_SQL = ROOT / "sql/postgresql/agent_evidence_roles.sql"
 
@@ -408,7 +412,7 @@ class HardenedAgentEvidenceDirectSqlSecurityTests(DatabaseTest):
                     source_url="https://unrelated-grad-blog.co.uk/tips",
                     posting_key=pkey,
                     claim_summary="Blog mentions closing date",
-                    observed_wording="Applications close 29 November 2026.",
+                    observed_wording=f"Applications close {CLOSING}.",
                 ))
                 # 6b. Observation pointing to official employer careers page for `greenhouse:acmeuk:42`
                 obs_official = ingestor.record_observation(ev_conn, ObservationSubmission(
@@ -418,7 +422,7 @@ class HardenedAgentEvidenceDirectSqlSecurityTests(DatabaseTest):
                     source_url="https://acme.co.uk/careers/grad-ml",
                     posting_key=pkey,
                     claim_summary="Official careers page closing date",
-                    observed_wording="Applications close 29 November 2026.",
+                    observed_wording=f"Applications close {CLOSING}.",
                 ))
                 # 6c. Uncorroborated second agent vacancy (must stay unscreened on admit_corroborated_vacancies!)
                 vac_uncorrob = ingestor.record_new_vacancy(
@@ -466,7 +470,7 @@ class HardenedAgentEvidenceDirectSqlSecurityTests(DatabaseTest):
                 c_unrel = corroborate_observation(
                     cor_conn, obs_unrelated["observation_id"],
                     fetcher=lambda u, budget=None: SafeFetchResult(
-                        200, b"<html><body>Random grad blog: Applications close 29 November 2026.</body></html>",
+                        200, f"<html><body>Random grad blog: Applications close {CLOSING}.</body></html>".encode(),
                         u, "93.184.216.34", False, 0,
                     ),
                 )
@@ -491,7 +495,7 @@ class HardenedAgentEvidenceDirectSqlSecurityTests(DatabaseTest):
                     cor_conn, obs_official["observation_id"],
                     fetcher=lambda u, budget=None: SafeFetchResult(
                         200,
-                        b"<html><body><h1>Acme UK - Graduate Machine Learning Engineer</h1><p>Applications close 29 November 2026.</p></body></html>",
+                        f"<html><body><h1>Acme UK - Graduate Machine Learning Engineer</h1><p>Applications close {CLOSING}.</p></body></html>".encode(),
                         u, "93.184.216.34", False, 0,
                     ),
                 )
@@ -528,7 +532,7 @@ class HardenedAgentEvidenceDirectSqlSecurityTests(DatabaseTest):
                 claims = own.execute("SELECT claim_id, provenance, value, superseded_by FROM jobwatch.posting_deadline_claims WHERE posting_key=%s", (pkey,)).fetchall()
                 self.assertEqual(len(claims), 1)
                 self.assertEqual(claims[0]["provenance"], "corroborated_agent_observation")
-                self.assertEqual(claims[0]["value"], "2026-11-29")
+                self.assertEqual(claims[0]["value"], DEADLINE.isoformat())
                 self.assertEqual(claims[0]["claim_id"], f"corroborated_agent:{c_bound['corroboration_id']}")
                 self.assertEqual(claims[0]["superseded_by"], [])
                 # 2. Zero writes to `verifications` or `calendar_selections`, and unselected posting stays `not_selected`!
@@ -544,7 +548,7 @@ class HardenedAgentEvidenceDirectSqlSecurityTests(DatabaseTest):
                 st_selected = calendar_selection.evaluate(own, explicit_policy, shared=False)
                 desc_sel = calendar_selection.describe(st_selected, pkey)
                 self.assertEqual(desc_sel["status"], "qualifies")
-                self.assertEqual(desc_sel["deadline"], "2026-11-29")
+                self.assertEqual(desc_sel["deadline"], DEADLINE.isoformat())
                 self.assertTrue(desc_sel["in_projection"])
                 # 4. Adding a contradicting owner verification (without superseding) exposes explicit conflict (NEVER silently overrides)!
                 with own.transaction():

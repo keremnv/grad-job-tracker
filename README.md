@@ -186,7 +186,7 @@ are live; see the [integration release](docs/archive/INTEGRATION_RELEASE.md).
 
 ## Status and roadmap
 
-**Ontology v0.1 is in qualification.** The recorded production application is v1.0.0. This development branch prepares application 1.1.0. The proposed first operational slice captures evidence for one existing Greenhouse board, processes new or changed screened adverts on that board and one Workday board, and lets the Research agent show the exact words behind sponsorship and employment-condition claims. Workday uses retained records with a separate evidence label. The development baseline reaches migration 0024. The last recorded production deployment is `a38b15e` at 0015, with daily collection. Twice-daily collection, the pilot and read grants need separate approval.
+**Application 1.1.0 with ontology v0.1 has been live since 30 December 2026** (`83566aa`, migration 0024). Collection runs daily. A small pilot captures evidence from one Greenhouse board and reads right-to-work statements with their exact words. Its first four readings, on 31 December, were correct. Agent access to the readings, sponsorship, the new alarm and twice-daily collection need separate approval.
 
 [Acceptance checklist](docs/ontology/releases/v0.1/ACCEPTANCE.md) · [Versioned roadmap](docs/ontology/releases/README.md) · [Deployment register](docs/ontology/releases/DEPLOYMENTS.md) · [Changelog](CHANGELOG.md)
 

@@ -8,6 +8,7 @@ from jobwatch import feeds
 from .collection import Processing, Run, fetch, prepare, replay_native, content, iso
 from .connection import DatabaseConfig, DatabaseError, connect
 from .evidence import encode_evidence
+from .failures import REASONS, classify
 from .material import COMPARISON_VERSION, compare, describe
 
 FIELDS = ('company', 'title', 'posting_url', 'location_text', 'country', 'countries', 'department', 'team',
@@ -16,8 +17,9 @@ SCREEN = ('verdict', 'family', 'codes', 'rules_version', 'input_sha256', 'basis'
 
 
 class CollectionError(RuntimeError):
-    def __init__(self, message, run_id=None, outcome='unknown', sqlstate=None):
+    def __init__(self, message, run_id=None, outcome='unknown', sqlstate=None, reason=None):
         super().__init__(message)
+        self.reason = reason
         self.run_id, self.outcome = run_id, outcome
         self.sqlstate = sqlstate
 
@@ -155,11 +157,13 @@ class Collector:
         acquisition.finish(conn, rid, status, observation)
         return status
 
-    def fail(self, registration, code='collection_failed', observation=None, *, sqlstate=None):
+    def fail(self, registration, code='collection_failed', observation=None, *, sqlstate=None, reason=None):
         # Code is an internal classification, not a driver/provider message or payload snippet.
         allowed = {'collection_failed', 'publication_failed', 'source_not_monitored'}
         if code not in allowed or (sqlstate is not None and (len(sqlstate) != 5 or not sqlstate.isascii() or not sqlstate.isalnum())):
             raise ValueError('Unknown failure code')
+        if reason is not None and (reason not in REASONS or code != 'collection_failed' or sqlstate is not None):
+            raise ValueError('Unknown failure reason')
         def finish():
             with self._connection() as conn, conn.transaction():
                 self._actor(conn)
@@ -168,7 +172,7 @@ class Collector:
                     raise CollectionError('Run already bound to a different validated payload', registration.id, row['status'])
                 if row['status'] != 'running':
                     return row['status']
-                return self._finish(conn, registration.id, 'failed', error=code + (':' + sqlstate if sqlstate else ''), observation=observation)
+                return self._finish(conn, registration.id, 'failed', error=':'.join(filter(None, (code, sqlstate, reason))), observation=observation)
         return self._retry(finish)
 
     def collect_source(self, source_id, *, get_json=feeds.request_json, pause=time.sleep, advance_from=None,
@@ -186,12 +190,13 @@ class Collector:
                 raise CollectionError('Source skip outcome unconfirmed', registration.id) from None
         try:
             observation = fetch(registration, self.processing, get_json=get_json, get_text=get_text, pause=pause)
-        except Exception:
+        except Exception as exc:
+            reason = classify(exc)
             try:
-                outcome = self.fail(registration)
+                outcome = self.fail(registration, reason=reason)
             except Exception:
                 outcome = 'unknown'
-            raise CollectionError('Collection failed; no observations were published', registration.id, outcome) from None
+            raise CollectionError('Collection failed; no observations were published', registration.id, outcome, reason=reason) from None
         return registration.id, self.publish(observation)
 
     def collect_source_captured(self, source_id, *, transport=None):
@@ -210,13 +215,19 @@ class Collector:
             return registration.id, self._retry(skip)
         try:
             observation = acquisition.collect(self, registration, transport=transport)
-        except Exception:
+        except Exception as exc:
+            reason = classify(exc)
             try:
-                outcome = self.fail(registration)
+                outcome = self.fail(registration, reason=reason)
             except Exception:
                 outcome = 'unknown'
-            raise CollectionError('Captured collection failed; no listing publication', registration.id, outcome) from None
+            raise CollectionError('Captured collection failed; no listing publication', registration.id, outcome, reason=reason) from None
         return registration.id, self.publish(observation)
+
+    def record_not_asked(self, source_id):
+        """Record a failed run without any request, after the same host refused earlier in the scan."""
+        registration = self.register(source_id)
+        return registration.id, self._retry(lambda: self.fail(registration, reason='not_asked'))
 
     def publish(self, observation):
         r = observation.run
