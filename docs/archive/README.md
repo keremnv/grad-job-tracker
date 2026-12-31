@@ -6,6 +6,7 @@ Newest first, by last change before archiving.
 
 ## December 2026
 
+- [Earlier README detail](README_DETAIL_20261231.md)
 - [Ontology programme — current implementation status and continuation](ONTOLOGY_IMPLEMENTATION_STATUS.md)
 - [Graduate Job Watch architecture decisions](ARCHITECTURE_DECISIONS.md)
 - [V1 scope and delivery roadmap](V1_SCOPE_AND_ROADMAP.md)
