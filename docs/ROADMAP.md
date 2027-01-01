@@ -7,7 +7,7 @@
 1. Done 29 December: both release archives from `83566aa` built and verified. Their code is identical to the pair that passed the ARM64 installation.
 2. Done 30 December, 17:20–17:26 UTC: deployed with right to work on one board ([register](ontology/releases/DEPLOYMENTS.md)).
 3. Done 31 December: first readings checked, four adverts, all correct. Still to do: restore the new database backup locally within days.
-4. Done 31 December, 14:33–14:35 UTC: 1.1.1 deployed with eight more boards. Still to do: check their first daily collection on 1 January.
+4. Done 31 December, 14:33–14:35 UTC: 1.1.1 deployed with eight more boards. Their first daily collection on 1 January published in full.
 5. Separately approve each of these: the missing-run alarm, the Research agent's access, sponsorship, and an evening collection.
 
 Sponsorship needs three good daily runs of the Lloyds graduate board first. Met on 29, 30 and 31 December. It now needs the owner's approval.
@@ -16,7 +16,6 @@ Sponsorship needs three good daily runs of the Lloyds graduate board first. Met 
 
 | Fault | State | Next step |
 | --- | --- | --- |
-| Three Lloyds career sites fail repeatedly (main careers, undergraduate, higher apprentice) | Paused by the owner on 28 December. History kept. The automatic board limit counts active boards only, so it leaves no places for them | Review the sites' limits and access terms in release 0.2.0, then resume or retire them. Raise the limit if they resume |
 | The health check cannot see an expired agent-connection key | Happened on 26 November. The key was replaced the next day. The connection showed no rejections on 28 December. Fixed in 1.1.1, live since 31 December | Owner checks the current key's expiry date |
 
 ## After 1.1.0
@@ -24,7 +23,7 @@ Sponsorship needs three good daily runs of the Lloyds graduate board first. Met 
 Proposed order, 29 December. The owner wants to return to reading adverts later. The rest is not yet agreed.
 
 1. **Failures (1.1.1).** Live since 31 December. Records why a collection failed, stops asking a site that refuses us, and detects a rejected connection key. Emails the owner on a board's third failed day in a row, or at once when at least half the boards fail.
-2. **Coverage (0.2.0).** The owner approved eight boards on 31 December: Squarepoint, Hudson River Trading, mthree, Mako, Winton, Mytos, GitLab and Harbor. Their links on employer sites, or their job numbers, were checked first. They held 19 of the 29 priority adverts on the 12 boards that were waiting. Added with 1.1.1 on 31 December. The board limit is 65, so the automatic step cannot add others. Four boards stay out because no employer page points to them. Next, raise the limit in small steps while measuring memory, disk and requests. Then SuccessFactors.
+2. **Coverage (0.2.0).** The owner approved eight boards on 31 December: Squarepoint, Hudson River Trading, mthree, Mako, Winton, Mytos, GitLab and Harbor. Their links on employer sites, or their job numbers, were checked first. They held 19 of the 29 priority adverts on the 12 boards that were waiting. Added with 1.1.1 on 31 December. All eight published on 1 January. The owner then raised the automatic limit from 65 to 150. 92 more boards qualify, holding 3 priority and 166 review adverts. Four boards stay out because no employer page points to them. Next, use the December [employer source research](https://github.com/keremnv/grad-job-tracker/tree/66a21390bbacd845e156e7dbfa58b13705920a1d/docs/employer_sources): it names 880 employers with UK graduate, intern or placement adverts, 202 of them on Greenhouse, Ashby, Lever or Workable and 160 on Workday. It was tested in a disposable database and is not live. On 1 January these sources gave a shortlist of 63 employers with graduate software, data, cyber, quant or engineering adverts. 51 use systems we can already collect. 25 of their boards were confirmed, ten of them went live the same day and three more qualify automatically. Ten are on Workday and wait for slower reading: reading five Workday sites at once made all ten refuse with a rate limit, so the limit appears to cover Workday as a whole. Databricks needs a reviewed link pattern. 12 use SuccessFactors: the reader is built and tested, not live.
 3. **Reading adverts (0.3.0).** See below.
 4. **Matching (0.4.0).** Yearly intakes first, then the same job on two sites as suggestions only, then employer groups. It follows coverage because missing adverts cause false links ([results](ontology/m6/er/RESULTS.md)).
 5. **Does it help agents? (0.5.0)** Set aside with the designs below unless the owner reopens it.

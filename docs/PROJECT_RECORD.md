@@ -8,8 +8,8 @@ Graduate Job Watch collects public job adverts and keeps the evidence behind the
 
 Application 1.1.1 with ontology release 0.1.0, commit `d89b0c7`, database version 0024. Deployed 31 December 2026.
 
-- Daily collection from 65 monitored boards. Eight were added on 31 December and are first collected on 1 January.
-- Three Lloyds boards have been paused since 28 December because they failed repeatedly.
+- Daily collection from 75 monitored boards. Eight were added on 31 December and ten on 1 January. Up to three more can join each day, to a limit of 150.
+- Lloyds is collected from its Graduate board only. The owner decided on 1 January to keep the other three paused for good.
 - Original parsed records, version history, screening with reasons, search, application tracking, calendar, and agent access.
 - Backups twice a day.
 - Recorded reasons for failed collections. An email on a board's third failed day in a row, or at once when at least half the boards fail.
