@@ -50,6 +50,8 @@ def host(source):
             return None  # collection itself reports the invalid board
     if provider == 'lever':
         return 'api.eu.lever.co' if source['region'] == 'eu' else 'api.lever.co'
+    if provider == 'successfactors':
+        return source['board']
     return HOSTS.get(provider)
 
 

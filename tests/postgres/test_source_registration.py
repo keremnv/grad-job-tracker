@@ -172,3 +172,40 @@ class SourceRegistrationTests(DatabaseTest):
         ob2=fetch(r2,get_json=lambda _: {'limit':50,'offset':0,'totalFound':0,'content':[]},pause=lambda _:None)
         self.assertEqual(collector.publish(ob2),'published')
         self.assertEqual(self.scalar('SELECT status FROM jobwatch.postings'),'listed')
+
+    def test_successfactors_check_activate_collect_and_no_daily_noise(self):
+        from jobwatch.postgres.endpoints import activate_source, check_endpoint
+        insert = """INSERT INTO jobwatch.sources(provider,board,region,employer_id,status,validation_url,
+            mapping_verified_at,mapping_verified_by,mapping_evidence)
+            VALUES ('successfactors',%s,%s,%s,'candidate','https://careers.example.com/',now(),'fixture','Fixture own domain') RETURNING id"""
+        with self.target.connect('jobwatch_owner') as conn:
+            for board, region in (('career5','global'), ('Careers.example.com','global'), ('127.0.0.1','global'), ('careers.example.com','eu')):
+                with self.assertRaises(psycopg.errors.CheckViolation), conn.transaction():
+                    actor(conn)
+                    conn.execute(insert,(board,region,self.employer))
+            with conn.transaction():
+                actor(conn)
+                sid=conn.execute(insert,('careers.example.com','global',self.employer)).fetchone()['id']
+        def feed(expires, text, numbers=(21,)):
+            items=''.join(f"""<item><title>Graduate Developer (Leeds, GB)</title><description>{text}</description>
+                <link>https://careers.example.com/job/Leeds-Graduate/{n}/</link><g:id>{n}</g:id>
+                <g:expiration_date>{expires}</g:expiration_date><g:location>Leeds, GB</g:location></item>""" for n in numbers)
+            xml='<rss xmlns:g="http://base.google.com/ns/1.0"><channel>'+items+'</channel></rss>'
+            return lambda url, **_: xml
+        collector=Collector(self.target.config('jobwatch_collector'),actor=ACTOR)
+        check=check_endpoint(collector,sid,get_text=feed('2027-01-31','Python'))
+        self.assertEqual(check['status'],'validated')
+        with self.target.connect('jobwatch_owner') as conn:
+            activate_source(conn,sid,check['run_id'],actor=ACTOR)
+        def publish(read):
+            observed=fetch(collector.register(sid),get_text=read)
+            self.assertFalse(observed.absence_safe)
+            self.assertEqual(collector.publish(observed),'published')
+        versions='SELECT count(*) FROM jobwatch.posting_versions'
+        publish(feed('2027-01-31','Python',(21,22)))
+        self.assertEqual(self.scalar(versions),2)
+        publish(feed('2027-02-01','Python',(21,22)))  # only the automatic expiry date moved
+        self.assertEqual(self.scalar(versions),2)
+        publish(feed('2027-02-02','Python and SQL'))  # one advert changed, the other is missing
+        self.assertEqual(self.scalar(versions),3)
+        self.assertEqual(self.scalar("SELECT count(*) FROM jobwatch.postings WHERE status='listed'"),2)

@@ -134,6 +134,10 @@ def material(provider, raw):
             take('releasedDate', 'summary.releasedDate')
         else:
             take('releasedDate', 'detail.releasedDate')
+    elif provider == 'successfactors':
+        for field in ('title', 'link', 'location', 'employer', 'job_function', 'salary'):
+            take(field)
+        take('description', 'description', words)
     elif provider == 'workday':
         # Sitemap and dataset-led routes are provenance, not posting material. Datasets may lower-case the site.
         from jobwatch.workday import comparable_job_url

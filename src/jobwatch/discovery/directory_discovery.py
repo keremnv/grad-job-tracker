@@ -813,6 +813,8 @@ def _hosted_board_url(provider: str, board: str, region: str) -> str:
         return parse_board(board).base_url
     if provider == "smartrecruiters":
         return f"https://careers.smartrecruiters.com/{board}"
+    if provider == "successfactors":
+        return f"https://{board}/"
     raise ValueError(f"unsupported provider: {provider!r}")
 
 

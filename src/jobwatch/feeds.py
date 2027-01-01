@@ -319,6 +319,9 @@ def collect_board(entry: dict, get_json=request_json, pause=time.sleep, stats: d
     if kind == "smartrecruiters":
         from .smartrecruiters import collect_smartrecruiters
         return collect_smartrecruiters(entry, get_json=get_json, pause=pause, stats=stats)
+    if kind == "successfactors":
+        from .successfactors import collect_successfactors
+        return collect_successfactors(entry, get_text=get_text or request_text, stats=stats)
     if kind == "greenhouse":
         data = _object(get_json(f"https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true"), "Greenhouse response")
         jobs = _list(data.get("jobs"), "Greenhouse jobs")
