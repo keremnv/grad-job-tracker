@@ -2,7 +2,7 @@
 
 Capability releases, application packages and deployments have separate identifiers. See the [versioned roadmap](docs/ontology/releases/README.md) and [deployment register](docs/ontology/releases/DEPLOYMENTS.md).
 
-## Unreleased · planned for application 1.2.0
+## Application v1.2.0 · not deployed yet
 
 - Collect SuccessFactors careers sites from their public job feed: one request per site, whole feed or nothing, up to 16 MB. Needs migration 0025. Checked against saved feeds from 11 UK employers. Missing adverts are never treated as closed.
 - Ignore the feed's expiry date. Every advert carried the request date plus 30 days, so it is not a deadline.
