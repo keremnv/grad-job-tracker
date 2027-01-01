@@ -4,12 +4,12 @@ Graduate Job Watch collects job adverts from employers' own job boards, keeps th
 
 **Built with:** Python, PostgreSQL 17, three MCP services for ChatGPT, AWS (EC2, S3), Terraform and systemd.
 
-**Live on 31 December 2026:** application 1.1.1 with ontology release 0.1.0.
+**Live on 1 January 2027:** application 1.2.0 with ontology release 0.1.0.
 
 | | |
 |---|---|
-| Boards collected every day (1 January 2027) | 75: Ashby 40, Greenhouse 22, Workable 7, Lever 4, SmartRecruiters 1, Workday 1 |
-| Adverts currently listed on them | About 3,300 |
+| Boards collected every day (1 January 2027) | 87: Ashby 40, Greenhouse 23, SuccessFactors 11, Workable 7, Lever 4, SmartRecruiters 1, Workday 1 |
+| Adverts currently listed on them | About 3,800, before the first collection of the 22 newest boards |
 | Boards known to discovery | 14,704, of which 9,727 have been checked at least once |
 
 ## How it works
@@ -28,7 +28,7 @@ flowchart LR
 ```
 
 1. **Discover.** Many employers run their careers page on a job-board service such as Greenhouse, Ashby or Lever. Each employer has its own board there with a public feed. A public list of those boards is refreshed weekly, and a small batch is checked three times a day for UK graduate roles. Matching adverts are kept as candidates, separate from the main records.
-2. **Monitor.** A board can join the daily collection automatically only if the employer's own website links to it, its feed passes a live check, and the board limit has room. The limit is 150, and at most three boards join a day.
+2. **Monitor.** A board can join the daily collection automatically only if the employer's own website links to it, its feed passes a live check, and the board limit has room. The limit is 150 boards or 12,000 listed adverts, and at most three boards join a day.
 3. **Collect.** Every monitored board is read once a day. An advert, its evidence and the board's health are saved together or not at all.
 4. **Keep history.** Changed adverts get a new version and the old one stays. Adverts that screening excludes stay searchable.
 5. **Ask.** ChatGPT or SQL reads the records. The agent does the reasoning; the system supplies evidence it can check.
