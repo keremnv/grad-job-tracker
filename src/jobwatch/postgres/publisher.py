@@ -239,7 +239,7 @@ class Collector:
                 or type(observation.request_count) is not int or observation.request_count < 1
                 or type(observation.absence_safe) is not bool
                 or not isinstance(observation.coverage, dict)
-                or (r.metadata['source']['provider'] in ('workday','smartrecruiters') and observation.absence_safe)
+                or (r.metadata['source']['provider'] in ('workday','smartrecruiters','successfactors') and observation.absence_safe)
                 or observation.source_records != len(observation.records) + observation.skipped
                 or len({x.key for x in observation.records}) != len(observation.records)
                 or list(observation.records) != sorted(observation.records, key=lambda x: x.key)):
@@ -319,7 +319,7 @@ class Collector:
                 return self._finish(conn, r.id, 'skipped', observation=observation)
             from . import acquisition
             captured = acquisition.enabled(r.metadata)
-            if (captured or src['provider'] in ('workday','smartrecruiters')) and any(src[k] != r.metadata['source'][k] for k in ('provider','board','region')):
+            if (captured or src['provider'] in ('workday','smartrecruiters','successfactors')) and any(src[k] != r.metadata['source'][k] for k in ('provider','board','region')):
                 return self._finish(conn, r.id, 'skipped', observation=observation)
             last = conn.execute('SELECT run_order,request_version,details FROM jobwatch.collection_runs WHERE id=%s', (src['last_published_run_id'],)).fetchone()
             expected = r.metadata.get('advance_from') or r.processing_revision

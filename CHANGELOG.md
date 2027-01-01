@@ -2,6 +2,13 @@
 
 Capability releases, application packages and deployments have separate identifiers. See the [versioned roadmap](docs/ontology/releases/README.md) and [deployment register](docs/ontology/releases/DEPLOYMENTS.md).
 
+## Application v1.2.0 · not deployed yet
+
+- Collect SuccessFactors careers sites from their public job feed: one request per site, whole feed or nothing, up to 16 MB. Needs migration 0025. Checked against saved feeds from 11 UK employers. Missing adverts are never treated as closed.
+- Ignore the feed's expiry date. Every advert carried the request date plus 30 days, so it is not a deadline.
+- Accept reviewed job links on Databricks' own site, and allow job feeds up to 16 MB. Its feed was 7.6 MB, close to the old 8 MiB limit.
+- Ask Workday for less. Workday boards are read last, 20 seconds apart, with 2 seconds between pages. After one rate limit, no other Workday board is asked that day. On sites with more than 40 jobs, open only pages whose address names an early-career role, 40 at most, and record how many were not read.
+
 ## Application v1.1.1 · 31 December 2026
 
 [Deployed](docs/ontology/releases/DEPLOYMENTS.md) without a database migration. Eight boards were added during the deployment.

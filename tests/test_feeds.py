@@ -55,7 +55,8 @@ class FeedTests(unittest.TestCase):
 
 
 class ReviewedEmployerLinkTests(unittest.TestCase):
-    LINKS = {'squarepointcapital': 'https://www.squarepoint-capital.com/open-opportunities?id=17&gh_jid=17',
+    LINKS = {'databricks': 'https://databricks.com/company/careers/open-positions/job?gh_jid=17',
+             'squarepointcapital': 'https://www.squarepoint-capital.com/open-opportunities?id=17&gh_jid=17',
              'mako': 'https://www.mako.com/opportunities/job-listing/17?gh_jid=17',
              'mthree': 'https://mthree.com/careers/job/?gh_jid=17',
              'wehrtyou': 'https://www.hudsonrivertrading.com/careers/job/?gh_jid=17'}

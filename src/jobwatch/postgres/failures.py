@@ -50,7 +50,14 @@ def host(source):
             return None  # collection itself reports the invalid board
     if provider == 'lever':
         return 'api.eu.lever.co' if source['region'] == 'eu' else 'api.lever.co'
+    if provider == 'successfactors':
+        return source['board']
     return HOSTS.get(provider)
+
+
+def provider_refused(provider, reason):
+    """Whether to stop asking every board of this provider. Workday may limit one client across its tenants."""
+    return provider == 'workday' and reason == 'rate_limited'
 
 
 def host_refused(provider, reason):

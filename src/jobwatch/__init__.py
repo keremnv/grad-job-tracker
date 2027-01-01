@@ -1,2 +1,2 @@
 """Public ATS vacancy watcher. No scraping and no application submission."""
-__version__ = "1.1.1"
+__version__ = "1.2.0"

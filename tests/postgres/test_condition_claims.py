@@ -137,7 +137,7 @@ class ConditionUpgradeTests(unittest.TestCase):
             self.assertIsNone(conn.execute("SELECT to_regclass('jobwatch.research_condition_state') AS view").fetchone()['view'])
             self.assertEqual(conn.execute("SELECT modality FROM jobwatch.condition_claims").fetchone()['modality'], 'required')
             conn.execute("UPDATE jobwatch.condition_claims SET kind='clearance'")
-            self.assertEqual(migrate(conn, plan), [plan[-1].filename])
+            self.assertEqual(migrate(conn, plan), [m.filename for m in plan[23:]])
             self.assertEqual(migrate(conn, plan), [])
             row = conn.execute("SELECT modality, availability, wording FROM jobwatch.condition_claims").fetchone()
             self.assertEqual(tuple(row.values()), ('required', None, 'Original wording'))

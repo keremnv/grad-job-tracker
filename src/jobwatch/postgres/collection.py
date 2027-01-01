@@ -7,7 +7,7 @@ import time
 from typing import Callable
 from uuid import UUID
 
-from jobwatch import feeds, filtering, workday, smartrecruiters
+from jobwatch import feeds, filtering, workday, smartrecruiters, successfactors
 from jobwatch.timing import deadline_evidence
 from .evidence import encode_evidence
 from .material import COMPARISON_VERSION
@@ -19,6 +19,7 @@ REQUESTS = {
     'workable': 'workable:widget-details-v1',
     'workday': workday.REQUEST_VERSION,
     'smartrecruiters': smartrecruiters.REQUEST_VERSION,
+    'successfactors': successfactors.REQUEST_VERSION,
 }
 NORMALIZER_VERSION = 'normalizer-v2'
 
@@ -152,6 +153,8 @@ def replay_native(entry, raw):
         return workday.workday_posting(entry, raw)
     if provider == 'smartrecruiters':
         return smartrecruiters.smartrecruiters_posting(entry, raw)
+    if provider == 'successfactors':
+        return successfactors.successfactors_posting(entry, raw)
     if provider == 'lever':
         response = [raw]
     elif provider == 'workable':
@@ -165,8 +168,8 @@ def replay_native(entry, raw):
     return rows[0]
 
 
-def _fetch_workday(entry, *, get_text, pause, clock):
-    """Positive-only Workday collection: absence is never inferred from a sitemap."""
+def _fetch_text(entry, *, get_text, pause, clock):
+    """Positive-only Workday and SuccessFactors collection: absence is never inferred."""
     receipts = []
     attempts = [0]
 
@@ -179,7 +182,7 @@ def _fetch_workday(entry, *, get_text, pause, clock):
     stats = {}
     postings = feeds.collect_board(entry, get_text=get, pause=pause, stats=stats)
     if not receipts:
-        raise ValueError('Workday collection has no successful response receipt')
+        raise ValueError('Collection has no successful response receipt')
     at = receipts[-1]
     iso(at)
     if len({p.key for p in postings}) != len(postings) or stats['source_records'] != len(postings) + stats['skipped_non_vacancies']:
@@ -190,8 +193,8 @@ def _fetch_workday(entry, *, get_text, pause, clock):
 def fetch_records(entry, *, get_json=feeds.request_json, get_text=feeds.request_text, pause=time.sleep,
                   clock=lambda: datetime.now(timezone.utc)):
     """Validate a feed and certify its coverage without screening or publishing it."""
-    if entry['provider'] == 'workday':
-        return _fetch_workday(entry, get_text=get_text, pause=pause, clock=clock)
+    if entry['provider'] in ('workday', 'successfactors'):
+        return _fetch_text(entry, get_text=get_text, pause=pause, clock=clock)
     responses = []
     receipts = []
 
