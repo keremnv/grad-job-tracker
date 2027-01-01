@@ -45,14 +45,19 @@ from xml.etree import ElementTree
 
 from .feeds import FeedUnavailable, HTTPStatusError, Posting, _identity, _meta, _text, public_url
 
-REQUEST_VERSION = 'workday:sitemap-jsonld-dataset-leads-v2'
+REQUEST_VERSION = 'workday:sitemap-jsonld-early-careers-v3'
 MAX_DATASET_LEADS = 50
 WORKDAY_BOARD = re.compile(r'([a-z0-9][a-z0-9-]{0,62})\.(wd[0-9]{1,3})\.([A-Za-z0-9][A-Za-z0-9_-]{0,127})')
 SITEMAP_KNOWN_CAP = 100
 MAX_SITEMAP_BYTES = 4 * 1024 * 1024
 MAX_PAGE_BYTES = 2 * 1024 * 1024
 MAX_JOBS = 1000
-DETAIL_PAUSE_S = 0.5
+DETAIL_PAUSE_S = 2.0
+# Ten different tenants answered HTTP 429 on 1 January 2027. The cause is not proven, but fewer requests is the
+# safe response, so a large site is not read in full.
+# Above MAX_PAGES jobs, only pages whose address names an early-career role are opened, up to the same bound.
+MAX_PAGES = 40
+EARLY_CAREER = re.compile(r'\b(?:graduates?|grads?|early[ -]careers?|entry[ -]level|junior|trainee)\b', re.I)
 # Positive-only tolerance: at most max(2, 10%) of enumerated job pages may be unavailable or
 # malformed before the whole collection fails (a systemic block must never look like a board).
 UNAVAILABLE_TOLERANCE_FRACTION = 0.10
@@ -295,11 +300,23 @@ def extra_fields(posting: Posting) -> dict:
     }}
 
 
+def pages_to_read(jobs: dict[str, str], leads=()) -> list[str]:
+    """Posting ids to open: every job on a small site, else early-career addresses and reviewed leads."""
+    if len(jobs) <= MAX_PAGES:
+        return sorted(jobs)
+    def title(url):
+        return re.sub(r'[-_]+', ' ', unquote(urlsplit(url).path.rstrip('/').split('/')[-1].rsplit('_', 1)[0]))
+    # Leads were chosen for their titles, so they come first when the bound applies.
+    return sorted(leads)[:MAX_PAGES] + [p for p in sorted(jobs) if p not in leads and EARLY_CAREER.search(title(jobs[p]))][
+        :max(0, MAX_PAGES - len(leads))]
+
+
 def collect_workday(entry: dict, *, get_text, pause=time.sleep, stats: dict | None = None,
                     detail_pause: float = DETAIL_PAUSE_S) -> list[Posting]:
     """Enumerate one career site's sitemap and read each job page's JobPosting.
 
     The sitemap is mandatory: any failure there fails the collection, and nothing is published.
+    On a large site only early-career pages are opened (see MAX_PAGES); the count left unread is recorded.
     Individual job pages are positive-only evidence. Pages that are gone, or carry no JobPosting,
     are skipped. Unavailable or malformed sitemap pages are tolerated up to a bound; failed dataset
     leads are only counted, so stale leads can neither fail nor loosen it. HTTP 429 always fails
@@ -325,8 +342,10 @@ def collect_workday(entry: dict, *, get_text, pause=time.sleep, stats: dict | No
     postings: list[Posting] = []
     counts = Counter()
     missing_fields = Counter()
-    tolerated = max(UNAVAILABLE_TOLERANCE_MIN, int(sitemap_count * UNAVAILABLE_TOLERANCE_FRACTION))
-    for index, (posting_id, url) in enumerate(sorted(jobs.items())):
+    wanted = pages_to_read(jobs, supplemental)
+    tolerated = max(UNAVAILABLE_TOLERANCE_MIN, int(len(set(wanted) - set(supplemental)) * UNAVAILABLE_TOLERANCE_FRACTION))
+    for index, posting_id in enumerate(wanted):
+        url = jobs[posting_id]
         if index and detail_pause:
             pause(detail_pause)
         try:
@@ -387,6 +406,11 @@ def collect_workday(entry: dict, *, get_text, pause=time.sleep, stats: dict | No
                 'known_cap': SITEMAP_KNOWN_CAP,
                 'status': 'at_known_cap_possibly_truncated' if sitemap_count >= SITEMAP_KNOWN_CAP else 'below_known_cap_unverified',
                 'independently_verified': False,
+            },
+            'job_pages': {
+                'selected': len(wanted),
+                'not_read': len(jobs) - len(wanted),
+                'rule': 'all' if len(jobs) <= MAX_PAGES else 'early_career_address',
             },
             'vacancy_evidence': {
                 'format': 'schema.org/JobPosting JSON-LD',

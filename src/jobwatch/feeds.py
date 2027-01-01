@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 BOARD = re.compile(r"^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$")
-MAX_RESPONSE = 8 * 1024 * 1024
+MAX_RESPONSE = 16 * 1024 * 1024  # Databricks alone sent 7.6 MB on 1 January 2027
 
 
 @dataclass(frozen=True)
@@ -54,7 +54,7 @@ def request_json(url: str):
         except HTTPException as exc:
             raise ValueError("incomplete HTTP response") from exc
         if len(raw) > MAX_RESPONSE:
-            raise ValueError("feed response exceeds 8 MiB")
+            raise ValueError("feed response exceeds the bounded size")
         if response.headers.get("Content-Length") and len(raw) != int(response.headers["Content-Length"]):
             raise ValueError("truncated feed response")
         return json.loads(raw.decode("utf-8"))
@@ -181,6 +181,10 @@ CUSTOM_GREENHOUSE_URLS: dict[tuple[str, str], re.Pattern[str]] = {
     ),
     ("wehrtyou", "global"): re.compile(
         r"https://www\.hudsonrivertrading\.com/careers/job/\?gh_jid=([0-9]+)"
+    ),
+    # Identity checked on 1 January 2027: the employer's own page and the board carry the same job number.
+    ("databricks", "global"): re.compile(
+        r"https://databricks\.com/company/careers/open-positions/job\?gh_jid=([0-9]+)"
     ),
 }
 

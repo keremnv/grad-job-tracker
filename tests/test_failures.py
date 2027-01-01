@@ -3,7 +3,7 @@ import unittest
 from urllib.error import HTTPError, URLError
 
 from jobwatch.feeds import FeedUnavailable, HTTPStatusError
-from jobwatch.postgres.failures import REASONS, classify, host, host_refused
+from jobwatch.postgres.failures import REASONS, classify, host, host_refused, provider_refused
 
 
 class FailureReasonTests(unittest.TestCase):
@@ -33,6 +33,11 @@ class FailureReasonTests(unittest.TestCase):
         self.assertIsNone(bad)
         self.assertNotEqual(host({'provider': 'lever', 'board': 'a', 'region': 'eu'}),
                             host({'provider': 'lever', 'board': 'a', 'region': 'global'}))
+
+    def test_only_a_workday_rate_limit_stops_the_whole_provider(self):
+        self.assertTrue(provider_refused('workday', 'rate_limited'))
+        self.assertFalse(provider_refused('workday', 'refused'))
+        self.assertFalse(provider_refused('greenhouse', 'rate_limited'))
 
     def test_one_refused_board_does_not_stop_a_shared_provider(self):
         self.assertTrue(host_refused('greenhouse', 'rate_limited'))

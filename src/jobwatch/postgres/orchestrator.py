@@ -1,12 +1,16 @@
 """Sequential monitored-source collection. Each Stage 2 publication owns its transaction."""
 from collections import Counter
 from datetime import datetime,timezone
+import time
 
 from jobwatch import feeds
 from jobwatch.render import text
 from .collection import iso
-from .failures import host, host_refused
+from .failures import host, host_refused, provider_refused
 from .publisher import Collector,CollectionError
+
+
+WORKDAY_GAP_S = 20.0  # between Workday boards, which may share one request limit
 
 
 def failed_days(conn, source_ids):
@@ -44,7 +48,9 @@ def collect_monitored(collector, *, get_json=None, pause=None, max_sources=1000,
         if capture_transport is not None and not isinstance(capture_transport, httpx.BaseTransport):
             raise ValueError('Expected an HTTPX transport')
     outcomes=[]
-    refused=set()  # hosts that refused, limited or challenged us in this scan
+    refused=set()  # hosts, and whole providers, that refused, limited or challenged us in this scan
+    sources.sort(key=lambda s:s['provider']=='workday')  # the slow boards last, so they delay nothing else
+    workday_asked=False
     for source in sources:
         run_id=None
         error=None
@@ -61,7 +67,7 @@ def collect_monitored(collector, *, get_json=None, pause=None, max_sources=1000,
         address = None
         try:
             address = host(source)
-            if address in refused:
+            if address in refused or source['provider'] in refused:
                 run_id, status = collector.record_not_asked(source['id'])
                 error = {'code': 'not_asked', 'sqlstate': None, 'reason': 'not_asked'}
             elif captured:
@@ -71,12 +77,18 @@ def collect_monitored(collector, *, get_json=None, pause=None, max_sources=1000,
                           'get_text': count_request(feeds.request_text)}
                 if pause is not None:
                     kwargs['pause'] = pause
+                if source['provider'] == 'workday':
+                    if workday_asked:
+                        (pause or time.sleep)(WORKDAY_GAP_S)
+                    workday_asked = True
                 run_id, status = collector.collect_source(source['id'], **kwargs)
         except CollectionError as exc:
             run_id,status=exc.run_id,exc.outcome
             error={'code':'collection_or_publication_failed','sqlstate':exc.sqlstate,'reason':exc.reason}
             if address and host_refused(source['provider'], exc.reason):
                 refused.add(address)
+            if provider_refused(source['provider'], exc.reason):
+                refused.add(source['provider'])
         except Exception:
             status='unknown';error={'code':'unexpected_source_error'}
         row={'request_attempts': None if captured else attempts, 'source_id':source['id'],'source':source['provider']+':'+source['board'],

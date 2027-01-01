@@ -55,6 +55,11 @@ def host(source):
     return HOSTS.get(provider)
 
 
+def provider_refused(provider, reason):
+    """Whether to stop asking every board of this provider. Workday may limit one client across its tenants."""
+    return provider == 'workday' and reason == 'rate_limited'
+
+
 def host_refused(provider, reason):
     """Whether to stop asking this host for the rest of the scan.
 

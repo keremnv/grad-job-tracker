@@ -204,11 +204,12 @@ class WorkdayCollectionTests(unittest.TestCase):
         self.assertEqual([r.title for r in rows], ['Head of Operations'])
 
     def test_sitemap_at_known_cap_is_marked_possibly_truncated(self):
-        urls = [BASE + f'/job/London/Role-{i}_{1000 + i}-1' for i in range(100)]
+        urls = [BASE + f'/job/London/{"Graduate-" if i < 3 else ""}Role-{i}_{1000 + i}-1' for i in range(100)]
         pages = {BASE + '/siteMap.xml': sitemap(*urls)}
         pages.update({u: job_page(ld(title=f'Role {i}', req=str(1000 + i))) for i, u in enumerate(urls)})
         rows, stats, _ = self.collect(pages)
-        self.assertEqual(len(rows), 100)
+        self.assertEqual(len(rows), 3)  # a large site: only the early-career pages are opened
+        self.assertEqual(stats['coverage']['job_pages'], {'selected': 3, 'not_read': 97, 'rule': 'early_career_address'})
         self.assertEqual(stats['coverage']['enumeration']['status'], 'at_known_cap_possibly_truncated')
 
     def test_failures_fail_closed(self):
@@ -236,13 +237,23 @@ class WorkdayCollectionTests(unittest.TestCase):
         self.assertEqual(stats['coverage']['vacancy_evidence']['unavailable'], 2)
 
     def test_a_refusing_site_is_not_asked_for_the_remaining_pages(self):
-        urls = [BASE + f'/job/London/Role-{i}_{3000 + i}-1' for i in range(60)]
+        urls = [BASE + f'/job/London/Graduate-Role-{i}_{3000 + i}-1' for i in range(60)]
         pages = {BASE + '/siteMap.xml': sitemap(*urls), **{u: HTTPStatusError(403) for u in urls}}
         fake = FakeText(pages)
         with self.assertRaises(FeedUnavailable) as caught:
             workday.collect_workday(dict(ENTRY), get_text=fake, pause=lambda _: None)
         self.assertEqual(caught.exception.status, 403)
-        self.assertEqual(len(fake.calls), 1 + 7)  # sitemap, then one page more than the tolerated six
+        self.assertEqual(len(fake.calls), 1 + 5)  # sitemap, then one page more than the tolerated four (10% of 40)
+
+    def test_page_selection_is_bounded_and_puts_reviewed_leads_first(self):
+        small = {str(i): f'{BASE}/job/London/Role_{i}' for i in range(workday.MAX_PAGES)}
+        self.assertEqual(workday.pages_to_read(small), sorted(small))
+        large = {str(i): f'{BASE}/job/London/Early-Careers-Analyst_{i}' for i in range(200)}
+        large.update({'x1': f'{BASE}/job/Graduate-House/Director_x1', 'x2': f'{BASE}/job/London/Undergraduate-Lecturer_x2',
+                      'x3': f'{BASE}/job/London/Lead_x3'})
+        chosen = workday.pages_to_read(large, {'x3': None})
+        self.assertEqual((len(chosen), chosen[0]), (workday.MAX_PAGES, 'x3'))
+        self.assertFalse({'x1', 'x2'} & set(chosen))  # a location or part of a word is not an early-career title
 
     def test_region_and_evidence_shape_are_enforced(self):
         with self.assertRaises(ValueError):
@@ -338,7 +349,7 @@ class WorkdayPipelineContractTests(unittest.TestCase):
     def test_other_providers_keep_empty_extra_fields_and_unchanged_digest_shape(self):
         posting = feeds.Posting('Co', 'greenhouse', 'co', '1', 'T', 'London', 'https://job-boards.greenhouse.io/co/jobs/1')
         self.assertEqual(collection.normalize_v1(posting, '2026-11-29T12:00:00Z')['extra_fields'], {})
-        self.assertEqual(collection.REQUESTS['workday'], 'workday:sitemap-jsonld-dataset-leads-v2')
+        self.assertEqual(collection.REQUESTS['workday'], 'workday:sitemap-jsonld-early-careers-v3')
         self.assertTrue(feeds.public_url(BASE))
 
 
