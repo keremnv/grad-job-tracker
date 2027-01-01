@@ -1,14 +1,14 @@
 # Project record
 
-31 December 2026 · Start here. Read [decisions](DECISIONS.md) for why, the [roadmap](ROADMAP.md) for what comes next and [names](NAMES.md) when a label is unclear.
+1 January 2027 · Start here. Read [decisions](DECISIONS.md) for why, the [roadmap](ROADMAP.md) for what comes next and [names](NAMES.md) when a label is unclear.
 
 Graduate Job Watch collects public job adverts and keeps the evidence behind them, so that AI agents and people can ask about graduate roles and check the answers. The system finds, preserves and structures information. The agent using it does the reasoning.
 
 ## Live now
 
-Application 1.1.1 with ontology release 0.1.0, commit `d89b0c7`, database version 0024. Deployed 31 December 2026.
+Application 1.2.0 with ontology release 0.1.0, commit `8960d65`, database version 0025. Deployed 1 January 2027.
 
-- Daily collection from 75 monitored boards. Eight were added on 31 December and ten on 1 January. Up to three more can join each day, to a limit of 150.
+- Daily collection from 87 monitored boards. Eight were added on 31 December and 22 on 1 January, eleven of them on SuccessFactors. Up to three more can join each day, to a limit of 150 boards or 12,000 listed adverts.
 - Lloyds is collected from its Graduate board only. The owner decided on 1 January to keep the other three paused for good.
 - Original parsed records, version history, screening with reasons, search, application tracking, calendar, and agent access.
 - Backups twice a day.
